@@ -1,34 +1,54 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from './context/AuthContext'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import ViteDemo from './pages/ViteDemo'
+import Error404 from './pages/errors/Error404'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+// Componente para proteger rutas privadas
+const PrivateRoute = ({ children }) => {
+  const { user } = useAuth()
+  return user ? children : <Navigate to="/login" />
+}
 
+// Componente para redirigir usuarios autenticados
+const PublicRoute = ({ children }) => {
+  const { user } = useAuth()
+  return !user ? children : <Navigate to="/" />
+}
+
+function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <BrowserRouter>
+      <Routes>
+        {/* Ruta protegida - Home */}
+        <Route 
+          path="/" 
+          element={
+            <PrivateRoute>
+              <Home />
+            </PrivateRoute>
+          } 
+        />
+        
+        {/* Ruta pública - Login */}
+        <Route 
+          path="/login" 
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          } 
+        />
+        
+        {/* Ruta demo de Vite */}
+        <Route path="/demo" element={<ViteDemo />} />
+        
+        {/* Ruta 404 */}
+        <Route path="*" element={<Error404 />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
