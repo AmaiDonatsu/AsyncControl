@@ -11,7 +11,8 @@
     "electron": "electron .",
     "electron:dev": "concurrently \"pnpm dev\" \"pnpm electron\"",
     "electron:build": "vite build && electron-builder"
-  }, "main": "electron/index.js",
+  },
+  "main": "electron/index.js",
   "build": {
     "appId": "com.AsyncControl",
     "files": [
@@ -28,6 +29,7 @@
     "axios": "^1.12.2",
     "chat-super-mega-archi-requete-recontra-chido": "file:///C:/Users/rodol/development/chat-super-mega-archi-requete-recontra-chido",
     "electron": "^38.3.0",
+    "firebase": "^12.4.0",
     "openai": "^6.1.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
