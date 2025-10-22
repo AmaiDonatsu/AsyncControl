@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import ViteDemo from './pages/ViteDemo'
 import Error404 from './pages/errors/Error404'
+import Profile from './pages/Profile'
 import './App.css'
 
 // Componente para proteger rutas privadas
@@ -42,6 +43,16 @@ function App() {
           } 
         />
         
+        {/* Ruta protegida - Perfil */}
+        <Route 
+          path="/profile" 
+          element={
+            <PrivateRoute>
+              <Profile />
+            </PrivateRoute>
+          } 
+        />
+
         {/* Ruta demo de Vite */}
         <Route path="/demo" element={<ViteDemo />} />
         
