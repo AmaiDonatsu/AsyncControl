@@ -15,8 +15,10 @@ const Chat = ( { messages, onSendMessage, flags, isTyping } ) => {
         }
     };
 
+    console.log("Chat component rendered with messages:", JSON.stringify(messages));
+
     return (
-        <div>
+        <div className="chat-wrapper">
             <h1>Chat Component</h1>
 
             <div className='chat-container'>

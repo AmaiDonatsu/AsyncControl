@@ -10,13 +10,12 @@ const GlobeText = ( { msg, flags } ) => {
         };
     };
 
-    // Determinar la clase basada en el flag del mensaje
     const msgFlag = msg?.flag || 'info';
     const messageClass = `globe-text ${msgFlag}`;
 
     return (
         <div className={messageClass}>
-            {handleFlags(msg, flags) || msg}
+            {handleFlags(msg, flags) || msg.structure?.content || 'No content'}
         </div>
     );
 };

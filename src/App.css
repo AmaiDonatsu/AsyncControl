@@ -52,3 +52,11 @@
 .read-the-docs {
   color: #888;
 }
+
+.horizontal-contiainer {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}

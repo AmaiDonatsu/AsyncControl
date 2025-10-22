@@ -1,7 +1,7 @@
 import { createSlice} from '@reduxjs/toolkit';
 
 const initialState = {
-    messages: [
+    messages: [     
         {
             structure: {
                 role: 'assistant',
@@ -25,9 +25,12 @@ const chatSlice = createSlice({
         },
         setTyping: (state, action) => {
             state.typing = action.payload;
-        }
+        },
+        setMessages: (state, action) => {
+            state.messages = action.payload;
+        },
     },
 });
 
-export const { addChat, removeChat, setTyping } = chatSlice.actions;
+export const { addChat, removeChat, setTyping, setMessages } = chatSlice.actions;
 export default chatSlice.reducer;
