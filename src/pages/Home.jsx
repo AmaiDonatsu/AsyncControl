@@ -1,53 +1,13 @@
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-
+import Console from '../components/Console';
 const Home = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Error al cerrar sesión:', error);
-    }
-  };
-
   return (
     <div style={styles.container}>
-      <div style={styles.content}>
-        <div style={styles.header}>
-          <h1 style={styles.title}>Bienvenido a AsyncControl</h1>
-          <button onClick={handleLogout} style={styles.logoutButton}>
-            Cerrar Sesión
-          </button>
-        </div>
-
-        <div style={styles.card}>
-          <h2 style={styles.subtitle}>Información del Usuario</h2>
-          <div style={styles.userInfo}>
-            <p>
-              <strong>Email:</strong> {user?.email}
-            </p>
-            <p>
-              <strong>UID:</strong> {user?.uid}
-            </p>
-            <p>
-              <strong>Proveedor:</strong>{' '}
-              {user?.providerData[0]?.providerId === 'google.com' 
-                ? 'Google' 
-                : 'Email/Password'}
-            </p>
-          </div>
-        </div>
-
-        <div style={styles.links}>
-          <a href="/demo" style={styles.link}>
-            🎨 Ver Demo de Vite
-          </a>
-        </div>
-      </div>
+      <Console />
     </div>
   );
 };

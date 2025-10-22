@@ -7,13 +7,14 @@ import Error404 from './pages/errors/Error404'
 import Profile from './pages/Profile'
 import './App.css'
 
-// Componente para proteger rutas privadas
+import { Provider } from 'react-redux';
+import { store } from './logic/redux/store';
+
 const PrivateRoute = ({ children }) => {
   const { user } = useAuth()
   return user ? children : <Navigate to="/login" />
 }
 
-// Componente para redirigir usuarios autenticados
 const PublicRoute = ({ children }) => {
   const { user } = useAuth()
   return !user ? children : <Navigate to="/" />
@@ -21,45 +22,47 @@ const PublicRoute = ({ children }) => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Ruta protegida - Home */}
-        <Route 
-          path="/" 
-          element={
-            <PrivateRoute>
-              <Home />
-            </PrivateRoute>
-          } 
-        />
-        
-        {/* Ruta pública - Login */}
-        <Route 
-          path="/login" 
-          element={
-            <PublicRoute>
-              <Login />
-            </PublicRoute>
-          } 
-        />
-        
-        {/* Ruta protegida - Perfil */}
-        <Route 
-          path="/profile" 
-          element={
-            <PrivateRoute>
-              <Profile />
-            </PrivateRoute>
-          } 
-        />
+    <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+          {/* Ruta protegida - Home */}
+          <Route 
+            path="/" 
+            element={
+              <PrivateRoute>
+                <Home />
+              </PrivateRoute>
+            } 
+          />
+          
+          {/* Ruta pública - Login */}
+          <Route 
+            path="/login" 
+            element={
+              <PublicRoute>
+                <Login />
+              </PublicRoute>
+            } 
+          />
+          
+          {/* Ruta protegida - Perfil */}
+          <Route 
+            path="/profile" 
+            element={
+              <PrivateRoute>
+                <Profile />
+              </PrivateRoute>
+            } 
+          />
 
-        {/* Ruta demo de Vite */}
-        <Route path="/demo" element={<ViteDemo />} />
-        
-        {/* Ruta 404 */}
-        <Route path="*" element={<Error404 />} />
-      </Routes>
-    </BrowserRouter>
+          {/* Ruta demo de Vite */}
+          <Route path="/demo" element={<ViteDemo />} />
+          
+          {/* Ruta 404 */}
+          <Route path="*" element={<Error404 />} />
+        </Routes>
+      </BrowserRouter>
+    </Provider>
   )
 }
 
