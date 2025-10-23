@@ -12,7 +12,7 @@ const Console = () => {
     const dispatch = useDispatch();
     const [windowSelected, setWindowSelected] = useState("chat");
     const messages = useSelector((state) => state.chat.messages);
-    const isTyping = useSelector((state) => state.chat.isTyping);
+    const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
     
     const handleSendMessage = async (usrMsg) => {
