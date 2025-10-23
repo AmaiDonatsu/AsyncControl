@@ -1,87 +1,36 @@
+import React, { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import Console from '../components/Console';
+
+import { getReservedKeys } from '../logic/api/apiAsyncServer';
+
 const Home = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (!user) {
+      navigate('/login');
+    }
+    dispatch({type: "keys/fetchReservedKeysStart"});
+    getReservedKeys().then(keys => {
+      console.log('Reserved Keys:', keys);
+      dispatch({type: "keys/fetchReservedKeysSuccess", payload: keys});
+    }).catch(error => {
+      console.error('Error fetching reserved keys:', error);
+      dispatch({type: "keys/fetchReservedKeysFailure", payload: error});
+    });
+
+  }, [user, navigate]);
 
   return (
-    <div style={styles.container}>
+    <div>
       <Console />
     </div>
   );
-};
-
-const styles = {
-  container: {
-    minHeight: '100vh',
-    backgroundColor: '#f5f5f5',
-    padding: '20px',
-  },
-  content: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    paddingTop: '40px',
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '30px',
-    flexWrap: 'wrap',
-    gap: '20px',
-  },
-  title: {
-    color: '#333',
-    fontSize: '32px',
-    margin: 0,
-  },
-  logoutButton: {
-    padding: '10px 20px',
-    fontSize: '16px',
-    fontWeight: '600',
-    color: 'white',
-    backgroundColor: '#dc3545',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.3s',
-  },
-  card: {
-    backgroundColor: 'white',
-    padding: '30px',
-    borderRadius: '8px',
-    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
-    marginBottom: '30px',
-  },
-  subtitle: {
-    color: '#333',
-    fontSize: '24px',
-    marginTop: 0,
-    marginBottom: '20px',
-  },
-  userInfo: {
-    fontSize: '16px',
-    color: '#555',
-    lineHeight: '1.8',
-  },
-  links: {
-    display: 'flex',
-    gap: '15px',
-    flexWrap: 'wrap',
-  },
-  link: {
-    display: 'inline-block',
-    padding: '12px 24px',
-    fontSize: '16px',
-    fontWeight: '600',
-    color: '#007bff',
-    backgroundColor: 'white',
-    border: '2px solid #007bff',
-    borderRadius: '4px',
-    textDecoration: 'none',
-    transition: 'all 0.3s',
-  },
 };
 
 export default Home;
