@@ -3,6 +3,7 @@ import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
 import { formatMessages, messageToGlobalTextStructure } from "../logic/messages/formatMessages";
 import { getResponse } from "../logic/api/aiRequest";
+import onSendMessage from "../logic/messages/sendMessageAndGetResponseProcess";
 import "./styles/Console.css";
 
 import { useSelector, useDispatch } from "react-redux";
@@ -11,48 +12,12 @@ const Console = () => {
     const dispatch = useDispatch();
     const [windowSelected, setWindowSelected] = useState("chat");
     const messages = useSelector((state) => state.chat.messages);
+    const isTyping = useSelector((state) => state.chat.isTyping);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
-    const messagesExample = [
-        {
-            structure: {
-                content: "Hello! How can I assist you today?",
-                role: "assistant"
-            },
-            flag: "botResponse"
-        }
-    ];
-    const onSendMessage = async (msg) => {
-        console.log("Mensaje enviado:", msg);
-        const userMsg = {
-            role: "user",
-            content: msg
-        };
-
-        const history = [...formatMessages(messages), userMsg];
-        console.log("Historial de mensajes para AI:", history);
-        try {
-            const aiResponse = await getResponse(history);
-            console.log("Respuesta de la AI:", JSON.stringify(aiResponse));
-            const aiContent = aiResponse.choices[0].message.content;
-            
-            const botMsg = {
-                role: "assistant",
-                content: aiContent
-            };
-
-            history.push(botMsg);
-
-            const messagesWithStructure = history.map((message) => {
-                const flag = message.role === "assistant" ? "botResponse" : "userMessage";
-                return messageToGlobalTextStructure(message, flag);
-            });
-
-            dispatch({ type: "chat/setMessages", payload: messagesWithStructure });
-        } catch (error) {
-            console.error("Error al obtener la respuesta de la AI:", error);
-        }
-        
-    };
+    
+    const handleSendMessage = async (usrMsg) => {
+        await onSendMessage(usrMsg, messages, dispatch);
+    }
 
     const flags = {
         botResponse: ( msg, flags) => (
@@ -85,7 +50,7 @@ const Console = () => {
                 </div>
                 
             </div>
-            {windowSelected === "chat" && <Chat messages={messages} onSendMessage={onSendMessage} flags={flags} isTyping={true}/>}
+            {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/>}
         </div>
     );
 };

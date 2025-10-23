@@ -4,16 +4,17 @@ import { developerPrompts } from "../context/prompting";
 
 const token = import.meta.env.VITE_OPENAI_API_KEY;
 
-const openai = new OpenAI({
+const client = new OpenAI({
   apiKey: token,
   dangerouslyAllowBrowser: true,
 });
 
 export const getResponse = async (Messages, model="gpt-5") => {
   try {
-    const response = await openai.chat.completions.create({
+    
+    const response = await client.responses.create({
       model,
-      messages: [developerPrompts, ...Messages],
+      input: [developerPrompts, ...Messages],
     });
     return response;
   } catch (error) {
