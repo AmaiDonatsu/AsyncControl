@@ -30,7 +30,6 @@ src/logic/context/entretenimentPrompts.json
 .env.local
 .env.*.local
 .env.test
-.env.example
 .env.production
 
 dist/
