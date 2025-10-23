@@ -29,3 +29,6 @@ dist-ssr
 .env.test
 .env.example
 .env.production
+
+dist/
+build/
