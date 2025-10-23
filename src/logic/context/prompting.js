@@ -1,5 +1,9 @@
+import entretenimentPrompts from './entretenimentPrompts.json';
+
 const DEBUG = import.meta.env.VITE_DEBUG === 'true';
 const ENTRETENIMIENTO_MODE = import.meta.env.VITE_ENTRETENIMIENTO_MODE === 'true';
+
+
 
 const debugPrompts = `Estamos en modo debug, por lo tanto aún no tienes acceso al lenguaje para los comandos para controlar los 
 dispositivos, pero me ayudarás a mejorar el sistema de la aplicación, puedes analisar la información que tienes disponible del
@@ -24,5 +28,5 @@ si el dispositivo es un simulador de android studio puedes proceder con las acci
 
 const asistentContext = `Eres una asistente experta en el control y análisis de dispositivos móviles Android llamada AsyncMini.`;
 
-export const developerPrompts = ENTRETENIMIENTO_MODE === false ? { role: "developer", content: `${asistentContext} ${appContext} ${DEBUG ? debugPrompts : productionPrompts} - warning: ${warningContext}` } : 
-{ role: "developer", content: `${asistentContext} ${appContext} ${DEBUG ? debugPrompts : productionPrompts}` };
+export const developerPrompts = ENTRETENIMIENTO_MODE === false ? [{ role: "developer", content: `${asistentContext} ${appContext} ${DEBUG ? debugPrompts : productionPrompts} - warning: ${warningContext}` }] : 
+entretenimentPrompts;

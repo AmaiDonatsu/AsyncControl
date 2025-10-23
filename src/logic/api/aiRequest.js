@@ -14,7 +14,7 @@ export const getResponse = async (Messages, model="gpt-5") => {
     
     const response = await client.responses.create({
       model,
-      input: [developerPrompts, ...Messages],
+      input: [...developerPrompts, ...Messages],
     });
     return response;
   } catch (error) {

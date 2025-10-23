@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# enterteniment mode prompts
+src/logic/context/entretenimentPrompts.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
