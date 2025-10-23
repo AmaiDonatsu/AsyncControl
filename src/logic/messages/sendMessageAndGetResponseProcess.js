@@ -9,7 +9,10 @@ const onSendMessage = async (usrMsg, messages, dispatch) => {
         content: usrMsg
     };
     let history = [...formatMessages(messages), userMessage];
-    dispatch({ type: "chat/setMessages", payload: history });
+    dispatch({ type: "chat/setMessages", payload: history.map((message) => 
+        messageToGlobalTextStructure(message, message.role === "assistant" ? "botResponse" : "userMessage"))
+     });
+     
     dispatch({ type: "chat/setTyping", payload: true });
 
     try {
