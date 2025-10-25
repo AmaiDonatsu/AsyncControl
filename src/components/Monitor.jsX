@@ -1,12 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useAuth } from '../context/AuthContext';
+import wsManager from '../logic/api/webSocketManager';
+
 import "./styles/Monitor.css";
+const WS_BACKEND_URL = import.meta.env.VITE_API_WS_BACKEND_URL || "ws://127.0.0.1:8000/ws";
+
 const Monitor = ({ keys, onSelect }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [keySelected, setKeySelected] = useState(null);
+    const [authToken, setAuthToken] = useState(null);
     const dispatch = useDispatch();
+    const { user } = useAuth(); // Obtiene el usuario autenticado
     const activeConnections = useSelector(state => state.connections.activeConnections || []);
     const loadingConnections = useSelector(state => state.connections.loadingConnections || []);
+
+    // Obtiene el token cuando el componente se monta o cuando el usuario cambia
+    useEffect(() => {
+        const fetchToken = async () => {
+            if (user) {
+                try {
+                    const token = await user.getIdToken();
+                    setAuthToken(token);
+                    console.log('Auth token obtenido:', token);
+                } catch (error) {
+                    console.error('Error obteniendo el token:', error);
+                }
+            }
+        };
+        fetchToken();
+    }, [user]);
 
     const filteredKeys = keys.filter(key =>
         key.device.toLowerCase().includes(searchTerm.toLowerCase())
@@ -34,16 +57,38 @@ const Monitor = ({ keys, onSelect }) => {
         
     };  
 
-    const handleConnect = async (keyId) => {
-        dispatch({type: "connections/setLoading", payload: keyId});
-        // Simulate async connection process
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        dispatch({type: "connections/connect", payload: keyId});
-    };
+    const handleConnect = async (key) => {
+    const keyId = key.id;
+    const keyDevice = key.device;
+    const keySecretKey = key.secretKey;
+    
+    dispatch({type: "connections/setLoading", payload: keyId});
+    
+    try {
+        const token = authToken || (user ? await user.getIdToken() : null);
+        
+        if (!token) {
+            console.error('No hay token de autenticación disponible');
+            dispatch({type: "connections/error", payload: {keyId, error: "No token"}});
+            return;
+        }
+
+        // ✅ URL corregida con el endpoint correcto
+        const wsUrl = `${WS_BACKEND_URL}/view?device=${encodeURIComponent(keyDevice)}&secretKey=${encodeURIComponent(keySecretKey)}&token=${encodeURIComponent(token)}`;
+        
+        // El dispatch de "connect" lo hará automáticamente el wsManager cuando onopen se dispare
+        wsManager.connect(keyId, wsUrl, dispatch);
+        
+    } catch (error) {
+        console.error('Error al conectar:', error);
+        dispatch({type: "connections/error", payload: {keyId, error: error.message}});
+    }
+};
 
     const handleDisconnect = (keyId) => {
         dispatch({type: "connections/disconnect", payload: keyId});
-    }
+        wsManager.disconnect(keyId);
+    };
 
     return (
         <div className="monitor-container">
@@ -78,7 +123,7 @@ const Monitor = ({ keys, onSelect }) => {
                 ) : (
                     <>
                     <span className="disconnected-indicator">Disconnected</span>
-                    <div className="connect-button" onClick={() => handleConnect(keySelected.id)}>Connect</div>
+                    <div className="connect-button" onClick={() => handleConnect(keySelected)}>Connect</div>
                     </>
                 )}
             </div>
