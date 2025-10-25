@@ -16,6 +16,11 @@ const Home = () => {
 
   const reservedKeys = useSelector(state => state.keys.reservedKeys || []);
 
+  const handleSelectKey = (key, index) => {
+    console.log('Selected Key:', key);
+    console.log('Selected Index:', index);
+  };
+
   useEffect(() => {
     if (!user) {
       navigate('/login');
@@ -35,7 +40,7 @@ const Home = () => {
   return (
     <div className="home-container">
       <div className="monitor-section">
-        <Monitor keys={reservedKeys} />
+        <Monitor keys={reservedKeys} onSelect={handleSelectKey} />
       </div>
       <div className="console-section">
         <Console />
