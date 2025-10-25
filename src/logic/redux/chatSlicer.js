@@ -21,7 +21,7 @@ const chatSlice = createSlice({
             state.messages.push(action.payload);
         },
         removeChat: (state, action) => {
-            state.messages = state.messages.filter(chat => chat.id !== action.payload.id);
+            //state.messages = state.messages.filter(chat => chat.id !== action.payload.id);
         },
         setTyping: (state, action) => {
             state.typing = action.payload;

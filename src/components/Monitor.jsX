@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import wsManager from '../logic/api/webSocketManager';
+import StreamViewer from './StreamViewer/StreamViewer.jsx';
 
 import "./styles/Monitor.css";
 const WS_BACKEND_URL = import.meta.env.VITE_API_WS_BACKEND_URL || "ws://127.0.0.1:8000/ws";
@@ -114,6 +115,7 @@ const Monitor = ({ keys, onSelect }) => {
                 {keyIsConnected(keySelected) ? (
                     <>
                     <span className="connected-indicator">Connected</span>
+                    <StreamViewer keyId={keySelected.id} />
                     <div className="disconnect-button" onClick={() => handleDisconnect(keySelected.id)}>Disconnect</div>
                     </>
                     

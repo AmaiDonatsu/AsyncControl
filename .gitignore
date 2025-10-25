@@ -34,3 +34,5 @@ src/logic/context/entretenimentPrompts.json
 
 dist/
 build/
+
+contextForGitHubCopilot/

@@ -1,0 +1,10 @@
+logica para el monitor:
+la aplicación recibe del backend la lista de keys reservadas y atribuidas a algún dispositivo. 
+con las keys obtenidas se hace una lista de pestañas para seleccionar cual dispositivo ver.
+
+al momento en que se selecciona una llave, se abre una ventana para monitoriear el dispositivo, si es la primera vez que se abre ese dispositivo
+lo que se renderiza es una pantalla de menú con el botón de "Conextar", al presionar el botóns se conecta al stream del dispositivo, aunque se 
+cierre la ventana la app sigue conectada al stream del dispositivo, hasta que el usuario no lo desconecte por sí mismo en el botón de desconectar.
+
+será necesario un manager para las conecciones de streaming, al momento de recibir las keys que están en uso, crea un Array donde 
+se almacenan las conecciones, junto con sus estados, si están conectadas, desconectadas, cargando o si fallaron la conección. 
