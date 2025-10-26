@@ -8,13 +8,12 @@ const apiClient = axios.create({
     timeout: 10000,
 });
 
-// add request interceptor
+// request interceptor
 apiClient.interceptors.request.use(
     async (config) => {
         try {
             const user = auth.currentUser;
             if (user) {
-                // Get the Firebase token - automatically refreshes if needed
                 const token = await user.getIdToken();
                 config.headers.Authorization = `Bearer ${token}`;
             }
@@ -28,7 +27,7 @@ apiClient.interceptors.request.use(
     }
 );
 
-// add response interceptor
+// response interceptor
 apiClient.interceptors.response.use(
     (response) => response,
     (error) => {

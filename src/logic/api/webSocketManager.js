@@ -57,6 +57,7 @@ class WebSocketManager {
           payload: { 
             keyId, 
             frame: imageUrl,
+            blob: blob, // Guardar el blob también
             size: event.data.byteLength,
             timestamp: Date.now()
           }
@@ -72,6 +73,7 @@ class WebSocketManager {
           payload: { 
             keyId, 
             frame: imageUrl,
+            blob: event.data,
             size: event.data.size,
             timestamp: Date.now()
           }

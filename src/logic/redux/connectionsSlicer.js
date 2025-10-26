@@ -21,13 +21,13 @@ const connectionsSlice = createSlice({
     disconnect: (state, action) => {
       const keyId = action.payload;
       
-      // Revocar URL del frame si existe para evitar memory leak
-      if (state.frames[keyId]) {
-        URL.revokeObjectURL(state.frames[keyId]);
+      // avoid memory leak
+      if (state.frames[keyId]?.url) {
+        URL.revokeObjectURL(state.frames[keyId].url);
         delete state.frames[keyId];
       }
       
-      // Limpiar estado del frame
+      // clean up other related state
       delete state.frameStatus[keyId];
       delete state.messages[keyId];
       
@@ -40,14 +40,17 @@ const connectionsSlice = createSlice({
       state.loadingConnections.push(action.payload);
     },
     frameReceived: (state, action) => {
-      const { keyId, frame, size, timestamp } = action.payload;
+      const { keyId, frame, blob, size, timestamp } = action.payload;
       
-      // Revocar URL anterior si existe para prevenir memory leaks
-      if (state.frames[keyId]) {
-        URL.revokeObjectURL(state.frames[keyId]);
+      // avoid memory leaks
+      if (state.frames[keyId]?.url) {
+        URL.revokeObjectURL(state.frames[keyId].url);
       }
       
-      state.frames[keyId] = frame;
+      state.frames[keyId] = {
+        url: frame,
+        blob: blob
+      };
       state.frameStatus[keyId] = {
         size,
         lastUpdate: timestamp

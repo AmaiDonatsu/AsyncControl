@@ -3,9 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import wsManager from '../logic/api/webSocketManager';
 import StreamViewer from './StreamViewer/StreamViewer.jsx';
+import { getActualFrame } from '../logic/messages/sendMessageAndGetResponseProcess.js';
 
 import "./styles/Monitor.css";
 const WS_BACKEND_URL = import.meta.env.VITE_API_WS_BACKEND_URL || "ws://127.0.0.1:8000/ws";
+const VITE_DEBUG = import.meta.env.VITE_DEBUG === 'true';
 
 const Monitor = ({ keys, onSelect }) => {
     const [searchTerm, setSearchTerm] = useState("");
@@ -91,6 +93,15 @@ const Monitor = ({ keys, onSelect }) => {
         wsManager.disconnect(keyId);
     };
 
+    const handleUploadFrame = async (keyId) => {
+        try {
+            const response = await getActualFrame(keyId);
+            console.log('Respuesta de upload frame:', response);
+        } catch (error) {
+            console.error('Error al subir el frame:', error);
+        }
+    }
+
     return (
         <div className="monitor-container">
             <h2>Monitor Component</h2>
@@ -116,9 +127,15 @@ const Monitor = ({ keys, onSelect }) => {
                     <>
                     <span className="connected-indicator">Connected</span>
                     <StreamViewer keyId={keySelected.id} />
-                    <div className="disconnect-button" onClick={() => handleDisconnect(keySelected.id)}>Disconnect</div>
+                    <div>
+                        <div className="disconnect-button" onClick={() => handleDisconnect(keySelected.id)}>Disconnect</div>
+                        {VITE_DEBUG && (
+                            <div className="debug-info">
+                                <h4 onClick={() => handleUploadFrame(keySelected.id)}>Upload Frame</h4>
+                            </div>
+                        )}
+                    </div>
                     </>
-                    
                     
                 ) : keyIsConnectedLoading(keySelected) ? (
                     <span className="loading-indicator">Connecting...</span>

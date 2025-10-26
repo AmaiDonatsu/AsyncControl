@@ -31,7 +31,7 @@ const StreamViewer = ({ keyId }) => {
             {frame ? (
                 <>
                     <img 
-                        src={frame} 
+                        src={frame.url} 
                         alt="Stream frame" 
                         className='stream-viewer'
                     />

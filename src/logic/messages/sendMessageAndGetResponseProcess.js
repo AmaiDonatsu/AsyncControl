@@ -41,15 +41,20 @@ const onSendMessage = async (usrMsg, messages, dispatch) => {
 };
 
 /**
- * Sube una imagen (blob) al backend usando postImageFrame
- * 
- * @param {Blob} imageBlob - El blob de la imagen a subir
- * @returns {Promise<Object>} Respuesta del backend con la información de la imagen subida
- * @throws {Error} Si hay un error al subir la imagen
+ * upload blob image to backend
+ * @param {Blob} imageBlob
+ * @returns {Promise<Object>}
+ * @throws {Error}
  */
 const uploadImage = async (imageBlob) => {
     try {
         console.log("Subiendo imagen al backend...");
+        if (!imageBlob) {
+            throw new Error("El blob de la imagen es nulo o indefinido");
+        }
+        if(!(imageBlob instanceof Blob)) {
+            throw new Error("El parámetro proporcionado no es un Blob válido");
+        }
         const response = await postImageFrame(imageBlob);
         console.log("Imagen subida exitosamente:", response);
         return response;
@@ -60,11 +65,9 @@ const uploadImage = async (imageBlob) => {
 };
 
 /**
- * Obtiene el frame actual (último frame recibido) para un dispositivo específico
- * y lo sube al backend
- * 
- * @param {string} keyId - ID del dispositivo/key
- * @returns {Promise<Object|null>} Respuesta del backend con la información de la imagen subida o null si no existe frame
+ * getActualFrame
+ * @param {string} keyId - id key
+ * @returns {Promise<Object|null>} backend response with uploaded image - filename (info use in /files/get-image/{filename})
  */
 const getActualFrame = async (keyId) => {
     const state = store.getState();
@@ -75,17 +78,21 @@ const getActualFrame = async (keyId) => {
         console.warn(`No hay frame disponible para keyId: ${keyId}`);
         return null;
     }
+
+    if (!frame.blob) {
+        console.warn(`El frame para keyId: ${keyId} no contiene un blob válido`);
+        console.log('Estructura del frame:', frame);
+        return null;
+    }
     
     console.log(`Frame actual para ${keyId}:`, frame);
     
     try {
-        // Subir la imagen al backend y obtener la respuesta
         const backendResponse = await uploadImage(frame.blob);
         
-        // Retornar la respuesta del backend junto con información adicional del frame
         return {
             ...backendResponse,
-            localFrameUrl: frame,
+            localFrameUrl: frame.url,
             size: frameStatus?.size || 0,
             timestamp: frameStatus?.lastUpdate || Date.now(),
             formattedTime: frameStatus?.lastUpdate 
