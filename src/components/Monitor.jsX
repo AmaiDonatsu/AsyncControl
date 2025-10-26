@@ -12,11 +12,10 @@ const Monitor = ({ keys, onSelect }) => {
     const [keySelected, setKeySelected] = useState(null);
     const [authToken, setAuthToken] = useState(null);
     const dispatch = useDispatch();
-    const { user } = useAuth(); // Obtiene el usuario autenticado
+    const { user } = useAuth();
     const activeConnections = useSelector(state => state.connections.activeConnections || []);
     const loadingConnections = useSelector(state => state.connections.loadingConnections || []);
 
-    // Obtiene el token cuando el componente se monta o cuando el usuario cambia
     useEffect(() => {
         const fetchToken = async () => {
             if (user) {
@@ -39,6 +38,9 @@ const Monitor = ({ keys, onSelect }) => {
     const handleSelect = (key, index) => {
         onSelect(key, index);
         setKeySelected(key);
+
+        dispatch({type: "connections/select", payload: key.id});
+        dispatch({type: "chat/setDevicesMonitoring", payload: key.id});
     };
 
     const keyIsConnected = (key) => {
@@ -74,10 +76,8 @@ const Monitor = ({ keys, onSelect }) => {
             return;
         }
 
-        // ✅ URL corregida con el endpoint correcto
         const wsUrl = `${WS_BACKEND_URL}/view?device=${encodeURIComponent(keyDevice)}&secretKey=${encodeURIComponent(keySecretKey)}&token=${encodeURIComponent(token)}`;
         
-        // El dispatch de "connect" lo hará automáticamente el wsManager cuando onopen se dispare
         wsManager.connect(keyId, wsUrl, dispatch);
         
     } catch (error) {

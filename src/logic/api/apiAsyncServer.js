@@ -69,4 +69,21 @@ const getReservedKeys = async () => {
     }
 };
 
-export { getReservedKeys, getAuthToken, apiClient };
+const postImageFrame = async (frameBlob) => {
+    try {
+        const formData = new FormData();
+        formData.append("file", frameBlob, "frame.jpg");
+
+        const response = await apiClient.post("/files/upload-image", formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error posting image frame:", error);
+        throw error;
+    }
+};
+
+export { getReservedKeys, getAuthToken, apiClient, postImageFrame };

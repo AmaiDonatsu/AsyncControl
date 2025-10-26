@@ -1,10 +1,9 @@
 import React, {useState} from "react";
 import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
-import { formatMessages, messageToGlobalTextStructure } from "../logic/messages/formatMessages";
-import { getResponse } from "../logic/api/aiRequest";
 import onSendMessage from "../logic/messages/sendMessageAndGetResponseProcess";
 import "./styles/Console.css";
+import { getActualFrame } from "../logic/messages/sendMessageAndGetResponseProcess";
 
 import { useSelector, useDispatch } from "react-redux";
 
@@ -14,9 +13,13 @@ const Console = () => {
     const messages = useSelector((state) => state.chat.messages);
     const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
+
+    const getDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
     
     const handleSendMessage = async (usrMsg) => {
         await onSendMessage(usrMsg, messages, dispatch);
+        getActualFrame(getDeviceMonitoring);
+
     }
 
     const flags = {

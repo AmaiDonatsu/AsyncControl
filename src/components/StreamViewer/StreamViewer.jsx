@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
+import './StreamViewer.css';
 
 const StreamViewer = ({ keyId }) => {
     const frame = useSelector(state => state.connections.frames?.[keyId]);
@@ -18,7 +19,7 @@ const StreamViewer = ({ keyId }) => {
             )}
             
             {isConnected && !frame && (
-                <div style={{padding: '20px', background: '#f0f0f0', borderRadius: '8px'}}>
+                <div className='streamer-loading-container'>
                     <p>✅ Conectado al servidor</p>
                     <p>⏳ Esperando que el dispositivo envíe frames...</p>
                     <p style={{fontSize: '0.9em', color: '#666'}}>
@@ -32,7 +33,7 @@ const StreamViewer = ({ keyId }) => {
                     <img 
                         src={frame} 
                         alt="Stream frame" 
-                        style={{ width: '100%', height: 'auto', borderRadius: '8px' }}
+                        className='stream-viewer'
                     />
                     
                     {frameStatus && (

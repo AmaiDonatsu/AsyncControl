@@ -11,6 +11,7 @@ const initialState = {
         }
     ],
     typing: false,
+    devicesMonitoring: '',
 };
 
 const chatSlice = createSlice({
@@ -29,8 +30,13 @@ const chatSlice = createSlice({
         setMessages: (state, action) => {
             state.messages = action.payload;
         },
+        ///
+        setDevicesMonitoring: (state, action) => {
+            state.devicesMonitoring = action.payload;
+        },
+        ///
     },
 });
 
-export const { addChat, removeChat, setTyping, setMessages } = chatSlice.actions;
+export const { addChat, removeChat, setTyping, setMessages, setDevicesMonitoring } = chatSlice.actions;
 export default chatSlice.reducer;
