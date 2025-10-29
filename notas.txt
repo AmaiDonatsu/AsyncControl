@@ -7,4 +7,6 @@ lo que se renderiza es una pantalla de menú con el botón de "Conextar", al pre
 cierre la ventana la app sigue conectada al stream del dispositivo, hasta que el usuario no lo desconecte por sí mismo en el botón de desconectar.
 
 será necesario un manager para las conecciones de streaming, al momento de recibir las keys que están en uso, crea un Array donde 
-se almacenan las conecciones, junto con sus estados, si están conectadas, desconectadas, cargando o si fallaron la conección. 
+se almacenan las conecciones, junto con sus estados, si están conectadas, desconectadas, cargando o si fallaron la conección.
+
+proximos pasos: pulir el diseño de la UI
