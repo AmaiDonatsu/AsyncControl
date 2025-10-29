@@ -8,12 +8,10 @@ const ComboBox = ({ options = [], onChange, value, placeholder = "Selecciona una
     const comboBoxRef = useRef(null);
     const inputRef = useRef(null);
 
-    // Filtrar opciones basadas en el término de búsqueda
     const filteredOptions = options.filter(option =>
         option.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // Cerrar el dropdown cuando se hace clic fuera
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (comboBoxRef.current && !comboBoxRef.current.contains(event.target)) {
@@ -26,7 +24,6 @@ const ComboBox = ({ options = [], onChange, value, placeholder = "Selecciona una
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Manejar navegación con teclado
     const handleKeyDown = (e) => {
         if (!isOpen && (e.key === 'Enter' || e.key === 'ArrowDown')) {
             setIsOpen(true);

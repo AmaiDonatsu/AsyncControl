@@ -2,7 +2,6 @@ import './styles/GlobeText.css';
 
 const GlobeText = ( { msg, flags } ) => {
     const handleFlags = (msg, flags) => {
-        const internStructure = msg.structure || {};
         const msgFlag = msg.flag || 'info';
         if (flags && flags[msgFlag]) {
             const flagInfo = flags[msgFlag];

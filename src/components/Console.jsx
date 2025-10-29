@@ -14,8 +14,6 @@ const Console = () => {
     const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
     const selectedDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
-
-    const getDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
     
     const handleSendMessage = async (usrMsg) => {
         await onSendMessage(usrMsg, messages, selectedDeviceMonitoring, dispatch);

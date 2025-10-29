@@ -1,11 +1,9 @@
 import React, { useState} from 'react';
-import { useDispatch } from 'react-redux';
 import GlobeText from './components/globeText';
 import TypingIndicator from './components/Typing';
 import './Chat.css';
 
 const Chat = ( { messages, onSendMessage, flags, isTyping } ) => {
-    const dispatch = useDispatch();
     const [inputValue, setInputValue] = useState("");
 
     const handleSendMessage = () => {
