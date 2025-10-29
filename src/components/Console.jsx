@@ -13,13 +13,12 @@ const Console = () => {
     const messages = useSelector((state) => state.chat.messages);
     const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
+    const selectedDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
 
     const getDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
     
     const handleSendMessage = async (usrMsg) => {
-        await onSendMessage(usrMsg, messages, dispatch);
-        getActualFrame(getDeviceMonitoring);
-
+        await onSendMessage(usrMsg, messages, selectedDeviceMonitoring, dispatch);
     }
 
     const flags = {

@@ -2,11 +2,15 @@ import axios from "axios";
 import { auth } from "../../firebase/config";
 
 const API_BACKEND_URL = import.meta.env.VITE_API_BACKEND_URL || "http://127.0.0.1:8000";
+const DEBUG = import.meta.env.VITE_DEBUG === 'true';
 
 const apiClient = axios.create({
     baseURL: API_BACKEND_URL,
     timeout: 10000,
 });
+
+const ngrokSkipBrowserWarning = DEBUG;
+
 
 // request interceptor
 apiClient.interceptors.request.use(
@@ -16,6 +20,9 @@ apiClient.interceptors.request.use(
             if (user) {
                 const token = await user.getIdToken();
                 config.headers.Authorization = `Bearer ${token}`;
+                if (ngrokSkipBrowserWarning) {
+                    config.headers["ngrok-skip-browser-warning"] = "true";
+                }
             }
         } catch (error) {
             console.error("Error getting auth token:", error);
@@ -85,4 +92,34 @@ const postImageFrame = async (frameBlob) => {
     }
 };
 
-export { getReservedKeys, getAuthToken, apiClient, postImageFrame };
+/**
+ * getSignedImageUrl - Obtiene una URL firmada temporal para acceder a una imagen
+ * Esta URL no requiere autenticación y expira después de un tiempo
+ * @param {string} filename - Nombre del archivo de la imagen
+ * @param {number} expiresIn - Tiempo de expiración en segundos (default: 3600 = 1 hora)
+ * @returns {Promise<string>} URL firmada que OpenAI puede usar
+ * @throws {Error} Si hay un error al obtener la URL
+ */
+const getSignedImageUrl = async (filename, expiresIn = 3600) => {
+    try {
+        const response = await apiClient.get(`/files/get-signed-url/${filename}`, {
+            params: { expires_in: expiresIn }
+        });
+        return response.data.signed_url;
+    } catch (error) {
+        console.error("Error getting signed URL:", error);
+        throw error;
+    }
+};
+
+const getFrameSignedUrl = async (filename) => {
+    try {
+        const response = await apiClient.get(`/files/${filename}/signed-url`);
+        return `${API_BACKEND_URL}${response.data.signedUrl}`;
+    } catch (error) {
+        console.error("Error getting frame signed URL:", error);
+        //throw error;
+    }
+};
+
+export { getReservedKeys, getAuthToken, apiClient, postImageFrame, getFrameSignedUrl };

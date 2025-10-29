@@ -1,19 +1,23 @@
 import { formatMessages, messageToGlobalTextStructure } from "./formatMessages";
 import { getResponse } from "../api/aiRequest";
 import { store } from "../redux/store";
-import { postImageFrame } from "../api/apiAsyncServer";
+import { postImageFrame, getFrameSignedUrl } from "../api/apiAsyncServer";
+import { createIaMessage } from "./formatContext";
 
-const onSendMessage = async (usrMsg, messages, dispatch) => {
+const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     console.log("Sending message on send:", JSON.stringify(usrMsg));
     console.log("Current messages:", JSON.stringify(messages));
-    const userMessage = {
-        role: "user",
-        content: usrMsg
-    };
+    
+    const actualFrame = await getActualFrame(keyId);
+    const signedImageUrl = actualFrame?.signedUrl;
+    console.log("Signed image URL:", signedImageUrl);
+    
+    const userMessage = createIaMessage(usrMsg, signedImageUrl);
+
     let history = [...formatMessages(messages), userMessage];
     dispatch({ type: "chat/setMessages", payload: history.map((message) => 
         messageToGlobalTextStructure(message, message.role === "assistant" ? "botResponse" : "userMessage"))
-     });
+    });
      
     dispatch({ type: "chat/setTyping", payload: true });
 
@@ -39,6 +43,16 @@ const onSendMessage = async (usrMsg, messages, dispatch) => {
         console.error("Error al obtener la respuesta:", error);
     }
 };
+
+const extractFilenameFromResponse = (response) => {
+    const filename = response?.filename;
+    if (filename && typeof filename === 'string') {
+        return filename;
+    } else {
+        console.warn("Filename no encontrado o inválido en la respuesta del backend:", response);
+        return "filename.jpg";
+    }
+}
 
 /**
  * upload blob image to backend
@@ -67,7 +81,7 @@ const uploadImage = async (imageBlob) => {
 /**
  * getActualFrame
  * @param {string} keyId - id key
- * @returns {Promise<Object|null>} backend response with uploaded image - filename (info use in /files/get-image/{filename})
+ * @returns {Promise<Object|null>} backend response with uploaded image - includes signed URL for OpenAI access
  */
 const getActualFrame = async (keyId) => {
     const state = store.getState();
@@ -89,9 +103,15 @@ const getActualFrame = async (keyId) => {
     
     try {
         const backendResponse = await uploadImage(frame.blob);
+        const filename = backendResponse.filename;
+        
+        const signedUrl = await getFrameSignedUrl(filename);
+        
+        console.log(`URL firmada generada para ${filename}:`, signedUrl);
         
         return {
             ...backendResponse,
+            signedUrl,
             localFrameUrl: frame.url,
             size: frameStatus?.size || 0,
             timestamp: frameStatus?.lastUpdate || Date.now(),
