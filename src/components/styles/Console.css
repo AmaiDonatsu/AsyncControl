@@ -1,9 +1,9 @@
 .horizontal-container {
   display: flex;
-  gap: 1rem;
+  gap: var(--spacing-md);
 }
 .container {
-  background-color: rgb(31, 1, 31);
+  background-color: var(--background-dark);
 }
 .combobox-container {
   width: 100%;
