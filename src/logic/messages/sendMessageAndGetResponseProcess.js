@@ -12,9 +12,13 @@ const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     const signedImageUrl = actualFrame?.signedUrl;
     console.log("Signed image URL:", signedImageUrl);
     
+    // Crear mensaje para OpenAI (puede tener array con imagen)
     const userMessage = createIaMessage(usrMsg, signedImageUrl);
 
+    // Construir historial completo para OpenAI (mantiene formato con imágenes)
     let history = [...formatMessages(messages), userMessage];
+    
+    // Convertir a formato GlobeText SOLO para mostrar (extrae texto de arrays)
     dispatch({ type: "chat/setMessages", payload: history.map((message) => 
         messageToGlobalTextStructure(message, message.role === "assistant" ? "botResponse" : "userMessage"))
     });
@@ -22,13 +26,18 @@ const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     dispatch({ type: "chat/setTyping", payload: true });
 
     try {
+        // Enviar historial completo a OpenAI (con imágenes en formato array)
         const aiResponse = await getResponse(history);
         const aiContent = aiResponse.output_text;
         const botMsg = {
             role: "assistant",
             content: aiContent
         };
+        
+        // Agregar respuesta al historial completo (para OpenAI)
         history = [...history, botMsg];
+        
+        // Convertir todo el historial a formato GlobeText (solo texto, sin arrays)
         const messagesWithStructure = history.map((message) => {
             const flag = message.role === "assistant" ? "botResponse" : "userMessage";
             return messageToGlobalTextStructure(message, flag);

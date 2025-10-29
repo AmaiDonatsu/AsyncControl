@@ -25,10 +25,18 @@ export const formatMessage = (msg) => {
 };
 
 export const messageToGlobalTextStructure = (message, flag) => {
+    // Si content es un array (mensaje con imagen), extraer solo el texto para GlobeText
+    let displayContent = message.content;
+    if (Array.isArray(message.content)) {
+        // Buscar el objeto de tipo "input_text" y extraer su texto
+        const textItem = message.content.find(item => item.type === "input_text");
+        displayContent = textItem ? textItem.text : "Mensaje con imagen";
+    }
+    
     const formattedMessage = {
         structure: {
             role: message.role,
-            content: message.content
+            content: displayContent // Siempre será string para GlobeText
         },
         flag
     };
