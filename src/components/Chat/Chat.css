@@ -8,11 +8,11 @@
 
 
 .chat-wrapper > h1 {
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md);
   margin: 0;
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   border-bottom: 2px solid rgba(139, 92, 246, 0.3);
   background: linear-gradient(90deg, rgba(139, 92, 246, 0.1) 0%, transparent 100%);
   flex-shrink: 0;

@@ -132,8 +132,8 @@ select {
   width: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding-left: var(--spacing-md);
-  padding-right: var(--spacing-md);
+  /* padding-left: var(--spacing-md); */
+  /* padding-right: var(--spacing-md); */
 }
 
 @media (min-width: 640px) {

@@ -10,9 +10,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-  border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-bottom: 2px solid var(--color-highlight);
   background: linear-gradient(90deg, rgba(139, 92, 246, 0.1) 0%, transparent 100%);
   flex-shrink: 0;
 }
