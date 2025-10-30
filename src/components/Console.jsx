@@ -50,7 +50,8 @@ const Console = () => {
                 </div>
                 
             </div>
-            {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/>}
+            
+                {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/>}
         </div>
     );
 };
