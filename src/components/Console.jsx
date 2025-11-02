@@ -2,6 +2,7 @@ import React, {useState} from "react";
 import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
 import onSendMessage from "../logic/messages/sendMessageAndGetResponseProcess";
+import agent from "../logic/AgentLogic/agentLogic";
 import "./styles/Console.css";
 import { getActualFrame } from "../logic/messages/sendMessageAndGetResponseProcess";
 
@@ -16,7 +17,7 @@ const Console = () => {
     const selectedDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
     
     const handleSendMessage = async (usrMsg) => {
-        await onSendMessage(usrMsg, messages, selectedDeviceMonitoring, dispatch);
+        await agent(usrMsg, messages, selectedDeviceMonitoring, dispatch);
     }
 
     const flags = {
