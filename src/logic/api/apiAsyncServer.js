@@ -122,4 +122,15 @@ const getFrameSignedUrl = async (filename) => {
     }
 };
 
-export { getReservedKeys, getAuthToken, apiClient, postImageFrame, getFrameSignedUrl };
+// 
+const executeCommand = async (command) => {
+    try {
+        const response = await apiClient.post("/agent/execute-command", { command });
+        return response.data;
+    } catch (error) {
+        console.error("Error sending command to API:", error);
+        throw error;
+    }
+};
+
+export { getReservedKeys, getAuthToken, apiClient, postImageFrame, getFrameSignedUrl, executeCommand };

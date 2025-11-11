@@ -1,8 +1,9 @@
 import  { agentClassifier, agentSummaryzer, agentVerifier, comandsWriter } from "../api/aiRequest.js";
-import onSendMessage from "../messages/sendMessageAndGetResponseProcess.js";
+import onSendMessage, { getActualFrame } from "../messages/sendMessageAndGetResponseProcess.js";
+import { executeCommand } from "../api/apiAsyncServer.js";
 
 const agent = async (input, messages, keyId, dispatch) => {
-    // clasificador
+    // bloque 1
     console.log("Classifying the request...", input);
     const inputForAssistant = {
         role: "user",
@@ -12,12 +13,8 @@ const agent = async (input, messages, keyId, dispatch) => {
     const kindRequest = await agentClassifier(inputForAssistant);
 
     const kindRequestType = kindRequest.output_text;
-    // si no es accion, respuesta normal
-    //si es pregunta en base a entorno, enviar pregunta y que haga respuesta normal en base al contexto
-    
-    // si es accion, devolver accion
-    // obtener entorno
-    // sumaryzer, toma el input del usuario y el contexto, y devuelve un resumen lógico y estructurado para que el agente pueda actuar
+    // puntuación funcional
+    // -- bloque 1 fin --
 
     switch (kindRequestType) {
         case "normal-request":
@@ -30,84 +27,149 @@ const agent = async (input, messages, keyId, dispatch) => {
             break;
         case "action-request":
             console.log("action-request detected");
+            agentProcess(input, messages, keyId, dispatch);
             break;
         default:
             return "";
     };
-
-    // comienza el proceso
-    // verificador, toma el entorno actual, la acción resumida y verifica si la acción es posible
-    
-    // while -init-
-    // segundo verificador, toma la acción verificada y el entorno, y verifica si la acción ya está completada.
-
-    // mientras la acción no esté completada:
-    // se le da al agente el entorno actual y la acción resumida
-    // el agente envía un comando, se obtiene el resultado de su comando y se guarda en el contexto, y el comando se guarda en el historial
-    // el agente recibe el nuevo contexto, la acción resumida y el historial de comandos, y decide si la acción está completada.
-    // while -end-
 };
 
 const agentProcess = async (input, messages, keyId, dispatch) => {
-    const summary = await agentSummaryzer(input);
-    console.log("Summary of the request:", summary);
+    // paso 1: summaryzer, obtener un resumen como objetivo principal
+    const generalObjective = await agentSummaryzer(input);
+    const generalObjectiveText = generalObjective.output_text;
+    console.log("Summary of the request:", generalObjectiveText);
 
-    // obtener entorno actual del dispositivo
+    // paso 2: obtener entorno actual (imagen inicial)
+    let currentFrame = await getActualFrame(keyId);
+    let signedImageUrl = currentFrame?.signedUrl;
+    console.log("Initial signed image URL:", signedImageUrl);
 
-    const completedStatus = await agentVerifier(summary);
-    const completedStatusText = completedStatus.output_text;
-    console.log("Completed status:", completedStatus);
-
-    if (completedStatusText === "completada") {
-        console.log("Action already completed.");
-        return;
-    }
-
-    // mientras la acción no esté completada:
+    // configuración del loop
     let actionCompleted = false;
+    const historyChanges = [];
+    const MAX_ITERATIONS = 20; // límite de seguridad
+    let currentIteration = 0;
 
-    while (!actionCompleted) {
-        // comprovar
-        const verificationStatus = await agentVerifier(summary);
+    while (!actionCompleted && currentIteration < MAX_ITERATIONS) {
+        currentIteration++;
+        console.log(`\n--- Iteration ${currentIteration} ---`);
+
+        // paso 1: formatear input para el command writer
+        const formattedInput = await inputFormatter(
+            generalObjectiveText, 
+            historyChanges, 
+            signedImageUrl, 
+            {currentStep: currentIteration}
+        );
+        console.log("Formatted input for agent:", formattedInput);
+
+        // paso 2: generar comando basado en UI actual
+        const commandResponse = await comandsWriter(formattedInput); // ← le pasas el formattedInput
+        const command = commandResponse.output_text;
+        console.log("Generated command:", command);
+
+        // paso 3: ejecutar el comando
+        try {
+            const executionResult = await executeCommand(command);
+            console.log("Execution result:", executionResult);
+
+            // guardar en historial con resultado
+            historyChanges.push({
+                step: currentIteration,
+                command: command,
+                result: executionResult.success ? "success" : `error: ${executionResult.error}`,
+                timestamp: new Date().toISOString()
+            });
+
+            // paso 4: esperar un momento para que la UI se actualice
+            await new Promise(resolve => setTimeout(resolve, 500)); // ajusta según necesites
+
+            // paso 5: obtener nueva captura de la UI
+            currentFrame = await getActualFrame(keyId);
+            signedImageUrl = currentFrame?.signedUrl;
+            console.log("Updated image URL after command execution");
+
+        } catch (error) {
+            console.error("Error executing command:", error);
+            historyChanges.push({
+                step: currentIteration,
+                command: command,
+                result: `execution_error: ${error.message}`,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Opcional: decidir si continuar o abortar
+            // break; // descomentar si quieres abortar en error
+        }
+
+        // paso 6: verificar si la acción ya está completada
+        const verificationInput = {
+            objective: generalObjectiveText,
+            currentImage: signedImageUrl,
+            historyChanges: historyChanges,
+            currentIteration: currentIteration
+        };
+
+        const verificationStatus = await agentVerifier(verificationInput);
         const verificationStatusText = verificationStatus.output_text;
-        actionCompleted = (verificationStatusText === "completada");
+        actionCompleted = (verificationStatusText.toLowerCase().includes("completada") || 
+                          verificationStatusText.toLowerCase().includes("completed"));
+
+        console.log("Verification status:", verificationStatusText);
 
         if (actionCompleted) {
-            console.log("Action completed.");
+            console.log("✅ Action completed successfully!");
             break;
         }
 
-        // obtener comando del agente
-        const commandResponse = await comandsWriter(summary);
-        const command = commandResponse.output_text;
-        console.log("Agent command:", command);
-
-
+        // Opcional: añadir condición de salida si se detecta que está atascado
+        if (currentIteration > 5) {
+            const recentCommands = historyChanges.slice(-3).map(h => h.command);
+            const isRepeating = new Set(recentCommands).size === 1; // todos iguales
+            
+            if (isRepeating) {
+                console.log("⚠️ Agent seems stuck, repeating same command. Aborting.");
+                break;
+            }
+        }
     }
+
+    if (currentIteration >= MAX_ITERATIONS) {
+        console.log("⚠️ Max iterations reached. Action may be incomplete.");
+    }
+
+    // retornar resultado final
+    return {
+        success: actionCompleted,
+        iterations: currentIteration,
+        history: historyChanges,
+        finalObjective: generalObjectiveText
+    };
 };
 
+const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, metadata = {}) => {
+    const formattedHistory = historyChanges.length === 0 
+        ? "No previous actions taken yet." 
+        : historyChanges.map((change, idx) => 
+            `${idx + 1}. Command: ${change.command}\n   Result: ${change.result}`
+          ).join('\n');
 
-const inputFormatter = async (historyChanges) => {
-    const example = [
+    const userContent = [
         {
-            role: "assistant",
-            content: "comando",
+            type: "input_text", 
+            text: `# Task Objective\n${generalObjective}\n\n` +
+                  `# Iteration: ${metadata.currentStep || historyChanges.length + 1}\n\n` +
+                  `# Action History\n${formattedHistory}\n\n` +
+                  `# Current UI State\nSee image below for current state after last action.`
         },
         {
-            role: "user",
-            content: [
-                {
-                    type: "input_text",
-                    text: "texto de ejemplo",
-                },
-
-                {
-                    type: "input_image",
-                    image_url: "url de la imagen",
-                }
-            ],
-        },
+            type: "input_image", 
+            image_url: signedImageUrl
+        }
     ];
+
+    return {role: "user", content: userContent};
 }
 
 
