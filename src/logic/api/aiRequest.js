@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { developerPrompts, agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts } from "../context/prompting";
 
 const token = import.meta.env.VITE_OPENAI_API_KEY;
 
@@ -8,12 +8,19 @@ const client = new OpenAI({
   dangerouslyAllowBrowser: true,
 });
 
+const systemPromts = {
+  role: "system",
+  content: "",
+};
+
 const getResponse = async (Messages, model="gpt-5") => {
   try {
+    const systemMessage = systemPromts;
+    systemMessage.content = agentChatPrompts;
     
     const response = await client.responses.create({
       model,
-      input: [...developerPrompts, ...Messages],
+      input: [systemMessage, ...Messages],
     });
     return response;
   } catch (error) {
@@ -24,10 +31,11 @@ const getResponse = async (Messages, model="gpt-5") => {
 
 const agentClassifier = async (message, model="gpt-5-mini") => {
   try {
-    
+     const systemMessage = systemPromts;
+    systemMessage.content = agentClassifierPrompts;
     const response = await client.responses.create({
       model,
-      input: [...agentClassifierPrompts, message],
+      input: [systemMessage, message],
     });
     return response;
   } catch (error) {
@@ -38,9 +46,11 @@ const agentClassifier = async (message, model="gpt-5-mini") => {
 
 const agentSummaryzer = async (input, model) => {
   try {
+    const systemMessage = systemPromts;
+    systemMessage.content = agentSummaryzerPrompts;
     const response = await client.responses.create({
       model,
-      input: [...agentSummaryzerPrompts, input],
+      input: [systemMessage, input],
     });
     return response;
   } catch (error) {
@@ -51,9 +61,12 @@ const agentSummaryzer = async (input, model) => {
 
 const comandsWriter = async (input, model) => {
   try {
+    const systemMessage = systemPromts;
+    systemMessage.content = agentCommandsGeneratorPrompts;
+
     const response = await client.responses.create({
       model,
-      input,
+      input: [systemMessage, input],
     });
     return response;
   } catch (error) {
@@ -64,9 +77,11 @@ const comandsWriter = async (input, model) => {
 
 const agentVerifier = async (input, model) => {
   try {
+    const systemMessage = systemPromts;
+    systemMessage.content = agentVerifierPrompts;
     const response = await client.responses.create({
       model,
-      input: [...agentVerifierPrompts, input],
+      input: [systemMessage, input],
     });
     return response;
   } catch (error) {
