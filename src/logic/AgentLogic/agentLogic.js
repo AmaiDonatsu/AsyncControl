@@ -91,16 +91,26 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         }
 
         const verificationInput = {
-            objective: generalObjectiveText,
-            currentImage: signedImageUrl,
-            historyChanges: historyChanges,
-            currentIteration: currentIteration
+            role: "user",
+            content: [
+                {
+                    type: "input_text",
+                    text: `# Objective\n${generalObjectiveText}\n\n` +
+                        `# Iteration: ${currentIteration}\n\n` +
+                        `# History\n${JSON.stringify(historyChanges)}\n\n` +
+                        `# Verification\nCheck if the objective has been completed based on current UI state.`
+                },
+                {
+                    type: "input_image",
+                    image_url: signedImageUrl
+                }
+            ]
         };
 
         const verificationStatus = await agentVerifier(verificationInput);
         const verificationStatusText = verificationStatus.output_text;
-        actionCompleted = (verificationStatusText.toLowerCase().includes("completada") || 
-                          verificationStatusText.toLowerCase().includes("completed"));
+        actionCompleted = (verificationStatusText.toLowerCase().includes("true") || 
+                          verificationStatusText.toLowerCase().includes("true."));
 
         console.log("Verification status:", verificationStatusText);
 
@@ -144,7 +154,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
             type: "input_text", 
             text: `# Task Objective\n${generalObjective}\n\n` +
                   `# Iteration: ${metadata.currentStep || historyChanges.length + 1}\n\n` +
-                  `# Action History\n${formattedHistory}\n\n` +
+                  `# Action History\n${JSON.stringify(formattedHistory)}\n\n` +
                   `# Current UI State\nSee image below for current state after last action.`
         },
         {
@@ -152,8 +162,8 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
             image_url: signedImageUrl
         }
     ];
-
-    return {role: "user", content: userContent};
+    const message = {role: "user", content: userContent};
+    return message;
 }
 
 
