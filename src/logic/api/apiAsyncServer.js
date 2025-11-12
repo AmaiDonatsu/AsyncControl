@@ -123,9 +123,9 @@ const getFrameSignedUrl = async (filename) => {
 };
 
 // 
-const executeCommand = async (command) => {
+const executeCommand = async (route, command) => {
     try {
-        const response = await apiClient.post("/agent/execute-command", { command });
+        const response = await apiClient.post(`/device/${route}`, { command });
         return response.data;
     } catch (error) {
         console.error("Error sending command to API:", error);

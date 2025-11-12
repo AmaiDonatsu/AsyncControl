@@ -1,9 +1,9 @@
 import  { agentClassifier, agentSummaryzer, agentVerifier, comandsWriter } from "../api/aiRequest.js";
 import onSendMessage, { getActualFrame } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
+import interpreter from "./commandExe.js";
 
 const agent = async (input, messages, keyId, dispatch) => {
-    // bloque 1
     console.log("Classifying the request...", input);
     const inputForAssistant = {
         role: "user",
@@ -13,9 +13,6 @@ const agent = async (input, messages, keyId, dispatch) => {
     const kindRequest = await agentClassifier(inputForAssistant);
 
     const kindRequestType = kindRequest.output_text;
-    // puntuación funcional
-    // -- bloque 1 fin --
-
     switch (kindRequestType) {
         case "normal-request":
             console.log("normal-request detected");
@@ -35,27 +32,24 @@ const agent = async (input, messages, keyId, dispatch) => {
 };
 
 const agentProcess = async (input, messages, keyId, dispatch) => {
-    // paso 1: summaryzer, obtener un resumen como objetivo principal
-    const generalObjective = await agentSummaryzer(input);
+    const agentSumarizerInput = {role: "user", content: input};
+    const generalObjective = await agentSummaryzer(agentSumarizerInput);
     const generalObjectiveText = generalObjective.output_text;
     console.log("Summary of the request:", generalObjectiveText);
 
-    // paso 2: obtener entorno actual (imagen inicial)
     let currentFrame = await getActualFrame(keyId);
     let signedImageUrl = currentFrame?.signedUrl;
     console.log("Initial signed image URL:", signedImageUrl);
 
-    // configuración del loop
     let actionCompleted = false;
     const historyChanges = [];
-    const MAX_ITERATIONS = 20; // límite de seguridad
+    const MAX_ITERATIONS = 20;
     let currentIteration = 0;
 
     while (!actionCompleted && currentIteration < MAX_ITERATIONS) {
         currentIteration++;
         console.log(`\n--- Iteration ${currentIteration} ---`);
 
-        // paso 1: formatear input para el command writer
         const formattedInput = await inputFormatter(
             generalObjectiveText, 
             historyChanges, 
@@ -64,28 +58,23 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         );
         console.log("Formatted input for agent:", formattedInput);
 
-        // paso 2: generar comando basado en UI actual
-        const commandResponse = await comandsWriter(formattedInput); // ← le pasas el formattedInput
+        const commandResponse = await comandsWriter(formattedInput);
         const command = commandResponse.output_text;
         console.log("Generated command:", command);
 
-        // paso 3: ejecutar el comando
         try {
-            const executionResult = await executeCommand(command);
+            const executionResult = await interpreter(JSON.parse(command));
             console.log("Execution result:", executionResult);
 
-            // guardar en historial con resultado
             historyChanges.push({
                 step: currentIteration,
                 command: command,
-                result: executionResult.success ? "success" : `error: ${executionResult.error}`,
+                result: executionResult.status === "success" ? "success" : `error: ${executionResult.error}`,
                 timestamp: new Date().toISOString()
             });
 
-            // paso 4: esperar un momento para que la UI se actualice
-            await new Promise(resolve => setTimeout(resolve, 500)); // ajusta según necesites
+            await new Promise(resolve => setTimeout(resolve, 500));
 
-            // paso 5: obtener nueva captura de la UI
             currentFrame = await getActualFrame(keyId);
             signedImageUrl = currentFrame?.signedUrl;
             console.log("Updated image URL after command execution");
@@ -99,11 +88,8 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
                 timestamp: new Date().toISOString()
             });
             
-            // Opcional: decidir si continuar o abortar
-            // break; // descomentar si quieres abortar en error
         }
 
-        // paso 6: verificar si la acción ya está completada
         const verificationInput = {
             objective: generalObjectiveText,
             currentImage: signedImageUrl,
@@ -123,7 +109,6 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
             break;
         }
 
-        // Opcional: añadir condición de salida si se detecta que está atascado
         if (currentIteration > 5) {
             const recentCommands = historyChanges.slice(-3).map(h => h.command);
             const isRepeating = new Set(recentCommands).size === 1; // todos iguales
@@ -139,7 +124,6 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         console.log("⚠️ Max iterations reached. Action may be incomplete.");
     }
 
-    // retornar resultado final
     return {
         success: actionCompleted,
         iterations: currentIteration,

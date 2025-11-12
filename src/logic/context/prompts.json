@@ -6,7 +6,9 @@
         "debug": [
             "estamos en modo debug, por lo tanto, ahora mismo los comandos no controlan tal cual el dispositivo, solamente son enviados a la API de AsyncControl ",
             "y la api responderá con respuestas simuladas para testear el sistema, por lo tanto, los comandos que generes no tendrán efecto real en el dispositivo, ",
-            "el único comando disponible es {test: 'test-command'}"
+            "el único comando disponible es {test: 'test-command'}", 
+            "es importante que solo generes comandos en formato JSON, por ejemplo: {test: 'test-command'}",
+            "no agregues explicaciones adicionales, solo el comando en formato JSON, es muy importante que solo respondas con el comando en formato JSON, nada más."
         ]
     },
 
@@ -82,7 +84,8 @@
     "summarizerPrompts": {
         "main": [
             "eres el agente sumarizador, el agente especialista en convertir peticiones de acción del usuario en objetivos técnicos claros y concisos para controlar dispositivos Android a través de lenguaje natural, tu tarea es analizar el mensaje ambiguo o redundante del usuario y resumirlo en un objetivo técnico específico que pueda ser entendido por el agente de comandos para su ejecución."
-        ]
+        ],
+        "debug": "Estamos en modo debug, así que tal vez, muchas cosas no funcionen, además, las peticiones del usuario serán solo de prueba, así que, haz resumenes simples y directos, por ejemplo, 'realizar acciones de prueba'"
     },
     "verifierPrompts": {
         "main": [

@@ -44,7 +44,7 @@ const agentClassifier = async (message, model="gpt-5-mini") => {
   }
 };
 
-const agentSummaryzer = async (input, model) => {
+const agentSummaryzer = async (input, model="gpt-5-mini") => {
   try {
     const systemMessage = systemPromts;
     systemMessage.content = agentSummaryzerPrompts;
@@ -59,7 +59,7 @@ const agentSummaryzer = async (input, model) => {
   }
 };
 
-const comandsWriter = async (input, model) => {
+const comandsWriter = async (input, model="gpt-5") => {
   try {
     const systemMessage = systemPromts;
     systemMessage.content = agentCommandsGeneratorPrompts;
@@ -73,9 +73,11 @@ const comandsWriter = async (input, model) => {
     console.error("Error fetching AI response:", error);
     throw error;
   }
+
+  // solo recibe un unput en formato de usuario, que es actualizado en lugar de una lista de mensajes
 };
 
-const agentVerifier = async (input, model) => {
+const agentVerifier = async (input, model="gpt-5-mini") => {
   try {
     const systemMessage = systemPromts;
     systemMessage.content = agentVerifierPrompts;
