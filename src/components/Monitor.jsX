@@ -17,6 +17,8 @@ const Monitor = ({ keys, onSelect }) => {
     const { user } = useAuth();
     const activeConnections = useSelector(state => state.connections.activeConnections || []);
     const loadingConnections = useSelector(state => state.connections.loadingConnections || []);
+    //const commandsInProgress = useSelector(state => state.controlDevice.commandsInProgress || []);
+    const newCommandsTray = useSelector(state => state.controlDevice.newCommandsTray || []);
 
     useEffect(() => {
         const fetchToken = async () => {
@@ -32,6 +34,17 @@ const Monitor = ({ keys, onSelect }) => {
         };
         fetchToken();
     }, [user]);
+
+    useEffect(() => {
+        
+        
+        for (const commandItem of newCommandsTray) {
+            const { keyId, command, id } = commandItem;
+            dispatch({type: "controlDevice/commandSent", payload: commandItem});
+            wsManager.send(keyId, command, id, dispatch);
+        }
+        
+    }, [newCommandsTray]);
 
     const filteredKeys = keys.filter(key =>
         key.device.toLowerCase().includes(searchTerm.toLowerCase())

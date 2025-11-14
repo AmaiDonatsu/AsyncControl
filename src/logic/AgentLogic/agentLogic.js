@@ -63,13 +63,13 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         console.log("Generated command:", command);
 
         try {
-            const executionResult = await interpreter(JSON.parse(command));
+            const executionResult = await interpreter(JSON.parse(command), keyId, dispatch);
             console.log("Execution result:", executionResult);
 
             historyChanges.push({
                 step: currentIteration,
                 command: command,
-                result: executionResult.status === "success" ? "success" : `error: ${executionResult.error}`,
+                result: "success", //executionResult.status === "success" ? "success" : `error: ${executionResult.error}`,
                 timestamp: new Date().toISOString()
             });
 

@@ -98,15 +98,18 @@ class WebSocketManager {
   disconnect(keyId) {
     const ws = this.connections.get(keyId);
     if (ws) {
-      ws.close();
+      ws.close(); 
       this.connections.delete(keyId);
     }
   }
 
-  send(keyId, message) {
+  send(keyId, message, id, dispatch) {
     const ws = this.connections.get(keyId);
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(message);
+      const res = ws.send(message);
+      if (res !== undefined) {
+        console.log('Mensaje enviado correctamente');
+      }
     }
   }
 }
