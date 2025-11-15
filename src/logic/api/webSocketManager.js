@@ -87,7 +87,7 @@ class WebSocketManager {
     };
 
     ws.onclose = (event) => {
-      console.log('� WebSocket cerrado:', event.code, event.reason);
+      console.log('WebSocket cerrado:', event.code, event.reason);
       this.connections.delete(keyId);
       dispatch({ type: "connections/disconnect", payload: keyId });
     };

@@ -61,9 +61,9 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         const commandResponse = await comandsWriter(formattedInput);
         const command = commandResponse.output_text;
         console.log("Generated command:", command);
-
+        console
         try {
-            const executionResult = await interpreter(JSON.parse(command), keyId, dispatch);
+            const executionResult = await interpreter(command, keyId, dispatch);
             console.log("Execution result:", executionResult);
 
             historyChanges.push({

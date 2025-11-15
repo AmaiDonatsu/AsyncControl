@@ -36,11 +36,10 @@ const Monitor = ({ keys, onSelect }) => {
     }, [user]);
 
     useEffect(() => {
-        
-        
         for (const commandItem of newCommandsTray) {
             const { keyId, command, id } = commandItem;
             dispatch({type: "controlDevice/commandSent", payload: commandItem});
+            console.log('Sending command from tray:', JSON.stringify(commandItem));
             wsManager.send(keyId, command, id, dispatch);
         }
         
