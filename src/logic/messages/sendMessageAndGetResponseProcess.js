@@ -9,10 +9,11 @@ const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     console.log("Current messages:", JSON.stringify(messages));
     
     const actualFrame = await getActualFrame(keyId);
+    const actualUI = await getActualUI(keyId);
     const signedImageUrl = actualFrame?.signedUrl;
     console.log("Signed image URL:", signedImageUrl);
     
-    const userMessage = createIaMessage(usrMsg, signedImageUrl);
+    const userMessage = createIaMessage(usrMsg, signedImageUrl, actualUI);
 
     let history = [...formatMessages(messages), userMessage];
     
@@ -129,5 +130,16 @@ const getActualFrame = async (keyId) => {
     }
 };
 
+const getActualUI = async (keyId) => {
+    const state = store.getState();
+    const uiState = state.connections.ui?.[keyId];
+    
+    if (!uiState) {
+        console.warn(`No hay estado UI disponible para keyId: ${keyId}`);
+        return null;
+    }
+    return uiState;
+};
+
 export default onSendMessage;
-export { getActualFrame };
+export { getActualFrame, getActualUI };

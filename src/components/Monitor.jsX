@@ -75,30 +75,30 @@ const Monitor = ({ keys, onSelect }) => {
     };  
 
     const handleConnect = async (key) => {
-    const keyId = key.id;
-    const keyDevice = key.device;
-    const keySecretKey = key.secretKey;
-    
-    dispatch({type: "connections/setLoading", payload: keyId});
-    
-    try {
-        const token = authToken || (user ? await user.getIdToken() : null);
+        const keyId = key.id;
+        const keyDevice = key.device;
+        const keySecretKey = key.secretKey;
         
-        if (!token) {
-            console.error('No hay token de autenticación disponible');
-            dispatch({type: "connections/error", payload: {keyId, error: "No token"}});
-            return;
-        }
+        dispatch({type: "connections/setLoading", payload: keyId});
+        
+        try {
+            const token = authToken || (user ? await user.getIdToken() : null);
+            
+            if (!token) {
+                console.error('No hay token de autenticación disponible');
+                dispatch({type: "connections/error", payload: {keyId, error: "No token"}});
+                return;
+            }
 
-        const wsUrl = `${WS_BACKEND_URL}/view?device=${encodeURIComponent(keyDevice)}&secretKey=${encodeURIComponent(keySecretKey)}&token=${encodeURIComponent(token)}`;
-        
-        wsManager.connect(keyId, wsUrl, dispatch);
-        
-    } catch (error) {
-        console.error('Error al conectar:', error);
-        dispatch({type: "connections/error", payload: {keyId, error: error.message}});
-    }
-};
+            const wsUrl = `${WS_BACKEND_URL}/view?device=${encodeURIComponent(keyDevice)}&secretKey=${encodeURIComponent(keySecretKey)}&token=${encodeURIComponent(token)}`;
+            
+            wsManager.connect(keyId, wsUrl, dispatch);
+            
+            } catch (error) {
+            console.error('Error al conectar:', error);
+            dispatch({type: "connections/error", payload: {keyId, error: error.message}});
+        }
+    };
 
     const handleDisconnect = (keyId) => {
         dispatch({type: "connections/disconnect", payload: keyId});
@@ -113,6 +113,15 @@ const Monitor = ({ keys, onSelect }) => {
             console.error('Error al subir el frame:', error);
         }
     }
+
+    const handlegetUITest = async (keyId) => {
+        try {
+            const uiData = await wsManager.getUI(keyId, dispatch, 10000);
+            console.log('Datos UI recibidos:', uiData);
+        } catch (error) {
+            console.error('Error al obtener datos UI:', error);
+        }
+    };
 
     return (
         <div className="monitor-container">
@@ -156,6 +165,11 @@ const Monitor = ({ keys, onSelect }) => {
                     <span className="disconnected-indicator">Disconnected</span>
                     <div className="connect-button" onClick={() => handleConnect(keySelected)}>Connect</div>
                     </>
+                )}
+                {VITE_DEBUG && keyIsConnected(keySelected) && (
+                    <div className="debug-info">
+                        <h4 onClick={() => handlegetUITest(keySelected.id)}>Get UI Test</h4>
+                    </div>
                 )}
             </div>
             )}

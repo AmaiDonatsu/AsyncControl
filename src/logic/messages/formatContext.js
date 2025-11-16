@@ -6,7 +6,7 @@ const BASE_URL = import.meta.env.REACT_APP_API_BASE_URL || "http://localhost:800
  * @param {string|null} imageUrl - URL completa de la imagen (puede ser signedUrl o URL pública)
  * @returns {Object} Mensaje formateado para OpenAI
  */
-const createIaMessage = (text, imageUrl = null) => {
+const createIaMessage = (text, imageUrl = null, actualUI = null) => {
     const content = [
         {
             type: "input_text",
@@ -19,6 +19,16 @@ const createIaMessage = (text, imageUrl = null) => {
             type: "input_image",
             image_url: imageUrl 
         });
+    }
+
+    if (actualUI) {
+        content.push({
+            type: "input_text",
+            text:`ui: ${JSON.stringify(actualUI)}`,
+        });
+    }
+    if (!actualUI) {
+        console.warn("No se proporcionó actualUI al crear el mensaje IA");
     }
 
     const message = {

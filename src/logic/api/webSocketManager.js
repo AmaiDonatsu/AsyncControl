@@ -1,6 +1,7 @@
 class WebSocketManager {
   constructor() {
     this.connections = new Map();
+    this.pendingRequests = new Map(); // Para almacenar callbacks de peticiones pendientes
   }
 
   connect(keyId, url, dispatch) {
@@ -34,6 +35,22 @@ class WebSocketManager {
           if (parsed.type === 'viewer_connected') {
             console.log('✅ Confirmación: Conectado al stream');
             console.log('⏳ Esperando que el dispositivo envíe frames...');
+          }
+          
+          // Manejar respuestas de peticiones pendientes (como getUI)
+          if (parsed.id && this.pendingRequests.has(parsed.id)) {
+            const { resolve, reject } = this.pendingRequests.get(parsed.id);
+            this.pendingRequests.delete(parsed.id);
+            
+            if (parsed.type === 'ui_data') {
+              console.log('✅ UI data recibida');
+              resolve(parsed);
+            } else if (parsed.type === 'error') {
+              console.error('❌ Error en respuesta:', parsed.message);
+              reject(new Error(parsed.message || 'Unknown error'));
+            } else {
+              resolve(parsed);
+            }
           }
           
           dispatch({ 
@@ -111,6 +128,65 @@ class WebSocketManager {
         console.log('Mensaje enviado correctamente');
       }
     }
+  }
+
+  getUI(keyId, dispatch, timeout = 10000) {
+    return new Promise((resolve, reject) => {
+      const ws = this.connections.get(keyId);
+      
+      if (!ws) {
+        reject(new Error(`No hay conexión WebSocket para keyId: ${keyId}`));
+        return;
+      }
+      
+      if (ws.readyState !== WebSocket.OPEN) {
+        reject(new Error(`WebSocket no está abierto para keyId: ${keyId}`));
+        return;
+      }
+
+      const requestId = `get-ui-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      
+      const command = {
+        type: "command",
+        id: requestId,
+        command: "getUI"
+      };
+
+      const timeoutId = setTimeout(() => {
+        if (this.pendingRequests.has(requestId)) {
+          this.pendingRequests.delete(requestId);
+          reject(new Error(`Timeout esperando respuesta de getUI (${timeout}ms)`));
+        }
+      }, timeout);
+
+      this.pendingRequests.set(requestId, {
+        resolve: (data) => {
+          clearTimeout(timeoutId);
+          
+          if (data.hierarchy && dispatch) {
+            dispatch({
+              type: "connections/uiReceived",
+              payload: { keyId, ui: data }
+            });
+          }
+          
+          resolve(data);
+        },
+        reject: (error) => {
+          clearTimeout(timeoutId);
+          reject(error);
+        }
+      });
+
+      try {
+        ws.send(JSON.stringify(command));
+        console.log(`📤 Comando getUI enviado con id: ${requestId}`);
+      } catch (error) {
+        this.pendingRequests.delete(requestId);
+        clearTimeout(timeoutId);
+        reject(new Error(`Error enviando comando getUI: ${error.message}`));
+      }
+    });
   }
 }
 
