@@ -2,6 +2,8 @@ import  { agentClassifier, agentSummaryzer, agentVerifier, comandsWriter } from 
 import onSendMessage, { getActualFrame } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
 import interpreter from "./commandExe.js";
+import wsManager from "../api/webSocketManager.js";
+import { store } from "../redux/store.js";
 
 const agent = async (input, messages, keyId, dispatch) => {
     console.log("Classifying the request...", input);
@@ -54,7 +56,7 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
             generalObjectiveText, 
             historyChanges, 
             signedImageUrl, 
-            {currentStep: currentIteration}
+            {currentStep: currentIteration, keyId: keyId}
         );
         console.log("Formatted input for agent:", formattedInput);
 
@@ -74,6 +76,14 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
             });
 
             await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Solicitar UI actualizada después de ejecutar comando
+            try {
+                await wsManager.getUI(keyId, dispatch, 10000);
+                console.log("UI actualizada obtenida después de comando");
+            } catch (error) {
+                console.error("Error obteniendo UI actualizada:", error);
+            }
 
             currentFrame = await getActualFrame(keyId);
             signedImageUrl = currentFrame?.signedUrl;
@@ -149,13 +159,25 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
             `${idx + 1}. Command: ${change.command}\n   Result: ${change.result}`
           ).join('\n');
 
+    // Obtener UI actual del estado
+    const keyId = metadata.keyId;
+    let uiText = "";
+    if (keyId) {
+        const state = store.getState();
+        const uiState = state.connections.ui?.[keyId];
+        if (uiState) {
+            uiText = `\n\n# UI Hierarchy\n${JSON.stringify(uiState, null, 2)}`;
+        }
+    }
+
     const userContent = [
         {
             type: "input_text", 
             text: `# Task Objective\n${generalObjective}\n\n` +
                   `# Iteration: ${metadata.currentStep || historyChanges.length + 1}\n\n` +
                   `# Action History\n${JSON.stringify(formattedHistory)}\n\n` +
-                  `# Current UI State\nSee image below for current state after last action.`
+                  `# Current UI State\nSee image below for current state after last action.` +
+                  uiText
         },
         {
             type: "input_image", 

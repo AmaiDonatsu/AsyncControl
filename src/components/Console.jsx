@@ -1,24 +1,24 @@
 import React, {useState} from "react";
 import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
-import onSendMessage from "../logic/messages/sendMessageAndGetResponseProcess";
 import agent from "../logic/AgentLogic/agentLogic";
 import "./styles/Console.css";
-import { getActualFrame } from "../logic/messages/sendMessageAndGetResponseProcess";
 
 import { useSelector, useDispatch } from "react-redux";
 
 const Console = () => {
     const dispatch = useDispatch();
     const [windowSelected, setWindowSelected] = useState("chat");
+
     const messages = useSelector((state) => state.chat.messages);
     const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
     const selectedDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
     
     const handleSendMessage = async (usrMsg) => {
-        await agent(usrMsg, messages, selectedDeviceMonitoring, dispatch);
-    }
+        console.log('Enviando mensaje:', usrMsg);
+        agent(usrMsg, messages, selectedDeviceMonitoring, dispatch);
+    };
 
     const flags = {
         botResponse: ( msg, flags) => (

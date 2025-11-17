@@ -3,16 +3,28 @@ export const formatMessages = (messages) => {
         throw new Error("Invalid messages array");
     }
 
-    const messagesFormated = messages.map((msg, index) => {
-        if (!msg.structure || !msg.structure.role || !msg.structure.content) {
-            throw new Error(`Invalid message structure at index ${index}: ${JSON.stringify(msg)}`);
-        }
-        const message = {
-            role: msg.structure.role,
-            content: msg.structure.content
-        };
-        return message;
-    });
+    const messagesFormated = messages
+        .filter((msg, index) => {
+            if (!msg.structure || !msg.structure.role) {
+                console.warn(`Skipping message at index ${index}: missing structure or role`);
+                return false;
+            }
+            
+            if (!msg.structure.content || msg.structure.content === "") {
+                console.warn(`Skipping message at index ${index}: empty content`);
+                return false;
+            }
+            
+            return true;
+        })
+        .map((msg) => {
+            const message = {
+                role: msg.structure.role,
+                content: msg.structure.content
+            };
+            return message;
+        });
+    
     return messagesFormated;
 };
 

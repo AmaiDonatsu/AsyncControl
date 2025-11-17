@@ -163,17 +163,29 @@ class WebSocketManager {
         resolve: (data) => {
           clearTimeout(timeoutId);
           
+          console.log('✅ Respuesta getUI recibida:', data);
+          
           if (data.hierarchy && dispatch) {
+            console.log('📦 Guardando UI en Redux para keyId:', keyId);
             dispatch({
               type: "connections/uiReceived",
-              payload: { keyId, ui: data }
+              payload: { 
+                keyId, 
+                ui: {
+                  ...data,
+                  timestamp: Date.now()
+                }
+              }
             });
+          } else {
+            console.warn('⚠️ Respuesta UI sin hierarchy:', data);
           }
           
           resolve(data);
         },
         reject: (error) => {
           clearTimeout(timeoutId);
+          console.error('❌ Error en getUI:', error);
           reject(error);
         }
       });

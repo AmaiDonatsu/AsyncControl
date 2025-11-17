@@ -3,6 +3,7 @@ import chatReducer from './chatSlicer';
 import keysReducer from './keysSlicer';
 import connectionsReducer from './connectionsSlicer';
 import controlDeviceReducer from './controlDeviceSlicer';
+import signalsInterComponentsReducer from './signalsInterComponentsSlicer';
 
 export const store = configureStore({
     reducer: {
@@ -10,5 +11,6 @@ export const store = configureStore({
         keys: keysReducer,
         connections: connectionsReducer,
         controlDevice: controlDeviceReducer,
+        signalsInterComponents: signalsInterComponentsReducer,
     },
 });

@@ -17,7 +17,6 @@ const Monitor = ({ keys, onSelect }) => {
     const { user } = useAuth();
     const activeConnections = useSelector(state => state.connections.activeConnections || []);
     const loadingConnections = useSelector(state => state.connections.loadingConnections || []);
-    //const commandsInProgress = useSelector(state => state.controlDevice.commandsInProgress || []);
     const newCommandsTray = useSelector(state => state.controlDevice.newCommandsTray || []);
 
     useEffect(() => {

@@ -3,15 +3,22 @@ import { getResponse } from "../api/aiRequest";
 import { store } from "../redux/store";
 import { postImageFrame, getFrameSignedUrl } from "../api/apiAsyncServer";
 import { createIaMessage } from "./formatContext";
+import wsManager from "../api/webSocketManager";
 
 const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     console.log("Sending message on send:", JSON.stringify(usrMsg));
     console.log("Current messages:", JSON.stringify(messages));
     
+    // Obtener frame actual
     const actualFrame = await getActualFrame(keyId);
-    const actualUI = await getActualUI(keyId);
     const signedImageUrl = actualFrame?.signedUrl;
     console.log("Signed image URL:", signedImageUrl);
+    
+    // Solicitar y esperar UI actualizada del dispositivo
+    await requestAndWaitForUI(keyId, dispatch);
+    
+    // Ahora obtener la UI del estado actualizado
+    const actualUI = await getActualUI(keyId);
     
     const userMessage = createIaMessage(usrMsg, signedImageUrl, actualUI);
 
@@ -130,14 +137,38 @@ const getActualFrame = async (keyId) => {
     }
 };
 
+/**
+ * requestAndWaitForUI - Solicita UI del dispositivo y espera a que se guarde en el estado
+ * @param {string} keyId - id de la key del dispositivo
+ * @param {Function} dispatch - función dispatch de Redux
+ * @returns {Promise<void>}
+ */
+const requestAndWaitForUI = async (keyId, dispatch) => {
+    try {
+        console.log(`Solicitando UI para dispositivo ${keyId}...`);
+        await wsManager.getUI(keyId, dispatch, 10000);
+        console.log(`UI obtenida y guardada en estado para ${keyId}`);
+    } catch (error) {
+        console.error(`Error al obtener UI para ${keyId}:`, error);
+        // No lanzamos el error para que el flujo continúe aunque no se obtenga la UI
+    }
+};
+
 const getActualUI = async (keyId) => {
     const state = store.getState();
     const uiState = state.connections.ui?.[keyId];
     
     if (!uiState) {
         console.warn(`No hay estado UI disponible para keyId: ${keyId}`);
+        console.log('Estado completo de connections.ui:', state.connections.ui);
         return null;
     }
+    
+    console.log(`UI recuperada exitosamente para ${keyId}:`, {
+        hasHierarchy: !!uiState.hierarchy,
+        timestamp: uiState.timestamp || 'N/A'
+    });
+    
     return uiState;
 };
 
