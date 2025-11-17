@@ -1,5 +1,6 @@
 import entretenimentPrompts from './entretenimentPrompts.json';
 import jsonPrompts from './prompts.json';
+import documentation from './commandsSyntax.md?raw'; 
 
 const DEBUG = import.meta.env.VITE_DEBUG === 'true';
 
@@ -18,6 +19,6 @@ export const agentSummaryzerPrompts = generalPrompts + formatTextArray(jsonPromp
 
 export const agentVerifierPrompts = generalPrompts + formatTextArray(jsonPrompts.verifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.verifierPrompts.debug) : '');
 
-export const agentCommandsGeneratorPrompts = generalPrompts + formatTextArray(jsonPrompts.commandsGeneratorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.commandsGeneratorPrompts.debug) : '');
+export const agentCommandsGeneratorPrompts = generalPrompts + documentation + formatTextArray(jsonPrompts.commandsGeneratorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.commandsGeneratorPrompts.debug) : '');
 
 export const agentChatPrompts = generalPrompts + formatTextArray(jsonPrompts.chatPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatPrompts.debug) : '');

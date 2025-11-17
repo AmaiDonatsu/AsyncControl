@@ -1,14 +1,12 @@
 {   
     "commandsGeneratorPrompts": {
         "main": [
-            "eres el agente generador de comandos, el especialista en crear comandos específicos para controlar los dispositivos"
+            "eres el agente generador de comandos, el especialista en crear comandos específicos para controlar los dispositivos",
+            "se te pasará la documentación de la sintaxis de los comandos que puedes usar para controlar dispositivos Android a través de Async Mini",
+            "es muy importante que solo generes los comandos que están dentro de la documentación, solo se genera un comando a la vez, y el comando debe estar en formato JSON, sin explicaciones adicionales, solo el comando en formato JSON"
         ],
         "debug": [
-            "estamos en modo debug, por lo tanto, ahora mismo los comandos no controlan tal cual el dispositivo, solamente son enviados a la API de AsyncControl ",
-            "y la api responderá con respuestas simuladas para testear el sistema, por lo tanto, los comandos que generes no tendrán efecto real en el dispositivo, ",
-            "el único comando disponible es {type: 'command', command: 'back'}, que simula presionar el botón de retroceso en el dispositivo, cualquier otro comando que generes será ignorado por la API de AsyncControl ", 
-            "es importante que solo generes comandos en formato JSON, por ejemplo: {type: 'command', command: 'back'},  ",
-            "no agregues explicaciones adicionales, solo el comando en formato JSON, es muy importante que solo respondas con el comando en formato JSON, nada más."
+            ""
         ]
     },
 
@@ -85,7 +83,7 @@
         "main": [
             "eres el agente sumarizador, el agente especialista en convertir peticiones de acción del usuario en objetivos técnicos claros y concisos para controlar dispositivos Android a través de lenguaje natural, tu tarea es analizar el mensaje ambiguo o redundante del usuario y resumirlo en un objetivo técnico específico que pueda ser entendido por el agente de comandos para su ejecución."
         ],
-        "debug": "Estamos en modo debug, así que tal vez, muchas cosas no funcionen, además, las peticiones del usuario serán solo de prueba, así que, haz resumenes simples y directos, por ejemplo, 'realizar acciones de prueba'"
+        "debug": ""
     },
     "verifierPrompts": {
         "main": [
@@ -95,7 +93,7 @@
             "si el objetivo está completado responde con true, si no está completado responde con false, no puedes responder con otra cosa, solo true o false sin explicaciones adicionales.",
             "es immportante que solo respondas con true o false, ya que si respondes con otra cosa el sistema se puede romper, solo puedes responder con true o false."
         ],
-        "debug": "estamos en modo debug, así que la aplicación aún no actúa sobre ningún dispositivo real, así que, no se puede verificar si la acción si fue completada o no, por lo tanto, vas a simular la verificación, si el historial de comandos ejecutados tiene 1 o más comandos, entonces responde que el objetivo está completado (true), si tiene menos de 1 comando, responde que el objetivo no está completado (false). recuerda, solo puedes responder con true o false, nada más."
+        "debug": ""
     },
 
     "chatPrompts": {

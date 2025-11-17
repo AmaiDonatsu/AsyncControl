@@ -48,6 +48,14 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
     const MAX_ITERATIONS = 20;
     let currentIteration = 0;
 
+    try {
+        await wsManager.getUI(keyId, dispatch, 10000);
+        console.log("UI actualizada obtenida después de comando");
+    } catch (error) {
+        console.error("Error obteniendo UI actualizada:", error);
+    }
+
+
     while (!actionCompleted && currentIteration < MAX_ITERATIONS) {
         currentIteration++;
         console.log(`\n--- Iteration ${currentIteration} ---`);
@@ -77,7 +85,6 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
 
             await new Promise(resolve => setTimeout(resolve, 500));
 
-            // Solicitar UI actualizada después de ejecutar comando
             try {
                 await wsManager.getUI(keyId, dispatch, 10000);
                 console.log("UI actualizada obtenida después de comando");
