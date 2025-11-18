@@ -37,6 +37,17 @@ const agent = async (input, messages, keyId, dispatch) => {
 };
 
 const agentProcess = async (input, messages, keyId, dispatch) => {
+    const userMessage = {
+        structure: {
+            role: 'user',
+            content: input
+        },
+        flag: "userMessage"
+    };
+    
+    const updatedHistory = [...messages, userMessage];
+    dispatch({ type: "chat/setMessages", payload: updatedHistory });
+    
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: "", status: "pending" } });
     const agentSummarizerInput = {role: "user", content: input};
     const generalObjective = await agentSummaryzer(agentSummarizerInput);
@@ -169,6 +180,29 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
     if (currentIteration >= MAX_ITERATIONS) {
         console.log("⚠️ Max iterations reached. Action may be incomplete.");
     }
+
+    // Guardar resumen completo del proceso en el historial
+    const commandsHistory = historyChanges.map((change, idx) => 
+        `${idx + 1}. ${change.command} - ${change.result}`
+    ).join('\n');
+
+    const statusEmoji = actionCompleted ? '✅' : '⚠️';
+    const statusText = actionCompleted ? 'Completado exitosamente' : 'Proceso finalizado';
+    
+    const finalResumeMessage = {
+        structure: {
+            role: 'user',
+            content: `${statusEmoji} ${statusText}\n\n` +
+                     `📋 Objetivo: ${generalObjectiveText}\n\n` +
+                     `📊 Iteraciones: ${currentIteration}/${MAX_ITERATIONS}\n\n` +
+                     `📝 Comandos ejecutados:\n${commandsHistory}`
+        },
+        flag: "processResume"
+    };
+
+    const currentMessages = store.getState().chat.messages;
+    const finalHistory = [...currentMessages, finalResumeMessage];
+    dispatch({ type: "chat/setMessages", payload: finalHistory });
 
     return {
         success: actionCompleted,

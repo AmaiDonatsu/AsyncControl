@@ -2,6 +2,7 @@ import React, {useState} from "react";
 import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
+import ProcessResume from "./ProcessResume";
 import agent from "../logic/AgentLogic/agentLogic";
 import "./styles/Console.css";
 
@@ -35,6 +36,13 @@ const Console = () => {
             <div className="chat chat-end">
                 <div className="chat-bubble chat-bubble-primary">
                     {msg.structure.content}
+                </div>
+            </div>
+        ),
+        processResume: ( msg, flags) => (
+            <div className="chat chat-start">
+                <div className="chat-bubble chat-bubble-info">
+                    <ProcessResume content={msg.structure.content} />
                 </div>
             </div>
         )
