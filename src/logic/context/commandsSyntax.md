@@ -1,124 +1,104 @@
-# 📱 AsyncControl - Command Reference Documentation
+# 📱 AsyncControl - AI Agent Command Reference
 
 ## Overview
-This documentation describes the command syntax for controlling an Android device remotely through WebSocket commands. These commands are designed to be used by AI agents for autonomous device interaction.
+This is a simplified command reference for AI agents controlling Android devices. The system automatically handles UI inspection - you only need to issue interaction commands.
+
+**Your job as an AI agent:** Give clear, direct commands to interact with the UI.  
+**The system handles:** Finding elements, calculating coordinates, and verifying UI state.
 
 ---
 
-## 🔌 Connection Protocol
+## 🔌 Message Protocol
 
-**WebSocket Endpoint:** `/view`
-**Query Parameters:**
-- `token`: Firebase Auth ID token
-- `secretKey`: Secret key from Firestore
-- `device`: Device identifier (e.g., "android")
-
-**Message Format:** All commands must be sent as JSON text messages.
-
----
-
-## 📋 Command Structure
-
-All commands follow this base structure:
+All commands are JSON objects sent via WebSocket:
 ```json
 {
   "type": "command",
-  "id": "unique-command-id",
+  "id": "unique-id",
   "command": "command_name",
-  // ... additional parameters
+  // ... parameters
 }
 ```
 
-**Required Fields:**
-- `type`: Always `"command"`
-- `id`: Unique identifier for tracking responses (string)
-- `command`: The action to perform (string)
-
-**Response Format:**
+**Responses:**
 ```json
 {
   "type": "response",
-  "id": "unique-command-id",
+  "id": "unique-id",
   "status": "success" | "error",
-  "message": "Description of result",
-  "error": "Error description (only if status is error)"
+  "message": "Result description"
 }
 ```
 
 ---
 
-## 🎮 Available Commands
+## 🎮 Interaction Commands
 
-### 1. `tap` - Tap at Coordinates
+### 1. `tap` - Tap at Specific Coordinates
 
-Performs a single tap at the specified screen coordinates.
+Taps the screen at exact pixel coordinates.
+
+**When to use:** When you know precise screen positions.
 
 **Syntax:**
 ```json
 {
   "type": "command",
-  "id": "tap-001",
-  "command": "tap",
-  "x": 500,
-  "y": 1000
-}
-```
-
-**Parameters:**
-- `x` (number, required): Horizontal coordinate in pixels (0 = left edge)
-- `y` (number, required): Vertical coordinate in pixels (0 = top edge)
-
-**Example:**
-```json
-{
-  "type": "command",
-  "id": "tap-center",
+  "id": "tap-1",
   "command": "tap",
   "x": 360,
   "y": 640
 }
 ```
 
-**Use Cases:**
-- Clicking buttons when coordinates are known
-- Selecting items in a grid
-- Interacting with custom UI elements
+**Parameters:**
+- `x` (number): Horizontal position in pixels (0 = left)
+- `y` (number): Vertical position in pixels (0 = top)
 
-**Notes:**
-- Coordinates are absolute screen positions
-- Origin (0,0) is top-left corner
-- Typical phone screen: 720x1280 or 1080x1920 pixels
+**Examples:**
+```json
+// Tap center of typical phone screen (720x1280)
+{"command": "tap", "x": 360, "y": 640}
+
+// Tap top-right corner
+{"command": "tap", "x": 650, "y": 100}
+
+// Tap bottom center
+{"command": "tap", "x": 360, "y": 1200}
+```
 
 ---
 
 ### 2. `swipe` - Swipe Gesture
 
-Performs a swipe gesture from one point to another.
+Performs a swipe/drag gesture between two points.
+
+**When to use:** Scrolling, swiping between pages, pull-to-refresh.
 
 **Syntax:**
 ```json
 {
   "type": "command",
-  "id": "swipe-001",
+  "id": "swipe-1",
   "command": "swipe",
-  "startX": 500,
+  "startX": 360,
   "startY": 1000,
-  "endX": 500,
+  "endX": 360,
   "endY": 300,
   "duration": 300
 }
 ```
 
 **Parameters:**
-- `startX` (number, required): Starting X coordinate in pixels
-- `startY` (number, required): Starting Y coordinate in pixels
-- `endX` (number, required): Ending X coordinate in pixels
-- `endY` (number, required): Ending Y coordinate in pixels
-- `duration` (number, optional): Gesture duration in milliseconds (default: 300)
+- `startX` (number): Starting X coordinate
+- `startY` (number): Starting Y coordinate  
+- `endX` (number): Ending X coordinate
+- `endY` (number): Ending Y coordinate
+- `duration` (number, optional): Swipe duration in ms (default: 300)
 
-**Common Swipe Patterns:**
+**Common Patterns:**
 
-**Swipe Up (scroll down content):**
+**Scroll down (content moves up):**
 ```json
 {
   "command": "swipe",
@@ -130,7 +110,7 @@ Performs a swipe gesture from one point to another.
 }
 ```
 
-**Swipe Down (scroll up content):**
+**Scroll up (content moves down):**
 ```json
 {
   "command": "swipe",
@@ -142,7 +122,7 @@ Performs a swipe gesture from one point to another.
 }
 ```
 
-**Swipe Left (next page/item):**
+**Swipe left (next page):**
 ```json
 {
   "command": "swipe",
@@ -154,7 +134,7 @@ Performs a swipe gesture from one point to another.
 }
 ```
 
-**Swipe Right (previous page/item):**
+**Swipe right (previous page):**
 ```json
 {
   "command": "swipe",
@@ -166,487 +146,400 @@ Performs a swipe gesture from one point to another.
 }
 ```
 
-**Use Cases:**
-- Scrolling through lists or pages
-- Navigating between screens
-- Dismissing notifications
-- Opening quick settings
-
 **Duration Guidelines:**
-- Fast swipe: 200-300ms (quick scroll)
-- Normal swipe: 300-500ms (standard interaction)
-- Slow swipe: 500-1000ms (careful navigation)
+- Fast: 200-300ms (quick scroll)
+- Normal: 300-500ms (standard)
+- Slow: 500-1000ms (careful navigation)
 
 ---
 
-### 3. `back` - Back Button
+### 3. `inputText` - Type Text
 
-Simulates pressing the system back button.
+Types text into the currently focused text field.
+
+**When to use:** After tapping on an input field.
 
 **Syntax:**
 ```json
 {
   "type": "command",
-  "id": "back-001",
+  "id": "input-1",
+  "command": "inputText",
+  "text": "Hello World"
+}
+```
+
+**Parameters:**
+- `text` (string): The text to type
+
+**Important:** You must tap on a text field BEFORE using this command.
+
+**Example Workflow:**
+```json
+// 1. Tap on text field
+{"command": "tap", "x": 360, "y": 600}
+
+// 2. Wait briefly (100-200ms)
+
+// 3. Type text
+{"command": "inputText", "text": "username@email.com"}
+```
+
+---
+
+### 4. `clearText` - Clear Text Field
+
+Clears text from the currently focused text field.
+
+**When to use:** To reset an input before typing new text.
+
+**Syntax:**
+```json
+{
+  "type": "command",
+  "id": "clear-1",
+  "command": "clearText"
+}
+```
+
+**Parameters:** None
+
+**Example:**
+```json
+// Tap field
+{"command": "tap", "x": 360, "y": 600}
+
+// Clear existing text
+{"command": "clearText"}
+
+// Type new text
+{"command": "inputText", "text": "new value"}
+```
+
+---
+
+### 5. `back` - System Back Button
+
+Simulates pressing the Android back button.
+
+**When to use:** Go to previous screen, close dialog, dismiss keyboard.
+
+**Syntax:**
+```json
+{
+  "type": "command",
+  "id": "back-1",
   "command": "back"
 }
 ```
 
 **Parameters:** None
 
-**Use Cases:**
-- Returning to previous screen
-- Closing dialogs
-- Exiting apps
-- Navigating back in browser
+**Effects:**
+- Returns to previous screen
+- Closes dialogs/popups
+- Dismisses keyboard
+- May exit app if at root screen
 
-**Behavior:**
-- Same as hardware/gesture back button
-- May close app if at root screen
-- May close keyboard if open
-
-**Warning:**
-⚠️ Using `back` while in the control app may disconnect the service.
+**⚠️ Warning:** Using `back` in the control app itself may disconnect the service.
 
 ---
 
-### 4. `home` - Home Button
+### 6. `home` - Home Button
 
-Simulates pressing the system home button.
+Returns to the home screen (launcher).
+
+**When to use:** Exit current app, reset to home screen.
 
 **Syntax:**
 ```json
 {
   "type": "command",
-  "id": "home-001",
+  "id": "home-1",
   "command": "home"
 }
 ```
 
 **Parameters:** None
 
-**Use Cases:**
-- Returning to launcher/home screen
-- Minimizing current app
-- Resetting navigation state
-
-**Behavior:**
+**Effects:**
 - Returns to home screen
-- App remains in background
-- Does not close the app
+- App stays in background (not closed)
+- Good for switching contexts
 
 ---
 
-### 5. `recents` - Recent Apps / Multitasking
+### 7. `recents` - Recent Apps
 
-Opens the recent apps/multitasking view.
+Opens the recent apps / task switcher view.
+
+**When to use:** Switch between apps, view multitasking.
 
 **Syntax:**
 ```json
 {
   "type": "command",
-  "id": "recents-001",
+  "id": "recents-1",
   "command": "recents"
 }
 ```
 
 **Parameters:** None
 
-**Use Cases:**
-- Switching between apps
-- Viewing app history
-- Closing apps from overview
-
-**Behavior:**
-- Same as recent apps button/gesture
-- Shows list of open applications
-
 ---
 
-### 6. `getUI` - Get UI Hierarchy
+## 📋 Quick Reference Table
 
-Retrieves the complete UI hierarchy of the current screen in JSON format.
-
-**Syntax:**
-```json
-{
-  "type": "command",
-  "id": "getui-001",
-  "command": "getUI"
-}
-```
-
-**Parameters:** None
-
-**Response Format:**
-```json
-{
-  "type": "ui_data",
-  "id": "getui-001",
-  "hierarchy": {
-    "class": "android.widget.FrameLayout",
-    "text": "",
-    "contentDescription": "",
-    "viewIdResourceName": "",
-    "clickable": false,
-    "enabled": true,
-    "focusable": false,
-    "scrollable": false,
-    "bounds": {
-      "left": 0,
-      "top": 0,
-      "right": 720,
-      "bottom": 1280
-    },
-    "children": [
-      {
-        "class": "android.widget.TextView",
-        "text": "Settings",
-        "clickable": true,
-        "bounds": {
-          "left": 100,
-          "top": 200,
-          "right": 300,
-          "bottom": 250
-        },
-        "children": []
-      }
-    ]
-  }
-}
-```
-
-**UI Element Properties:**
-- `class`: Android widget class name
-- `text`: Visible text content
-- `contentDescription`: Accessibility description
-- `viewIdResourceName`: Resource ID (e.g., "com.app:id/button")
-- `clickable`: Whether element can be clicked
-- `enabled`: Whether element is interactive
-- `focusable`: Whether element can receive focus
-- `scrollable`: Whether element can be scrolled
-- `bounds`: Screen coordinates {left, top, right, bottom}
-- `children`: Array of child elements (recursive)
-
-**Use Cases:**
-- Understanding current screen layout
-- Finding elements by text or ID
-- Calculating tap coordinates
-- Verifying UI state
-
-**Best Practices for AI Agents:**
-1. Call `getUI` before interacting with unknown screens
-2. Parse the hierarchy to find target elements
-3. Use `bounds` to calculate center coordinates for taps
-4. Check `clickable` property before attempting taps
-5. Look for `scrollable` elements for navigation
-
-**Example Workflow:**
-```json
-// 1. Get UI hierarchy
-{"type": "command", "id": "1", "command": "getUI"}
-
-// 2. Parse response to find "Settings" button at bounds {100, 200, 300, 250}
-
-// 3. Calculate center: x = (100+300)/2 = 200, y = (200+250)/2 = 225
-
-// 4. Tap the button
-{"type": "command", "id": "2", "command": "tap", "x": 200, "y": 225}
-```
-
----
-
-### 7. `getElements` - Get Interactable Elements
-
-Retrieves a simplified list of only interactable elements (lighter than `getUI`).
-
-**Syntax:**
-```json
-{
-  "type": "command",
-  "id": "elements-001",
-  "command": "getElements"
-}
-```
-
-**Parameters:** None
-
-**Response Format:**
-```json
-{
-  "type": "elements_data",
-  "id": "elements-001",
-  "elements": [
-    {
-      "class": "android.widget.Button",
-      "text": "Accept",
-      "description": "",
-      "id": "com.app:id/accept_button",
-      "clickable": true,
-      "x": 360,
-      "y": 1000,
-      "width": 200,
-      "height": 80
-    },
-    {
-      "class": "android.widget.EditText",
-      "text": "",
-      "description": "Username",
-      "id": "com.app:id/username",
-      "clickable": true,
-      "x": 360,
-      "y": 600,
-      "width": 400,
-      "height": 60
-    }
-  ]
-}
-```
-
-**Element Properties:**
-- `class`: Widget type
-- `text`: Button/label text
-- `description`: Content description
-- `id`: Resource ID
-- `clickable`: Always true (filtered)
-- `x`, `y`: Center coordinates (ready to tap)
-- `width`, `height`: Element dimensions
-
-**Use Cases:**
-- Quick element discovery
-- Finding buttons and inputs
-- Faster than full `getUI` hierarchy
-
-**When to Use:**
-- Use `getElements` for quick scans
-- Use `getUI` for complete structure analysis
+| Command | Purpose | Parameters |
+|---------|---------|------------|
+| `tap` | Click at coordinates | `x`, `y` |
+| `swipe` | Scroll/drag gesture | `startX`, `startY`, `endX`, `endY`, `duration` |
+| `inputText` | Type into focused field | `text` |
+| `clearText` | Clear focused field | None |
+| `back` | Back button | None |
+| `home` | Home button | None |
+| `recents` | App switcher | None |
 
 ---
 
 ## 🤖 AI Agent Guidelines
 
-### Decision Tree for Screen Interaction
-```
-1. Unknown screen?
-   └─> Call getElements or getUI
-       └─> Parse results
-           └─> Find target element
-               └─> Use tap or swipe
+### Command Sequencing
 
-2. Known screen layout?
-   └─> Use direct tap/swipe with coordinates
+**Always wait between commands:**
+- After `tap`: 200-500ms (for UI to respond)
+- After `swipe`: 300-500ms (for scroll to settle)
+- After `inputText`: 100-200ms (for text to appear)
+- After `back`/`home`: 1-2 seconds (for screen transition)
+- After app launch: 2-3 seconds (for app to load)
 
-3. Need to scroll?
-   └─> Use swipe (vertical or horizontal)
-       └─> Call getElements again to check new content
+### Screen Coordinates Reference
 
-4. Need to go back?
-   └─> Use back command
+**Common phone resolutions:**
+- Small: 720 x 1280 pixels
+- Medium: 1080 x 1920 pixels  
+- Large: 1440 x 2960 pixels
 
-5. Need to switch apps?
-   └─> Use home or recents
-```
-
-### Best Practices
-
-**1. Always Verify Before Acting:**
-```json
-// ✅ Good
-{"command": "getElements"}
-// ... parse results ...
-{"command": "tap", "x": 200, "y": 300}
-
-// ❌ Bad (blind tapping)
-{"command": "tap", "x": 200, "y": 300}
-```
-
-**2. Handle Common Screen Sizes:**
-- Small phones: ~720x1280
-- Medium phones: ~1080x1920
-- Large phones: ~1440x2960
-
-**3. Calculate Centers from Bounds:**
-```javascript
-centerX = (bounds.left + bounds.right) / 2
-centerY = (bounds.top + bounds.bottom) / 2
-```
-
-**4. Scroll Strategy:**
-```json
-// Check if scrollable element exists
-{"command": "getElements"}
-
-// If found scrollable, swipe within its bounds
-{"command": "swipe", "startX": 360, "startY": 800, "endX": 360, "endY": 300}
-
-// Check for new elements
-{"command": "getElements"}
-```
-
-**5. Error Recovery:**
-- If command fails, call `getUI` to reassess
-- Use `back` to return to known state
-- Use `home` as last resort reset
-
-### Common Patterns
-
-**Pattern: Find and Click Button by Text**
-```javascript
-// 1. Get elements
-{"command": "getElements"}
-
-// 2. Response parsing (pseudocode)
-element = find(response.elements, e => e.text === "Accept")
-
-// 3. Tap at center
-{"command": "tap", "x": element.x, "y": element.y}
-```
-
-**Pattern: Scroll Until Element Found**
-```javascript
-maxScrolls = 5
-found = false
-
-for (i = 0; i < maxScrolls && !found; i++) {
-  // Check current screen
-  {"command": "getElements"}
-  
-  // Parse response
-  if (targetElement exists) {
-    found = true
-    {"command": "tap", "x": element.x, "y": element.y}
-  } else {
-    // Scroll down
-    {"command": "swipe", "startX": 360, "startY": 1000, "endX": 360, "endY": 300}
-  }
-}
-```
-
-**Pattern: Navigate to App**
-```javascript
-// 1. Go home
-{"command": "home"}
-
-// 2. Wait a moment for UI to stabilize
-
-// 3. Get app icons
-{"command": "getElements"}
-
-// 4. Find and tap target app
-element = find(response.elements, e => e.text === "Chrome")
-{"command": "tap", "x": element.x, "y": element.y}
-```
-
----
-
-## ⚠️ Important Notes
-
-### Screen Coordinates
-- Origin (0, 0) is at **top-left**
+**Coordinate system:**
+- Origin (0, 0) = top-left corner
 - X increases → (right)
 - Y increases ↓ (down)
-- Bounds are absolute pixel positions
 
-### Timing Considerations
-- Allow 500-1000ms between commands for UI to update
-- After `home` or `back`, wait 1-2 seconds
-- After app launches, wait 2-3 seconds
+**Safe zones (typical 720x1280 screen):**
+- Top bar: y = 0-50 (status bar)
+- Bottom navigation: y = 1200-1280
+- Main content: y = 50-1200
+- Horizontal center: x = 360
+- Vertical center: y = 640
 
-### Limitations
-- Cannot interact with system dialogs (permissions, etc.)
-- Some apps may block accessibility features
-- Screen must be unlocked
-- Service must remain active
+### Common Interaction Patterns
 
-### Error Handling
-If a command fails:
-1. Check response `status` field
-2. Read `error` message
-3. Call `getUI` to understand current state
-4. Retry or adjust strategy
+**Pattern 1: Tap and Type**
+```json
+// 1. Tap text field
+{"command": "tap", "x": 360, "y": 500}
+
+// 2. Type text
+{"command": "inputText", "text": "search query"}
+```
+
+**Pattern 2: Scroll to Find Content**
+```json
+// 1. Swipe down to scroll
+{"command": "swipe", "startX": 360, "startY": 900, "endX": 360, "endY": 300}
+
+// 2. Check if target visible (system does this)
+
+// 3. If not found, swipe again
+{"command": "swipe", "startX": 360, "startY": 900, "endX": 360, "endY": 300}
+```
+
+**Pattern 3: Fill Multi-Field Form**
+```json
+// Field 1
+{"command": "tap", "x": 360, "y": 400}
+{"command": "inputText", "text": "username"}
+
+// Field 2  
+{"command": "tap", "x": 360, "y": 550}
+{"command": "inputText", "text": "password"}
+
+// Submit button
+{"command": "tap", "x": 360, "y": 700}
+```
+
+**Pattern 4: Navigate Through App**
+```json
+// Go home
+{"command": "home"}
+
+// Tap app icon (coordinates provided by system)
+{"command": "tap", "x": 200, "y": 800}
+
+// Wait for app to load (2-3 seconds)
+
+// Tap menu item
+{"command": "tap", "x": 100, "y": 150}
+```
 
 ---
 
-## 📝 Example AI Agent Session
-```json
-// Goal: Open Settings and enable WiFi
+## ⚠️ Important Constraints
 
-// Step 1: Go to home screen
+### What You CANNOT Do
+- ❌ Request system permissions (user must grant manually)
+- ❌ Interact with system dialogs (permissions, crash reports)
+- ❌ Control locked screen
+- ❌ Access camera/gallery directly (must use app UI)
+
+### What You CAN Do
+- ✅ Tap any visible UI element
+- ✅ Scroll any scrollable area
+- ✅ Type into any text field
+- ✅ Navigate between apps
+- ✅ Use system navigation (back, home, recents)
+
+---
+
+## 🎯 Best Practices
+
+### 1. Coordinate Precision
+```json
+// ✅ Good - specific coordinates
+{"command": "tap", "x": 360, "y": 640}
+
+// ❌ Bad - coordinates out of screen bounds
+{"command": "tap", "x": 1500, "y": 3000}
+```
+
+### 2. Timing
+```json
+// ✅ Good - wait between actions
+{"command": "tap", "x": 200, "y": 400}
+// ... wait 300ms ...
+{"command": "inputText", "text": "hello"}
+
+// ❌ Bad - commands too fast (system may ignore)
+{"command": "tap", "x": 200, "y": 400}
+{"command": "inputText", "text": "hello"} // Immediate, field not focused yet
+```
+
+### 3. Text Input
+```json
+// ✅ Good - tap before typing
+{"command": "tap", "x": 360, "y": 500}
+{"command": "inputText", "text": "value"}
+
+// ❌ Bad - typing without focus
+{"command": "inputText", "text": "value"} // No field focused, will fail
+```
+
+### 4. Scrolling
+```json
+// ✅ Good - reasonable scroll distance
+{"command": "swipe", "startY": 1000, "endY": 300}
+
+// ❌ Bad - too short (won't scroll much)
+{"command": "swipe", "startY": 600, "endY": 550}
+```
+
+---
+
+## 📝 Example Task: Login Flow
+
+**Goal:** Open app, login with credentials
+```json
+// 1. Ensure we're on home screen
 {
   "type": "command",
   "id": "cmd-1",
   "command": "home"
 }
 
-// Wait for response...
-
-// Step 2: Check available apps
+// 2. Tap app icon (coordinates from system: x=200, y=800)
 {
   "type": "command",
   "id": "cmd-2",
-  "command": "getElements"
+  "command": "tap",
+  "x": 200,
+  "y": 800
 }
 
-// Response: Found "Settings" at (100, 500)
+// 3. Wait for app to load (3 seconds)
 
-// Step 3: Tap Settings
+// 4. Tap username field (coordinates from system: x=360, y=500)
 {
   "type": "command",
   "id": "cmd-3",
   "command": "tap",
-  "x": 100,
+  "x": 360,
   "y": 500
 }
 
-// Wait for app to open...
-
-// Step 4: Check Settings menu
+// 5. Type username
 {
   "type": "command",
   "id": "cmd-4",
-  "command": "getElements"
+  "command": "inputText",
+  "text": "user@example.com"
 }
 
-// Response: Found "Network & internet" at (200, 300)
-
-// Step 5: Tap Network & internet
+// 6. Tap password field (coordinates: x=360, y=650)
 {
   "type": "command",
   "id": "cmd-5",
   "command": "tap",
-  "x": 200,
-  "y": 300
+  "x": 360,
+  "y": 650
 }
 
-// Continue until WiFi is enabled...
+// 7. Type password
+{
+  "type": "command",
+  "id": "cmd-6",
+  "command": "inputText",
+  "text": "securePassword123"
+}
+
+// 8. Tap login button (coordinates: x=360, y=850)
+{
+  "type": "command",
+  "id": "cmd-7",
+  "command": "tap",
+  "x": 360,
+  "y": 850
+}
 ```
 
 ---
 
-## 🔗 Quick Reference
+## 🔄 Error Recovery
 
-| Command | Purpose | Key Parameters |
-|---------|---------|----------------|
-| `tap` | Click at coordinates | `x`, `y` |
-| `swipe` | Drag gesture | `startX`, `startY`, `endX`, `endY` |
-| `back` | System back button | None |
-| `home` | Return to home | None |
-| `recents` | Open app switcher | None |
-| `getUI` | Full UI hierarchy | None |
-| `getElements` | Clickable elements only | None |
+If a command fails:
+
+1. **Check the response** - Read the error message
+2. **Wait longer** - UI might need more time to load
+3. **Try simpler action** - Use `back` to reset
+4. **Use `home`** - Return to known state
+
+**Common Failures:**
+- Tap on wrong coordinates → Coordinates may be outdated
+- Input text fails → Field not focused, tap first
+- Swipe doesn't scroll → Element not scrollable or already at end
+- Back doesn't work → App may prevent back action
 
 ---
 
-## 📚 Additional Resources
+## 🚀 Performance Tips
 
-- Screen coordinates are in pixels
-- Typical phone resolution: 720x1280 or 1080x1920
-- All commands are asynchronous
-- Always wait for response before next command
-- Use unique IDs to track command responses
+- **Batch related actions** but allow appropriate delays
+- **Don't over-swipe** - One scroll is usually enough to check
+- **Reuse coordinates** when elements don't move
+- **Use home liberally** - It's the safest reset
+- **Keep command IDs unique** - Helps track responses
 
 ---
 
 **Version:** 1.0  
 **Last Updated:** November 2025  
-**Compatible with:** AsyncControl Mobile App
+**System:** AsyncControl - AI-Assisted Android Control
