@@ -12,47 +12,28 @@ const StreamViewer = ({ keyId }) => {
     
     return (
         <div className="stream-viewer">
-            <h3>Live Stream</h3>
-            
             {!isConnected && (
-                <p style={{color: 'orange'}}>⚠️ Conexión perdida</p>
+                <div className="stream-status-message warning">
+                    <p>⚠️ Conexión perdida</p>
+                </div>
             )}
             
             {isConnected && !frame && (
                 <div className='streamer-loading-container'>
-                    <p>✅ Conectado al servidor</p>
-                    <p>⏳ Esperando que el dispositivo envíe frames...</p>
-                    <p style={{fontSize: '0.9em', color: '#666'}}>
-                        Asegúrate de que tu dispositivo móvil esté conectado al endpoint <code>/ws/stream</code>
-                    </p>
+                    <p>Waiting for stream...</p>
                 </div>
             )}
             
             {frame ? (
-                <>
-                    <img 
-                        src={frame.url} 
-                        alt="Stream frame" 
-                        className='stream-viewer'
-                    />
-                    
-                    {frameStatus && (
-                        <div className="stats" style={{marginTop: '10px', fontSize: '0.9em'}}>
-                            <p>📦 Tamaño: {(frameStatus.size / 1024).toFixed(2)} KB</p>
-                            <p>🕐 Última actualización: {new Date(frameStatus.lastUpdate).toLocaleTimeString()}</p>
-                        </div>
-                    )}
-                </>
+                <img 
+                    src={frame.url} 
+                    alt="Stream frame" 
+                    className='stream-image'
+                />
             ) : null}
             
             {message && message.type === 'viewer_connected' && (
-                <div className="message-info" style={{
-                    marginTop: '10px', 
-                    padding: '10px', 
-                    background: '#e8f5e9', 
-                    borderRadius: '4px',
-                    fontSize: '0.9em'
-                }}>
+                <div className="stream-toast">
                     <p>✅ {message.message}</p>
                 </div>
             )}

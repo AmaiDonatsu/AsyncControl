@@ -5,6 +5,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    position: relative;
+    overflow: hidden;
 }
 
 .streamer-loading-container {
@@ -13,22 +15,51 @@
     align-items: center;
     height: 100%;
     width: 100%;
-    color: #fff;
-    font-size: 1.2em;
-}
-.stream-viewer.loading {
-    background-color: #222;
-}
-
-.stream-viewer img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-.message-info {
+    color: rgba(255, 255, 255, 0.5);
     font-size: 0.9em;
-    color: #ccc;
-    margin-top: 10px;
-    margin-bottom: 10px;
+    text-align: center;
+}
+
+.stream-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.stream-status-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    z-index: 10;
+}
+
+.stream-status-message.warning {
+    border: 1px solid #f59e0b;
+    color: #f59e0b;
+}
+
+.stream-toast {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    pointer-events: none;
+    animation: fadeOut 3s forwards;
+    animation-delay: 2s;
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
 }

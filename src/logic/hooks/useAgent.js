@@ -4,9 +4,9 @@ import agent from '../AgentLogic/agentLogic';
 export const useAgent = () => {
     const dispatch = useDispatch();
     
-    const messages = useSelector((state) => state.chat.messages);
-    const keyId = useSelector((state) => state.chat.devicesMonitoring);
-    const isTyping = useSelector((state) => state.chat.typing);
+    const messages = useSelector((/** @type {any} */ state) => state.chat.messages);
+    const keyId = useSelector((/** @type {any} */ state) => state.chat.devicesMonitoring);
+    const isTyping = useSelector((/** @type {any} */ state) => state.chat.typing);
 
     /**
      * @param {string} input

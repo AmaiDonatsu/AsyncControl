@@ -124,50 +124,59 @@ const Monitor = ({ keys, onSelect }) => {
 
     return (
         <div className="monitor-container">
-            <h2>Monitor Component</h2>
-
-            <input
-                type="text"
-                placeholder="Search..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-            />
+            <div className="monitor-header">
+                <h2>Devices</h2>
+                <input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                />
+            </div>
 
             <ul className="monitor-list">
                 {filteredKeys && Array.isArray(filteredKeys) && filteredKeys.length > 0 ? filteredKeys.map((key, index) => (
-                    <li key={index} className="monitor-item" onClick={() => handleSelect(key, index)}>{key.device}</li>
-                )) : <li className="monitor-item">No reserved keys found.</li>}
+                    <li 
+                        key={index} 
+                        className={`monitor-item ${keySelected?.id === key.id ? 'active' : ''}`}
+                        onClick={() => handleSelect(key, index)}
+                    >
+                        <span className={`status-indicator ${keyIsConnected(key) ? 'connected' : ''}`}></span>
+                        {key.device}
+                    </li>
+                )) : <li className="monitor-item empty">No reserved keys found.</li>}
             </ul>
             
             
-            {keySelected && (<div className="selected-key-info">
-                <h3>Selected Key Info:</h3>
-                <pre>{JSON.stringify(keySelected, null, 2)}</pre>
+            {keySelected && (<div className="monitor-view-area">
                 {keyIsConnected(keySelected) ? (
-                    <>
-                    <span className="connected-indicator">Connected</span>
-                    <StreamViewer keyId={keySelected.id} />
-                    <div>
-                        <div className="disconnect-button" onClick={() => handleDisconnect(keySelected.id)}>Disconnect</div>
+                    <div className="stream-active-container">
+                        <div className="stream-wrapper">
+                            <StreamViewer keyId={keySelected.id} />
+                        </div>
+                        <div className="stream-controls">
+                            <span className="device-label">
+                                <span className="status-dot"></span>
+                                {keySelected.device}
+                            </span>
+                            <div className="disconnect-button" onClick={() => handleDisconnect(keySelected.id)}>Disconnect</div>
+                        </div>
                         {VITE_DEBUG && (
                             <div className="debug-info">
                                 <h4 onClick={() => handleUploadFrame(keySelected.id)}>Upload Frame</h4>
+                                <h4 onClick={() => handlegetUITest(keySelected.id)}>Get UI Test</h4>
                             </div>
                         )}
                     </div>
-                    </>
                     
                 ) : keyIsConnectedLoading(keySelected) ? (
-                    <span className="loading-indicator">Connecting...</span>
+                    <div className="connection-state">
+                        <span className="loading-indicator">Connecting to {keySelected.device}...</span>
+                    </div>
                 ) : (
-                    <>
-                    <span className="disconnected-indicator">Disconnected</span>
-                    <div className="connect-button" onClick={() => handleConnect(keySelected)}>Connect</div>
-                    </>
-                )}
-                {VITE_DEBUG && keyIsConnected(keySelected) && (
-                    <div className="debug-info">
-                        <h4 onClick={() => handlegetUITest(keySelected.id)}>Get UI Test</h4>
+                    <div className="connection-state">
+                        <h3>{keySelected.device}</h3>
+                        <div className="connect-button" onClick={() => handleConnect(keySelected)}>Connect</div>
                     </div>
                 )}
             </div>
