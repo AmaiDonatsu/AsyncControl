@@ -1,6 +1,7 @@
 import React, {useState} from "react";
 import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
+import AgentStatusCards from "./AgentStatusCards";
 import agent from "../logic/AgentLogic/agentLogic";
 import "./styles/Console.css";
 
@@ -14,6 +15,8 @@ const Console = () => {
     const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
     const selectedDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
+    const agentActions = useSelector((state) => state.agentActionProcess.agentActions || []);
+    const environActions = useSelector((state) => state.agentActionProcess.environActions || []);
     
     const handleSendMessage = async (usrMsg) => {
         console.log('Enviando mensaje:', usrMsg);
@@ -49,10 +52,19 @@ const Console = () => {
                         placeholder="Select Window"
                     />
                 </div>
-                
             </div>
             
-                {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/>}
+            {/* Agent Status Cards */}
+            <div className="agent-status-container">
+                {agentActions.map((action, index) => (
+                    <AgentStatusCards key={`agent-${action.keyId}-${index}`} agentAction={action} />
+                ))}
+                {environActions.map((action, index) => (
+                    <AgentStatusCards key={`environ-${action.keyId}-${index}`} agentAction={action} />
+                ))}
+            </div>
+            
+            {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/>}
         </div>
     );
 };

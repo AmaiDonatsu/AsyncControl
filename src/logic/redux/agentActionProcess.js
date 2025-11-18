@@ -1,0 +1,135 @@
+import { createSlice } from "@reduxjs/toolkit";
+import { agentVerifier } from "../api/aiRequest";
+
+const initialState = {
+    agentActions: [],
+    environActions: [],
+};
+
+const agentActionProcessSlice = createSlice({
+    name: "agentActionProcess",
+    initialState,
+    reducers: {
+        stepAgentClassifier: (state, action) => {
+            const { keyId, classificationResult, status } = action.payload;
+            const existingIndex = state.agentActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+            const step = {
+                classificationResult,
+                status,
+                visible: true,
+                step: "agentClassifier",
+            };
+
+            if (existingIndex !== -1) {
+                state.agentActions[existingIndex].step = step;
+            } else {
+                state.agentActions.push({ keyId, step});
+            }
+        },
+        stepAgentSummarizer: (state, action) => {
+            const { keyId, summary, status } = action.payload;
+            const existingIndex = state.agentActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+
+            const step = {
+                    summary,
+                    status,
+                    step:"agentSummarizer",
+                    visible: true,
+                }
+
+            if (existingIndex !== -1) {    
+                state.agentActions[existingIndex].step = step;
+            } else {
+                state.agentActions.push({ keyId, step });
+            }
+        },
+        stepAgentCommandsGenerator: (state, action) => {
+            const { keyId, commands } = action.payload;
+            const existingIndex = state.agentActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+            const step = { commands, 
+                    step: "agentCommandsGenerator",
+                    visible: true,
+            };
+
+            if (existingIndex !== -1) {
+                
+                state.agentActions[existingIndex].step = step;
+            } else {
+                state.agentActions.push({ keyId, step });
+            }
+        },
+        stepAgentVerifier: (state, action) => {
+            const { keyId, completed } = action.payload;
+            const existingIndex = state.agentActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+            
+            const step = {
+                    completed,
+                    step: "agentVerifier",
+                    visible: true,
+            };
+
+            if (existingIndex !== -1) {
+                state.agentActions[existingIndex].step = step;
+            } else {
+                state.agentActions.push({ keyId, step });
+            }
+        },
+
+        setVisibleAgentAction: (state, action) => {
+            const { keyId, visible } = action.payload;
+            const existingIndex = state.agentActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+            if (existingIndex !== -1) {
+                state.agentActions[existingIndex].step.visible = visible;
+            }
+        },
+
+        //environ process
+        getCurrentFrameStep: (state, action) => {
+            const { keyId, status } = action.payload;
+            const existingIndex = state.environActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+            const step = {
+                status,
+                step: "getCurrentFrame",
+                visible: true,
+            };
+            if (existingIndex !== -1) {
+                state.environActions[existingIndex].step = step;
+            } else {
+                state.environActions.push({ keyId, step });
+            }
+        },
+
+        getCurrentUIStep: (state, action) => {
+            const { keyId, status } = action.payload;
+            const existingIndex = state.environActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+            const step = {
+                status,
+                step: "getCurrentUI",
+                visible: true,
+            };
+
+            if (existingIndex !== -1) {
+                state.environActions[existingIndex].step = step;
+            } else {
+                state.environActions.push({ keyId, step });
+            }
+        },
+    },
+});
+
+export const { stepAgentClassifier, stepAgentSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep } = agentActionProcessSlice.actions;
+export default agentActionProcessSlice.reducer;

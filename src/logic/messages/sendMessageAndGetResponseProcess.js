@@ -9,7 +9,7 @@ const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     console.log("Sending message on send:", JSON.stringify(usrMsg));
     console.log("Current messages:", JSON.stringify(messages));
     
-    // Obtener frame actual
+    
     const actualFrame = await getActualFrame(keyId);
     const signedImageUrl = actualFrame?.signedUrl;
     console.log("Signed image URL:", signedImageUrl);

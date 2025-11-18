@@ -5,14 +5,17 @@ import interpreter from "./commandExe.js";
 import wsManager from "../api/webSocketManager.js";
 import { store } from "../redux/store.js";
 
+const agentType = "agentActionProcess"
+
 const agent = async (input, messages, keyId, dispatch) => {
     console.log("Classifying the request...", input);
     const inputForAssistant = {
         role: "user",
         content: input
     };
-    
+    dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: "", status: "pending" } });
     const kindRequest = await agentClassifier(inputForAssistant);
+    dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: kindRequest.output_text, status: "completed" } });
 
     const kindRequestType = kindRequest.output_text;
     switch (kindRequestType) {
@@ -34,24 +37,32 @@ const agent = async (input, messages, keyId, dispatch) => {
 };
 
 const agentProcess = async (input, messages, keyId, dispatch) => {
-    const agentSumarizerInput = {role: "user", content: input};
-    const generalObjective = await agentSummaryzer(agentSumarizerInput);
+    dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: "", status: "pending" } });
+    const agentSummarizerInput = {role: "user", content: input};
+    const generalObjective = await agentSummaryzer(agentSummarizerInput);
     const generalObjectiveText = generalObjective.output_text;
+    dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
+
     console.log("Summary of the request:", generalObjectiveText);
 
+    dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
     let currentFrame = await getActualFrame(keyId);
     let signedImageUrl = currentFrame?.signedUrl;
     console.log("Initial signed image URL:", signedImageUrl);
+    dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
 
     let actionCompleted = false;
     const historyChanges = [];
     const MAX_ITERATIONS = 20;
     let currentIteration = 0;
 
+    dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "pending" } });
     try {
         await wsManager.getUI(keyId, dispatch, 10000);
+        dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "completed" } });
         console.log("UI actualizada obtenida después de comando");
     } catch (error) {
+        dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "error" } });
         console.error("Error obteniendo UI actualizada:", error);
     }
 
@@ -64,6 +75,7 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
             generalObjectiveText, 
             historyChanges, 
             signedImageUrl, 
+            dispatch,
             {currentStep: currentIteration, keyId: keyId}
         );
         console.log("Formatted input for agent:", formattedInput);
@@ -71,7 +83,7 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         const commandResponse = await comandsWriter(formattedInput);
         const command = commandResponse.output_text;
         console.log("Generated command:", command);
-        console
+
         try {
             const executionResult = await interpreter(command, keyId, dispatch);
             console.log("Execution result:", executionResult);
@@ -85,15 +97,20 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
 
             await new Promise(resolve => setTimeout(resolve, 500));
 
+            dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "pending" } });
             try {
                 await wsManager.getUI(keyId, dispatch, 10000);
+                dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "completed" } });
                 console.log("UI actualizada obtenida después de comando");
             } catch (error) {
+                dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "error" } });
                 console.error("Error obteniendo UI actualizada:", error);
             }
 
+            dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
             currentFrame = await getActualFrame(keyId);
             signedImageUrl = currentFrame?.signedUrl;
+            dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
             console.log("Updated image URL after command execution");
 
         } catch (error) {
@@ -124,10 +141,12 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
             ]
         };
 
+        dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: false, status: "pending" } });
         const verificationStatus = await agentVerifier(verificationInput);
         const verificationStatusText = verificationStatus.output_text;
         actionCompleted = (verificationStatusText.toLowerCase().includes("true") || 
                           verificationStatusText.toLowerCase().includes("true."));
+        dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: actionCompleted, status: "completed" } });
 
         console.log("Verification status:", verificationStatusText);
 
@@ -159,38 +178,42 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
     };
 };
 
-const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, metadata = {}) => {
+const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}) => {
     const formattedHistory = historyChanges.length === 0 
         ? "No previous actions taken yet." 
         : historyChanges.map((change, idx) => 
             `${idx + 1}. Command: ${change.command}\n   Result: ${change.result}`
           ).join('\n');
 
-    // Obtener UI actual del estado
     const keyId = metadata.keyId;
-    let uiText = "";
-    if (keyId) {
-        const state = store.getState();
-        const uiState = state.connections.ui?.[keyId];
-        if (uiState) {
-            uiText = `\n\n# UI Hierarchy\n${JSON.stringify(uiState, null, 2)}`;
-        }
-    }
-
     const userContent = [
         {
             type: "input_text", 
             text: `# Task Objective\n${generalObjective}\n\n` +
                   `# Iteration: ${metadata.currentStep || historyChanges.length + 1}\n\n` +
-                  `# Action History\n${JSON.stringify(formattedHistory)}\n\n` +
-                  `# Current UI State\nSee image below for current state after last action.` +
-                  uiText
+                  `# Action History\n${formattedHistory}\n\n` +
+                  `# Current UI State\nSee image below for current state after last action.`
         },
         {
             type: "input_image", 
             image_url: signedImageUrl
         }
     ];
+
+    if (keyId) {
+        const state = store.getState();
+        const uiState = state.connections.ui?.[keyId];
+        if (uiState) {
+            console.log('✅ Incluyendo UI hierarchy en mensaje para comandsWriter');
+            userContent.push({
+                type: "input_text",
+                text: `ui: ${JSON.stringify(uiState)}`
+            });
+        } else {
+            console.warn('⚠️ No se encontró UI en el estado para keyId:', keyId);
+        }
+    }
+
     const message = {role: "user", content: userContent};
     return message;
 }

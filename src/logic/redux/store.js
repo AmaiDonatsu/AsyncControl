@@ -4,6 +4,7 @@ import keysReducer from './keysSlicer';
 import connectionsReducer from './connectionsSlicer';
 import controlDeviceReducer from './controlDeviceSlicer';
 import signalsInterComponentsReducer from './signalsInterComponentsSlicer';
+import agentActionProcessReducer from './agentActionProcess';
 
 export const store = configureStore({
     reducer: {
@@ -12,5 +13,6 @@ export const store = configureStore({
         connections: connectionsReducer,
         controlDevice: controlDeviceReducer,
         signalsInterComponents: signalsInterComponentsReducer,
+        agentActionProcess: agentActionProcessReducer
     },
 });
