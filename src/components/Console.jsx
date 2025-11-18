@@ -3,25 +3,25 @@ import Chat from "./Chat/Chat";
 import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
 import ProcessResume from "./ProcessResume";
-import agent from "../logic/AgentLogic/agentLogic";
+import { useAgent } from "../logic/hooks/useAgent";
 import "./styles/Console.css";
 
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 
 const Console = () => {
-    const dispatch = useDispatch();
+    const { runAgent } = useAgent();
     const [windowSelected, setWindowSelected] = useState("chat");
 
     const messages = useSelector((state) => state.chat.messages);
     const isTyping = useSelector((state) => state.chat.typing);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
-    const selectedDeviceMonitoring = useSelector((state) => state.chat.devicesMonitoring);
+    
     const agentActions = useSelector((state) => state.agentActionProcess.agentActions || []);
     const environActions = useSelector((state) => state.agentActionProcess.environActions || []);
     
     const handleSendMessage = async (usrMsg) => {
         console.log('Enviando mensaje:', usrMsg);
-        agent(usrMsg, messages, selectedDeviceMonitoring, dispatch);
+        await runAgent(usrMsg);
     };
 
     const flags = {

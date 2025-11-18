@@ -1,9 +1,19 @@
 import { executeCommand } from "../api/apiAsyncServer";
 
 const interpreter = async (command, keyId, dispatch) => {
-    // Parse command if it's a string
     let parsedCommand = command;
     if (typeof command === 'string') {
+        const jsonBlockMatch = command.match(/```json\s*([\s\S]*?)\s*```/);
+        if (jsonBlockMatch) {
+            command = jsonBlockMatch[1];
+        } else {
+            const firstBrace = command.indexOf('{');
+            const lastBrace = command.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1) {
+                command = command.substring(firstBrace, lastBrace + 1);
+            }
+        }
+
         try {
             parsedCommand = JSON.parse(command);
         } catch (jsonError) {

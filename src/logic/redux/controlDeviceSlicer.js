@@ -10,10 +10,13 @@ const controlDeviceSlice = createSlice({
     },
     reducers: {
         addNewCommand: (state, action) => {
-            state.newCommandsTray.push(action.payload);
+        state.newCommandsTray.push(action.payload);
         },
         commandSent: (state, action) => {
             state.commandsInProgress.push(action.payload);
+            state.newCommandsTray = state.newCommandsTray.filter(
+            cmd => cmd.id !== action.payload.id
+            );
         },
         commandAcknowledged: (state, action) => {
             const index = state.commandsInProgress.findIndex(cmd => cmd.id === action.payload.id);
@@ -25,7 +28,7 @@ const controlDeviceSlice = createSlice({
             };
         },
         commandFailed: (state, action) => {
-            const index = state.commandsInProgress.findIndex(cmd => cmd.id === action.payload.id);
+        const index = state.commandsInProgress.findIndex(cmd => cmd.id === action.payload.id);
             if (index !== -1) {
                 const command = state.commandsInProgress[index];
                 command.status = 'failed';
@@ -36,23 +39,23 @@ const controlDeviceSlice = createSlice({
     },
 });
 
-export const { commandSent, commandAcknowledged, commandFailed } = controlDeviceSlice.actions;
+export const { commandSent, commandAcknowledged, commandFailed, addNewCommand } = controlDeviceSlice.actions;
 export default controlDeviceSlice.reducer;
 
 // ejemplo de comando
 // {
-//     command: {
-//          "type": "command",
-//          "id": "test-swipe",
-//          "command": "swipe",
-//          "startX": 500,
-//          "startY": 800,
-//          "endX": 500,
-//          "endY": 400,
-//          "duration": 500
-//      },
-//      status: 'sent' | 'acknowledged' | 'failed',
-//      id: '123',
-//      keyId: 'device123',
-//      timestamp: 1234567890
+// command: {
+// "type": "command",
+// "id": "test-swipe",
+// "command": "swipe",
+// "startX": 500,
+// "startY": 800,
+// "endX": 500,
+// "endY": 400,
+// "duration": 500
+// },
+// status: 'sent' | 'acknowledged' | 'failed',
+// id: '123',
+// keyId: 'device123',
+// timestamp: 1234567890
 //}

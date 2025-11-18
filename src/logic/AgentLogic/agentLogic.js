@@ -155,11 +155,43 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: false, status: "pending" } });
         const verificationStatus = await agentVerifier(verificationInput);
         const verificationStatusText = verificationStatus.output_text;
-        actionCompleted = (verificationStatusText.toLowerCase().includes("true") || 
-                          verificationStatusText.toLowerCase().includes("true."));
+        
+        let actionCompleted = false;
+        let verificationDetails = {};
+
+        try {
+            const jsonMatch = verificationStatusText.match(/```json\s*([\s\S]*?)\s*```/) || 
+                              verificationStatusText.match(/{[\s\S]*}/);
+            
+            if (jsonMatch) {
+                const jsonStr = jsonMatch[1] || jsonMatch[0];
+                verificationDetails = JSON.parse(jsonStr);
+                actionCompleted = verificationDetails.completed === true;
+                
+                // feedback
+                if (!actionCompleted) {
+                    historyChanges.push({
+                        step: currentIteration,
+                        type: "verification_feedback",
+                        observation: verificationDetails.observation,
+                        suggestion: verificationDetails.suggestion,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            } else {
+                // Fallback para compatibilidad con respuestas antiguas (true/false)
+                actionCompleted = (verificationStatusText.toLowerCase().includes("true") || 
+                                  verificationStatusText.toLowerCase().includes("true."));
+            }
+        } catch (e) {
+            console.error("Error parsing verifier response:", e);
+            // safe Fallback
+            actionCompleted = verificationStatusText.toLowerCase().includes("true");
+        }
+
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: actionCompleted, status: "completed" } });
 
-        console.log("Verification status:", verificationStatusText);
+        console.log("Verification status:", actionCompleted, verificationDetails);
 
         if (actionCompleted) {
             console.log("✅ Action completed successfully!");
@@ -181,7 +213,6 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         console.log("⚠️ Max iterations reached. Action may be incomplete.");
     }
 
-    // Guardar resumen completo del proceso en el historial
     const commandsHistory = historyChanges.map((change, idx) => 
         `${idx + 1}. ${change.command} - ${change.result}`
     ).join('\n');
