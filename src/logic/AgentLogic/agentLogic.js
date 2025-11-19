@@ -92,8 +92,29 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         console.log("Formatted input for agent:", formattedInput);
 
         const commandResponse = await comandsWriter(formattedInput);
-        const command = commandResponse.output_text;
-        console.log("Generated command:", command);
+        const fullResponseText = commandResponse.output_text;
+        
+        let reasoning = "";
+        let command = "";
+        
+        const jsonBlockMatch = fullResponseText.match(/```json\s*([\s\S]*?)\s*```/);
+        if (jsonBlockMatch) {
+            command = jsonBlockMatch[1]; 
+            reasoning = fullResponseText.substring(0, jsonBlockMatch.index).trim();
+        } else {
+            const firstBrace = fullResponseText.indexOf('{');
+            if (firstBrace !== -1) {
+                command = fullResponseText.substring(firstBrace);
+                reasoning = fullResponseText.substring(0, firstBrace).trim();
+            } else {
+                command = fullResponseText; // Asumir que todo es comando si falla el parseo
+            }
+        }
+
+        reasoning = reasoning.replace(/^Razonamiento:\s*/i, "");
+
+        console.log("Agent Reasoning:", reasoning);
+        console.log("Generated command JSON:", command);
 
         try {
             const executionResult = await interpreter(command, keyId, dispatch);
@@ -101,8 +122,9 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
 
             historyChanges.push({
                 step: currentIteration,
+                reasoning: reasoning, // Guardamos el pensamiento del agente
                 command: command,
-                result: "success", //executionResult.status === "success" ? "success" : `error: ${executionResult.error}`,
+                result: "success", 
                 timestamp: new Date().toISOString()
             });
 
@@ -246,9 +268,12 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
 const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}) => {
     const formattedHistory = historyChanges.length === 0 
         ? "No previous actions taken yet." 
-        : historyChanges.map((change, idx) => 
-            `${idx + 1}. Command: ${change.command}\n   Result: ${change.result}`
-          ).join('\n');
+        : historyChanges.map((change, idx) => {
+            if (change.type === "verification_feedback") {
+                return `[FEEDBACK] Observation: ${change.observation} | Suggestion: ${change.suggestion}`;
+            }
+            return `${idx + 1}. [THOUGHT] ${change.reasoning || "No reasoning provided"}\n   [ACTION] Command: ${change.command}\n   [RESULT] ${change.result}`;
+        }).join('\n');
 
     const keyId = metadata.keyId;
     const userContent = [

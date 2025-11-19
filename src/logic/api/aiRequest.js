@@ -29,7 +29,7 @@ const getResponse = async (Messages, model="gpt-5") => {
   }
 }
 
-const agentClassifier = async (message, model="gpt-5-mini") => {
+const agentClassifier = async (message, model="gpt-4o-mini") => {
   try {
      const systemMessage = systemPromts;
     systemMessage.content = agentClassifierPrompts;
@@ -44,7 +44,7 @@ const agentClassifier = async (message, model="gpt-5-mini") => {
   }
 };
 
-const agentSummaryzer = async (input, model="gpt-5-mini") => {
+const agentSummaryzer = async (input, model="gpt-4o-mini") => {
   try {
     const systemMessage = systemPromts;
     systemMessage.content = agentSummaryzerPrompts;
@@ -77,7 +77,7 @@ const comandsWriter = async (input, model="gpt-5") => {
   // solo recibe un unput en formato de usuario, que es actualizado en lugar de una lista de mensajes
 };
 
-const agentVerifier = async (input, model="gpt-5-mini") => {
+const agentVerifier = async (input, model="gpt-4o-mini") => {
   try {
     const systemMessage = systemPromts;
     systemMessage.content = agentVerifierPrompts;
