@@ -3,6 +3,14 @@ import jsonPrompts from './prompts.json';
 import documentation from './commandsSyntax.md?raw'; 
 
 const DEBUG = import.meta.env.VITE_DEBUG === 'true';
+const TONE = import.meta.env.VITE_ENABLE_TONES || 3;
+
+const conversationTones = [
+    "amigable y profesional",
+    "formal y conciso",
+    "informal y casual",
+    "entusiasta y divertido",
+]
 
 const formatTextArray = (textArray) => {
     if (Array.isArray(textArray)) {
@@ -11,7 +19,7 @@ const formatTextArray = (textArray) => {
     return textArray;
 };
 
-const generalPrompts = formatTextArray(jsonPrompts.generalPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.generalPrompts.debug) : '');
+const generalPrompts = formatTextArray(jsonPrompts.generalPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.generalPrompts.debug) : '') + `\nTono de conversación: ${conversationTones[TONE]}\n`;
 
 export const agentClassifierPrompts = generalPrompts + formatTextArray(jsonPrompts.classifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.classifierPrompts.debug) : '');
 
