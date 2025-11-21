@@ -1,4 +1,7 @@
-import  { agentClassifier, agentSummaryzer, agentVerifier, comandsWriter } from "../api/aiRequest.js";
+import  { 
+    agentClassifier, agentSummaryzer, agentVerifier, comandsWriter,
+    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini
+} from "../api/aiRequest.js";
 import onSendMessage, { getActualFrame } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
 import interpreter from "./commandExe.js";
@@ -8,18 +11,28 @@ import { store } from "../redux/store.js";
 const agentType = "agentActionProcess"
 
 const agent = async (input, messages, keyId, dispatch) => {
-    console.log("Classifying the request...", input);
+    const state = store.getState();
+    const modelEmbedder = state.systemSettings?.modelEmbedder;
+    const isGemini = modelEmbedder === 'google';
+    
+    console.log(`Classifying the request... (Model: ${modelEmbedder})`, input);
+    
     const inputForAssistant = {
         role: "user",
         content: input
     };
+    
+    const classifierFn = isGemini ? agentClassifierGemini : agentClassifier;
+
     dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: "", status: "pending" } });
-    const kindRequest = await agentClassifier(inputForAssistant);
+    const kindRequest = await classifierFn(inputForAssistant);
+    console.log(`Classification result with ${modelEmbedder}:`, kindRequest.output_text);
     dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: kindRequest.output_text, status: "completed" } });
 
-    const kindRequestType = kindRequest.output_text;
+    const kindRequestType = kindRequest.output_text.toLowerCase().trim();
+    console.log(`Detected request type: ${kindRequestType}`);
     switch (kindRequestType) {
-        case "normal-request":
+        case "normal-request": //normal-request normal-request
             console.log("normal-request detected");
             onSendMessage(input, messages, keyId, dispatch);
             break;
@@ -32,11 +45,20 @@ const agent = async (input, messages, keyId, dispatch) => {
             agentProcess(input, messages, keyId, dispatch);
             break;
         default:
+            console.log("Unknown request type detected, defaulting to normal-request");
             return "";
     };
 };
 
 const agentProcess = async (input, messages, keyId, dispatch) => {
+    const state = store.getState();
+    const modelEmbedder = state.systemSettings?.modelEmbedder;
+    const isGemini = modelEmbedder === 'google';
+
+    const summarizerFn = isGemini ? agentSummaryzerGemini : agentSummaryzer;
+    const writerFn = isGemini ? comandsWriterGemini : comandsWriter;
+    const verifierFn = isGemini ? agentVerifierGemini : agentVerifier;
+
     const userMessage = {
         structure: {
             role: 'user',
@@ -50,7 +72,7 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
     
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: "", status: "pending" } });
     const agentSummarizerInput = {role: "user", content: input};
-    const generalObjective = await agentSummaryzer(agentSummarizerInput);
+    const generalObjective = await summarizerFn(agentSummarizerInput);
     const generalObjectiveText = generalObjective.output_text;
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
 
@@ -91,7 +113,7 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         );
         console.log("Formatted input for agent:", formattedInput);
 
-        const commandResponse = await comandsWriter(formattedInput);
+        const commandResponse = await writerFn(formattedInput);
         const fullResponseText = commandResponse.output_text;
         
         let reasoning = "";
@@ -175,7 +197,7 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
         };
 
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: false, status: "pending" } });
-        const verificationStatus = await agentVerifier(verificationInput);
+        const verificationStatus = await verifierFn(verificationInput);
         const verificationStatusText = verificationStatus.output_text;
         
         let actionCompleted = false;
@@ -201,7 +223,6 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
                     });
                 }
             } else {
-                // Fallback para compatibilidad con respuestas antiguas (true/false)
                 actionCompleted = (verificationStatusText.toLowerCase().includes("true") || 
                                   verificationStatusText.toLowerCase().includes("true."));
             }

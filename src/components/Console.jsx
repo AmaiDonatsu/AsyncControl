@@ -1,5 +1,6 @@
 import React, {useState} from "react";
 import Chat from "./Chat/Chat";
+import Settings from "./Settings";
 import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
 import ProcessResume from "./ProcessResume";
@@ -72,7 +73,8 @@ const Console = () => {
                 ))}
             </div>
             
-            {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/>}
+            {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/> }
+            {windowSelected === "settings" && <Settings />}
         </div>
     );
 };

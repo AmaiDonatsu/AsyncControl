@@ -1,5 +1,5 @@
 import { formatMessages, messageToGlobalTextStructure } from "./formatMessages";
-import { getResponse } from "../api/aiRequest";
+import { getResponse, getResponseGemini } from "../api/aiRequest";
 import { store } from "../redux/store";
 import { postImageFrame, getFrameSignedUrl } from "../api/apiAsyncServer";
 import { createIaMessage } from "./formatContext";
@@ -19,19 +19,27 @@ const onSendMessage = async (usrMsg, messages, keyId, dispatch) => {
     
     // Ahora obtener la UI del estado actualizado
     const actualUI = await getActualUI(keyId);
-    
+    console.log(`acual id conseguida? `, actualUI !== null);
+
     const userMessage = createIaMessage(usrMsg, signedImageUrl, actualUI);
+    console.log("User message with context:", userMessage);
 
     let history = [...formatMessages(messages), userMessage];
-    
+    console.log("Formatted message history:", JSON.stringify(history));
+
     dispatch({ type: "chat/setMessages", payload: history.map((message) => 
         messageToGlobalTextStructure(message, message.role === "assistant" ? "botResponse" : "userMessage"))
     });
      
     dispatch({ type: "chat/setTyping", payload: true });
 
+    const state = store.getState();
+    const modelEmbedder = state.systemSettings?.modelEmbedder;
+    const isGemini = modelEmbedder === 'google';
+    const responseFn = isGemini ? getResponseGemini : getResponse;
+
     try {
-        const aiResponse = await getResponse(history);
+        const aiResponse = await responseFn(history);
         const aiContent = aiResponse.output_text;
         const botMsg = {
             role: "assistant",
@@ -150,7 +158,6 @@ const requestAndWaitForUI = async (keyId, dispatch) => {
         console.log(`UI obtenida y guardada en estado para ${keyId}`);
     } catch (error) {
         console.error(`Error al obtener UI para ${keyId}:`, error);
-        // No lanzamos el error para que el flujo continúe aunque no se obtenga la UI
     }
 };
 

@@ -1,10 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
+import agentActionProcessReducer from './agentActionProcess';
 import chatReducer from './chatSlicer';
 import keysReducer from './keysSlicer';
 import connectionsReducer from './connectionsSlicer';
 import controlDeviceReducer from './controlDeviceSlicer';
 import signalsInterComponentsReducer from './signalsInterComponentsSlicer';
-import agentActionProcessReducer from './agentActionProcess';
+import systemSettingsReducer from './systemSettingsSlice';
 
 export const store = configureStore({
     reducer: {
@@ -13,6 +14,7 @@ export const store = configureStore({
         connections: connectionsReducer,
         controlDevice: controlDeviceReducer,
         signalsInterComponents: signalsInterComponentsReducer,
-        agentActionProcess: agentActionProcessReducer
+        agentActionProcess: agentActionProcessReducer,
+        systemSettings: systemSettingsReducer,
     },
 });

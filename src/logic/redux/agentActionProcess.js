@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { agentVerifier } from "../api/aiRequest";
 
 const initialState = {
     agentActions: [],
