@@ -77,7 +77,6 @@ const comandsWriter = async (input, model="gpt-5") => {
     throw error;
   }
 
-  // solo recibe un unput en formato de usuario, que es actualizado en lugar de una lista de mensajes
 };
 
 const agentVerifier = async (input, model="gpt-4o-mini") => {
@@ -169,22 +168,60 @@ const getGeminiText = async (result) => {
     }
 };
 
-const getResponseGemini = async (Messages, modelName = "gemini-3-pro-preview") => {
+const thinkLowOrThinkHighThatsIsTheQuestion = async (parts) => {
     try {
         const model = genAI.getGenerativeModel({ 
-            model: modelName,
-            systemInstruction: agentChatPrompts
+            model: "gemini-2.0-flash",
+            systemInstruction: {
+                role: "system",
+                parts: [{ text: "You are a meta-cognitive optimizer. Your goal is to decide the 'thinking level' for a reasoning AI model based on the user's input.\n" +
+                "Analyze the complexity of the request.\n" +
+                "- Output 'low' if the request is: A greeting, casual conversation, a simple factual question, a direct simple command, feedback, or short interactions.\n" +
+                "- Output 'high' if the request is: A complex problem, a multi-step logical puzzle, a request for code generation or debugging, an analysis of a complex image/UI state, a question about system architecture, a potentially ambiguous or 'trick' question, or critical system errors.\n" +
+                "Return ONLY the word 'low' or 'high' without any markdown or extra text." }]
+            }
         });
+
+        const result = await model.generateContent(parts);
+        const decision = (await getGeminiText(result)).trim().toLowerCase();
         
+        console.log(`🤔 Decision de Pensamiento: ${decision}`);
+        return decision === "high" ? "high" : "low";
+    } catch (error) {
+        console.warn("Error deciding thinking level, defaulting to low:", error);
+        return "low";
+    };
+};
+
+const getResponseGemini = async (Messages, modelName = "gemini-3-pro-preview") => {
+    try {
         const geminiHistory = await convertToGeminiHistory(Messages);
-        // El último mensaje es el nuevo input, el resto es historia
         const lastMsg = geminiHistory.pop();
         
-        // Gemini requiere que el primer mensaje del historial sea del usuario
         if (geminiHistory.length > 0 && geminiHistory[0].role === "model") {
-            // Si el historial empieza con el modelo, eliminamos ese mensaje para cumplir con la API
             geminiHistory.shift();
         }
+
+        const isReasoningModel = modelName.includes("gemini-3");
+        let thinkingLevel = "low";
+
+        if (isReasoningModel) {
+            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(lastMsg.parts);
+        }
+        
+        const generationConfig = isReasoningModel ? {
+            thinkingConfig: {
+                includeThoughts: false,
+                thinkingLevel: thinkingLevel
+            }
+        } : undefined;
+
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: agentChatPrompts,
+            // @ts-ignore
+            generationConfig
+        });
 
         const chat = model.startChat({
             history: geminiHistory,
