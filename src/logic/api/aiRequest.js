@@ -168,7 +168,7 @@ const getGeminiText = async (result) => {
     }
 };
 
-const thinkLowOrThinkHighThatsIsTheQuestion = async (parts) => {
+const thinkLowOrThinkHighThatsIsTheQuestion = async (parts, dispatch) => {
     try {
         const model = genAI.getGenerativeModel({ 
             model: "gemini-2.0-flash",
@@ -186,6 +186,12 @@ const thinkLowOrThinkHighThatsIsTheQuestion = async (parts) => {
         const decision = (await getGeminiText(result)).trim().toLowerCase();
         
         console.log(`🤔 Decision de Pensamiento: ${decision}`);
+        if (decision === "high") {
+            const signalRandom = Math.random().toString(36).substring(7);
+            const signal = `high_thinking_${signalRandom}`;
+            dispatch({ type: "agentActionProcess/alertHighThinking", payload: { signal } });
+        };
+        
         return decision === "high" ? "high" : "low";
     } catch (error) {
         console.warn("Error deciding thinking level, defaulting to low:", error);
@@ -193,7 +199,7 @@ const thinkLowOrThinkHighThatsIsTheQuestion = async (parts) => {
     };
 };
 
-const getResponseGemini = async (Messages, modelName = "gemini-3-pro-preview") => {
+const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-preview") => {
     try {
         const geminiHistory = await convertToGeminiHistory(Messages);
         const lastMsg = geminiHistory.pop();
@@ -270,14 +276,31 @@ const agentSummaryzerGemini = async (input, modelName = "gemini-2.0-flash") => {
     }
 };
 
-const comandsWriterGemini = async (input, modelName = "gemini-2.0-flash") => {
+const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-preview") => {
     try {
-        const model = genAI.getGenerativeModel({ 
-            model: modelName,
-            systemInstruction: agentCommandsGeneratorPrompts
-        });
-        
         const parts = await convertContentToGeminiParts(input.content);
+
+        const isReasoningModel = modelName.includes("gemini-3");
+        let thinkingLevel = "low";
+
+        if (isReasoningModel) {
+            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(parts);
+        }
+
+        const generationConfig = isReasoningModel ? {
+            thinkingConfig: {
+                includeThoughts: false,
+                thinkingLevel: thinkingLevel
+            }
+        } : undefined;
+
+        const model = genAI.getGenerativeModel({
+            model: modelName,
+            systemInstruction: agentCommandsGeneratorPrompts,
+            // @ts-ignore
+            generationConfig
+        });
+
         const result = await model.generateContent(parts);
         const text = await getGeminiText(result);
         return { output_text: text };

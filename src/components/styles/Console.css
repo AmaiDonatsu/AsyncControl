@@ -4,6 +4,7 @@
   height: 100%;
   background-color: var(--surface);
   overflow: hidden;
+  position: relative;
 }
 
 .horizontal-container {

@@ -3,15 +3,18 @@ import Chat from "./Chat/Chat";
 import Settings from "./Settings";
 import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
+import HighThinkAlert from "./resources/HighThinkAlert";
 import ProcessResume from "./ProcessResume";
 import { useAgent } from "../logic/hooks/useAgent";
 import "./styles/Console.css";
 
 import { useSelector } from "react-redux";
+import { useEffect } from "react";
 
 const Console = () => {
     const { runAgent } = useAgent();
     const [windowSelected, setWindowSelected] = useState("chat");
+    const [showHighThinkAlert, setShowHighThinkAlert] = useState(false);
 
     const messages = useSelector((state) => state.chat.messages);
     const isTyping = useSelector((state) => state.chat.typing);
@@ -19,10 +22,19 @@ const Console = () => {
     
     const agentActions = useSelector((state) => state.agentActionProcess.agentActions || []);
     const environActions = useSelector((state) => state.agentActionProcess.environActions || []);
+    const highThinkingSignal = useSelector((state) => state.agentActionProcess.highThinkingSignal);
     
     const handleSendMessage = async (usrMsg) => {
         console.log('Enviando mensaje:', usrMsg);
         await runAgent(usrMsg);
+    };
+
+    const handleHighThinkAlertClose = async () => {
+        if (showHighThinkAlert) {
+            await sleep(3000); 
+            setShowHighThinkAlert(false);
+        };
+        
     };
 
     const flags = {
@@ -49,6 +61,11 @@ const Console = () => {
         )
     };
 
+    useEffect(() => {
+        setShowHighThinkAlert(true);
+        handleHighThinkAlertClose();
+    }, [highThinkingSignal]);
+
     return (
         <div className="container">
             <div className="horizontal-container">
@@ -72,6 +89,8 @@ const Console = () => {
                     <AgentStatusCards key={`environ-${action.keyId}-${index}`} agentAction={action} />
                 ))}
             </div>
+
+            {showHighThinkAlert && <HighThinkAlert />}
             
             {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/> }
             {windowSelected === "settings" && <Settings />}

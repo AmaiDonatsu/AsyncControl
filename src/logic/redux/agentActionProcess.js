@@ -3,6 +3,8 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
     agentActions: [],
     environActions: [],
+
+    highThinkingSignal: "",
 };
 
 const agentActionProcessSlice = createSlice({
@@ -127,8 +129,14 @@ const agentActionProcessSlice = createSlice({
                 state.environActions.push({ keyId, step });
             }
         },
+
+        alertHighThinking: (state, action) => {
+            const signalRandom = Math.random().toString(36).substring(7);
+            const signal = `high_thinking_${signalRandom}`;
+            state.highThinkingSignal = signal;
+        }
     },
 });
 
-export const { stepAgentClassifier, stepAgentSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep } = agentActionProcessSlice.actions;
+export const { stepAgentClassifier, stepAgentSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep, alertHighThinking } = agentActionProcessSlice.actions;
 export default agentActionProcessSlice.reducer;

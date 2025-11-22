@@ -2,10 +2,12 @@ import  {
     agentClassifier, agentSummaryzer, agentVerifier, comandsWriter,
     agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini
 } from "../api/aiRequest.js";
-import onSendMessage, { getActualFrame } from "../messages/sendMessageAndGetResponseProcess.js";
+import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
 import interpreter from "./commandExe.js";
 import wsManager from "../api/webSocketManager.js";
+import { createIaMessage } from "../messages/formatContext.js";
+import { formatMessages, messageToGlobalTextStructure } from "../messages/formatMessages.js";
 import { store } from "../redux/store.js";
 
 const agentType = "agentActionProcess"
@@ -24,6 +26,22 @@ const agent = async (input, messages, keyId, dispatch) => {
     
     const classifierFn = isGemini ? agentClassifierGemini : agentClassifier;
 
+    // formate message history|
+    const actualFrame = await getActualFrame(keyId);
+    const signedImageUrl = actualFrame?.signedUrl;
+    console.log("Signed image URL for classification:", signedImageUrl);
+
+    await requestAndWaitForUI(keyId, dispatch);
+    const actualUI = await getActualUI(keyId);
+    const userMessage = createIaMessage(input, signedImageUrl, actualUI);
+    console.log("User message with context for classification:", userMessage);
+    let history = [...formatMessages(messages), userMessage];
+
+    dispatch({ type: "chat/setMessages", payload: history.map((message) => 
+        messageToGlobalTextStructure(message, message.role === "assistant" ? "botResponse" : "userMessage"))
+    });
+    //
+
     dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: "", status: "pending" } });
     const kindRequest = await classifierFn(inputForAssistant);
     console.log(`Classification result with ${modelEmbedder}:`, kindRequest.output_text);
@@ -34,15 +52,15 @@ const agent = async (input, messages, keyId, dispatch) => {
     switch (kindRequestType) {
         case "normal-request": //normal-request normal-request
             console.log("normal-request detected");
-            onSendMessage(input, messages, keyId, dispatch);
+            sendResponseFromHistory(history, dispatch);
             break;
         case "context-question":
             console.log("context-question detected");
-            onSendMessage(input, messages, keyId, dispatch);
+            sendResponseFromHistory(history, dispatch);
             break;
         case "action-request":
             console.log("action-request detected");
-            agentProcess(input, messages, keyId, dispatch);
+            agentProcess(history, keyId, dispatch);
             break;
         default:
             console.log("Unknown request type detected, defaulting to normal-request");
@@ -50,26 +68,19 @@ const agent = async (input, messages, keyId, dispatch) => {
     };
 };
 
-const agentProcess = async (input, messages, keyId, dispatch) => {
+const agentProcess = async (history, keyId, dispatch) => {
+    // embedder 
     const state = store.getState();
     const modelEmbedder = state.systemSettings?.modelEmbedder;
     const isGemini = modelEmbedder === 'google';
+    //
 
     const summarizerFn = isGemini ? agentSummaryzerGemini : agentSummaryzer;
     const writerFn = isGemini ? comandsWriterGemini : comandsWriter;
     const verifierFn = isGemini ? agentVerifierGemini : agentVerifier;
+    
+    const input = history[history.length -1].content;
 
-    const userMessage = {
-        structure: {
-            role: 'user',
-            content: input
-        },
-        flag: "userMessage"
-    };
-    
-    const updatedHistory = [...messages, userMessage];
-    dispatch({ type: "chat/setMessages", payload: updatedHistory });
-    
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: "", status: "pending" } });
     const agentSummarizerInput = {role: "user", content: input};
     const generalObjective = await summarizerFn(agentSummarizerInput);
@@ -79,8 +90,18 @@ const agentProcess = async (input, messages, keyId, dispatch) => {
     console.log("Summary of the request:", generalObjectiveText);
 
     dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
-    let currentFrame = await getActualFrame(keyId);
-    let signedImageUrl = currentFrame?.signedUrl;
+    let currentFrame
+    let signedImageUrl
+    
+    if (Array.isArray(input) && input.some( item => item.type === "input_image" ) ){
+        console.log("Using provided image URL from input for agent process.");
+        signedImageUrl = input.find( item => item.type === "input_image" ).image_url;
+    } else {
+        console.log("Fetching current frame for agent process.");
+        currentFrame = await getActualFrame(keyId);
+        signedImageUrl = currentFrame?.signedUrl;
+    }
+    
     console.log("Initial signed image URL:", signedImageUrl);
     dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
 
