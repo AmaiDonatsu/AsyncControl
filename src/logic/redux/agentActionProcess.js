@@ -96,14 +96,14 @@ const agentActionProcessSlice = createSlice({
 
         //environ process
         getCurrentFrameStep: (state, action) => {
-            const { keyId, status } = action.payload;
+            const { keyId, status, visible } = action.payload;
             const existingIndex = state.environActions.findIndex(
                 (item) => item.keyId === keyId
             );
             const step = {
                 status,
                 step: "getCurrentFrame",
-                visible: true,
+                visible: visible || true,
             };
             if (existingIndex !== -1) {
                 state.environActions[existingIndex].step = step;

@@ -85,9 +85,6 @@ const Console = () => {
                 {agentActions.map((action, index) => (
                     <AgentStatusCards key={`agent-${action.keyId}-${index}`} agentAction={action} />
                 ))}
-                {environActions.map((action, index) => (
-                    <AgentStatusCards key={`environ-${action.keyId}-${index}`} agentAction={action} />
-                ))}
             </div>
 
             {showHighThinkAlert && <HighThinkAlert />}

@@ -212,7 +212,7 @@ const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-p
         let thinkingLevel = "low";
 
         if (isReasoningModel) {
-            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(lastMsg.parts);
+            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(lastMsg.parts, dispatch);
         }
         
         const generationConfig = isReasoningModel ? {
@@ -284,7 +284,7 @@ const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-pr
         let thinkingLevel = "low";
 
         if (isReasoningModel) {
-            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(parts);
+            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(parts, dispatch);
         }
 
         const generationConfig = isReasoningModel ? {
