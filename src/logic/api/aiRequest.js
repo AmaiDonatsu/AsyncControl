@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts } from "../context/prompting";
 
 // openAI
 const token = import.meta.env.VITE_OPENAI_API_KEY;
@@ -54,6 +54,25 @@ const agentSummaryzer = async (input, model="gpt-4o-mini") => {
     const response = await client.responses.create({
       model,
       input: [systemMessage, input],
+    });
+    return response;
+  } catch (error) {
+    console.error("Error fetching AI response:", error);
+    throw error;
+  }
+};
+
+const agentChatSumarizer = async (history, summary, model="gpt-4o") => {
+  try {
+    const systemMessage = systemPromts;
+    systemMessage.content = agentChatSummarizerPrompts;
+    
+    const historyText = history.map(h => `${h.role}: ${JSON.stringify(h.content)}`).join('\n');
+    const inputContent = `CURRENT OBJECTIVE: ${summary}\n\nCHAT HISTORY:\n${historyText}`;
+
+    const response = await client.responses.create({
+      model,
+      input: [systemMessage, { role: "user", content: inputContent }],
     });
     return response;
   } catch (error) {
@@ -276,6 +295,25 @@ const agentSummaryzerGemini = async (input, modelName = "gemini-2.0-flash") => {
     }
 };
 
+const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-2.0-flash") => {
+    try {
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: agentChatSummarizerPrompts
+        });
+        
+        const historyText = history.map(h => `${h.role}: ${JSON.stringify(h.content)}`).join('\n');
+        const inputContent = `CURRENT OBJECTIVE: ${summary}\n\nCHAT HISTORY:\n${historyText}`;
+        
+        const result = await model.generateContent(inputContent);
+        const text = await getGeminiText(result);
+        return { output_text: text };
+    } catch (error) {
+        console.error("Error Gemini Chat Summarizer:", error);
+        throw error;
+    }
+};
+
 const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-preview") => {
     try {
         const parts = await convertContentToGeminiParts(input.content);
@@ -328,6 +366,6 @@ const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
 };
 
 export { 
-    getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier,
-    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini
+    getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer,
+    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini
 };

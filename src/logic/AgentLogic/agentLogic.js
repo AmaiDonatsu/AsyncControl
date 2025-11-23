@@ -1,8 +1,8 @@
 import  { 
-    agentClassifier, agentSummaryzer, agentVerifier, comandsWriter,
-    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini
+    agentClassifier, agentSummaryzer, agentVerifier, comandsWriter, agentChatSumarizer,
+    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini
 } from "../api/aiRequest.js";
-import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory } from "../messages/sendMessageAndGetResponseProcess.js";
+import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory, waitForNextFrame } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
 import interpreter from "./commandExe.js";
 import wsManager from "../api/webSocketManager.js";
@@ -76,6 +76,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     //
 
     const summarizerFn = isGemini ? agentSummaryzerGemini : agentSummaryzer;
+    const chatSummarizerFn = isGemini ? agentChatSumarizerGemini : agentChatSumarizer;
     const writerFn = isGemini ? comandsWriterGemini : comandsWriter;
     const verifierFn = isGemini ? agentVerifierGemini : agentVerifier;
     
@@ -88,6 +89,22 @@ const agentProcess = async (history, keyId, dispatch) => {
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
 
     console.log("Summary of the request:", generalObjectiveText);
+
+    dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: "", status: "pending" } });
+    let fullObjective = generalObjectiveText;
+    try {
+        const chatContextResult = await chatSummarizerFn(history, generalObjectiveText);
+        const chatContextText = chatContextResult.output_text;
+        console.log("Chat Context to consider:", chatContextText);
+        
+        if (chatContextText && !chatContextText.toLowerCase().includes("ninguno") && !chatContextText.toLowerCase().includes("none")) {
+            fullObjective = `${generalObjectiveText}\n\n[CONTEXTO ADICIONAL DEL CHAT]: ${chatContextText}`;
+        }
+        dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: chatContextText, status: "completed" } });
+    } catch (error) {
+        console.error("Error in chat summarizer:", error);
+        dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: "Error", status: "error" } });
+    }
 
     dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
     let currentFrame
@@ -126,7 +143,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         console.log(`\n--- Iteration ${currentIteration} ---`);
 
         const formattedInput = await inputFormatter(
-            generalObjectiveText, 
+            fullObjective, 
             historyChanges, 
             signedImageUrl, 
             dispatch,
@@ -160,6 +177,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         console.log("Generated command JSON:", command);
 
         try {
+            const commandStartTime = Date.now();
             const executionResult = await interpreter(command, keyId, dispatch);
             console.log("Execution result:", executionResult);
 
@@ -184,6 +202,7 @@ const agentProcess = async (history, keyId, dispatch) => {
             }
 
             dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
+            await waitForNextFrame(keyId, commandStartTime);
             currentFrame = await getActualFrame(keyId);
             signedImageUrl = currentFrame?.signedUrl;
             dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
@@ -205,7 +224,7 @@ const agentProcess = async (history, keyId, dispatch) => {
             content: [
                 {
                     type: "input_text",
-                    text: `# Objective\n${generalObjectiveText}\n\n` +
+                    text: `# Objective\n${fullObjective}\n\n` +
                         `# Iteration: ${currentIteration}\n\n` +
                         `# History\n${JSON.stringify(historyChanges)}\n\n` +
                         `# Verification\nCheck if the objective has been completed based on current UI state.`
@@ -288,7 +307,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         structure: {
             role: 'user',
             content: `${statusEmoji} ${statusText}\n\n` +
-                     `📋 Objetivo: ${generalObjectiveText}\n\n` +
+                     `📋 Objetivo: ${fullObjective}\n\n` +
                      `📊 Iteraciones: ${currentIteration}/${MAX_ITERATIONS}\n\n` +
                      `📝 Comandos ejecutados:\n${commandsHistory}`
         },
@@ -303,7 +322,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         success: actionCompleted,
         iterations: currentIteration,
         history: historyChanges,
-        finalObjective: generalObjectiveText
+        finalObjective: fullObjective
     };
 };
 

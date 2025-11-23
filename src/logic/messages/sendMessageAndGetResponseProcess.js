@@ -157,6 +157,34 @@ const getActualUI = async (keyId) => {
     return uiState;
 };
 
+/**
+ * waitForNextFrame - Espera a que llegue un frame más nuevo que el timestamp dado
+ * @param {string} keyId 
+ * @param {number} minTimestamp - Timestamp de referencia (antes de ejecutar el comando)
+ * @param {number} timeout - Tiempo máximo de espera en ms
+ */
+const waitForNextFrame = async (keyId, minTimestamp, timeout = 5000) => {
+    console.log(`⏳ Esperando frame posterior a: ${minTimestamp}`);
+    const start = Date.now();
+    
+    while (Date.now() - start < timeout) {
+        const state = store.getState();
+        const lastUpdate = state.connections.frameStatus?.[keyId]?.lastUpdate || 0;
+        
+        if (lastUpdate > minTimestamp) {
+            console.log(`✅ Nuevo frame detectado! (Diff: ${lastUpdate - minTimestamp}ms)`);
+            // Pequeña espera adicional para asegurar renderizado completo si es necesario
+            await new Promise(resolve => setTimeout(resolve, 200));
+            return true;
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    
+    console.warn("⚠️ Timeout esperando nuevo frame, continuando con el actual...");
+    return false;
+};
+
 const sendResponseFromHistory = async (history, dispatch) => {
     dispatch({ type: "chat/setTyping", payload: true });
 
@@ -190,4 +218,4 @@ const sendResponseFromHistory = async (history, dispatch) => {
 };
 
 export default onSendMessage;
-export { getActualFrame, getActualUI, requestAndWaitForUI, sendResponseFromHistory };
+export { getActualFrame, getActualUI, requestAndWaitForUI, sendResponseFromHistory, waitForNextFrame };

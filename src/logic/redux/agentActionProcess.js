@@ -48,6 +48,25 @@ const agentActionProcessSlice = createSlice({
                 state.agentActions.push({ keyId, step });
             }
         },
+        stepAgentChatSummarizer: (state, action) => {
+            const { keyId, summary, status } = action.payload;
+            const existingIndex = state.agentActions.findIndex(
+                (item) => item.keyId === keyId
+            );
+
+            const step = {
+                    summary,
+                    status,
+                    step:"agentChatSummarizer",
+                    visible: true,
+                }
+
+            if (existingIndex !== -1) {    
+                state.agentActions[existingIndex].step = step;
+            } else {
+                state.agentActions.push({ keyId, step });
+            }
+        },
         stepAgentCommandsGenerator: (state, action) => {
             const { keyId, commands } = action.payload;
             const existingIndex = state.agentActions.findIndex(
@@ -138,5 +157,5 @@ const agentActionProcessSlice = createSlice({
     },
 });
 
-export const { stepAgentClassifier, stepAgentSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep, alertHighThinking } = agentActionProcessSlice.actions;
+export const { stepAgentClassifier, stepAgentSummarizer, stepAgentChatSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep, alertHighThinking } = agentActionProcessSlice.actions;
 export default agentActionProcessSlice.reducer;

@@ -101,6 +101,18 @@
         ],
         "debug": ""
     },
+    "chatSummarizerPrompts": {
+        "main": [
+            "eres el agente de contexto de chat, especialista en analizar el historial de conversación para encontrar detalles relevantes para la tarea actual.",
+            "RECIBIRÁS: 1. El historial de chat reciente. 2. El objetivo técnico actual (resumen de la tarea).",
+            "TU TAREA: Identificar si hay información en el chat previo que sea CRÍTICA o ÚTIL para cumplir el objetivo actual.",
+            "Busca cosas como: preferencias del usuario mencionadas antes, correcciones previas, intentos fallidos recientes relacionados, o detalles específicos que no están en el objetivo pero sí en la conversación.",
+            "SALIDA: Una lista concisa de 'Puntos a considerar'. Si no hay nada relevante en el historial para esta tarea específica, responde 'Ninguno'.",
+            "Ejemplo: Objetivo='Abrir Youtube'. Chat previo='Usuario: No uses la app oficial, usa el navegador'. Salida='El usuario prefiere usar el navegador en lugar de la app.'",
+            "MANTÉN LA RESPUESTA CORTA."
+        ],
+        "debug": ""
+    },
     "commandsGeneratorPrompts": {
         "main": [
             "eres el agente generador de comandos, el especialista en crear comandos específicos para controlar los dispositivos",

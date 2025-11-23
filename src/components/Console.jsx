@@ -7,6 +7,7 @@ import HighThinkAlert from "./resources/HighThinkAlert";
 import ProcessResume from "./ProcessResume";
 import { useAgent } from "../logic/hooks/useAgent";
 import "./styles/Console.css";
+import ReactMarkdown from 'react-markdown';
 
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
@@ -40,15 +41,15 @@ const Console = () => {
     const flags = {
         botResponse: ( msg, flags) => (
             <div className="chat chat-start">
-                <div className="chat-bubble chat-bubble-secondary">
-                    {msg.structure.content}
+                <div className="chat-bubble chat-bubble-secondary markdown-content">
+                    <ReactMarkdown>{msg.structure.content}</ReactMarkdown>
                 </div>
             </div>
         ),
         userMessage: ( msg, flags) => (
             <div className="chat chat-end">
-                <div className="chat-bubble chat-bubble-primary">
-                    {msg.structure.content}
+                <div className="chat-bubble chat-bubble-primary markdown-content">
+                    <ReactMarkdown>{msg.structure.content}</ReactMarkdown>
                 </div>
             </div>
         ),

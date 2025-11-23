@@ -25,6 +25,8 @@ export const agentClassifierPrompts = generalPrompts + formatTextArray(jsonPromp
 
 export const agentSummaryzerPrompts = generalPrompts + formatTextArray(jsonPrompts.summarizerPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.summarizerPrompts.debug) : '');
 
+export const agentChatSummarizerPrompts = generalPrompts + formatTextArray(jsonPrompts.chatSummarizerPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatSummarizerPrompts.debug) : '');
+
 export const agentVerifierPrompts = generalPrompts + formatTextArray(jsonPrompts.verifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.verifierPrompts.debug) : '');
 
 export const agentCommandsGeneratorPrompts = generalPrompts + documentation + formatTextArray(jsonPrompts.commandsGeneratorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.commandsGeneratorPrompts.debug) : '');
