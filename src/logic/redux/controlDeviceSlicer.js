@@ -6,6 +6,7 @@ const controlDeviceSlice = createSlice({
         newCommandsTray: [],
         commandsHistory: [],
         commandsInProgress: [],
+        filteredCommands: [],
         newCommand: null,
     },
     reducers: {
@@ -36,10 +37,13 @@ const controlDeviceSlice = createSlice({
                 state.commandsInProgress.splice(index, 1);
             };
         },
+        addFilteredCommand: (state, action) => {
+            state.filteredCommands.push(action.payload);
+        },
     },
 });
 
-export const { commandSent, commandAcknowledged, commandFailed, addNewCommand } = controlDeviceSlice.actions;
+export const { commandSent, commandAcknowledged, commandFailed, addNewCommand, addFilteredCommand } = controlDeviceSlice.actions;
 export default controlDeviceSlice.reducer;
 
 // ejemplo de comando

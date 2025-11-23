@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts } from "../context/prompting";
 
 // openAI
 const token = import.meta.env.VITE_OPENAI_API_KEY;
@@ -365,7 +365,33 @@ const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
     }
 };
 
+const smartUISelector = async (uiState, historyUI, objective, lastReasoning, modelName = "gemini-2.0-flash") => {
+    try {
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: agentSmartUISelectorPrompts
+        });
+
+        const inputContent = `OBJECTIVE: ${objective}\n\nLAST REASONING: ${lastReasoning}\n\nCURRENT UI: ${JSON.stringify(uiState)}\n\nUI HISTORY:\n${JSON.stringify(historyUI)}`;
+        
+        const result = await model.generateContent(inputContent);
+        const text = await getGeminiText(result);
+        
+        // Intentar parsear JSON
+        const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/) || text.match(/{[\s\S]*}/);
+        if (jsonMatch) {
+            const jsonStr = jsonMatch[1] || jsonMatch[0];
+            return JSON.parse(jsonStr);
+        }
+        return { relevant_indexes: [] };
+    } catch (error) {
+        console.error("Error Gemini Smart UI Selector:", error);
+        return { relevant_indexes: [] };
+    }
+}
+
 export { 
     getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer,
-    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini
+    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini,
+    smartUISelector
 };

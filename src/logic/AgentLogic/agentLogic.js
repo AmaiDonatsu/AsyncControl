@@ -1,6 +1,7 @@
 import  { 
     agentClassifier, agentSummaryzer, agentVerifier, comandsWriter, agentChatSumarizer,
-    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini
+    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini,
+    smartUISelector
 } from "../api/aiRequest.js";
 import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory, waitForNextFrame } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
@@ -124,6 +125,8 @@ const agentProcess = async (history, keyId, dispatch) => {
 
     let actionCompleted = false;
     const historyChanges = [];
+    let historyUIStates = [];
+    let lastReasoning = "";
     const MAX_ITERATIONS = 20;
     let currentIteration = 0;
 
@@ -147,11 +150,13 @@ const agentProcess = async (history, keyId, dispatch) => {
             historyChanges, 
             signedImageUrl, 
             dispatch,
-            {currentStep: currentIteration, keyId: keyId}
+            {currentStep: currentIteration, keyId: keyId, lastReasoning},
+            historyUIStates
         );
         console.log("Formatted input for agent:", formattedInput);
-
-        const commandResponse = await writerFn(formattedInput);
+        historyUIStates = formattedInput.historyUI;
+        const lastUI = formattedInput.lastUI;
+        const commandResponse = await writerFn(formattedInput.message);
         const fullResponseText = commandResponse.output_text;
         
         let reasoning = "";
@@ -163,18 +168,35 @@ const agentProcess = async (history, keyId, dispatch) => {
             reasoning = fullResponseText.substring(0, jsonBlockMatch.index).trim();
         } else {
             const firstBrace = fullResponseText.indexOf('{');
-            if (firstBrace !== -1) {
-                command = fullResponseText.substring(firstBrace);
+            const lastBrace = fullResponseText.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1) {
+                command = fullResponseText.substring(firstBrace, lastBrace + 1);
                 reasoning = fullResponseText.substring(0, firstBrace).trim();
             } else {
-                command = fullResponseText; // Asumir que todo es comando si falla el parseo
+                console.warn("⚠️ No se pudo extraer JSON del comando. Respuesta completa:", fullResponseText);
+                command = null; 
+                reasoning = fullResponseText;
             }
         }
 
         reasoning = reasoning.replace(/^Razonamiento:\s*/i, "");
+        lastReasoning = reasoning;
 
         console.log("Agent Reasoning:", reasoning);
         console.log("Generated command JSON:", command);
+
+        if (!command) {
+            console.error("❌ Error: Comando vacío o inválido generado por el agente.");
+            historyChanges.push({
+                step: currentIteration,
+                reasoning: reasoning,
+                command: "INVALID_JSON",
+                result: "error: failed to parse command json",
+                timestamp: new Date().toISOString()
+            });
+            // Continuamos a la siguiente iteración sin ejecutar nada
+            continue;
+        }
 
         try {
             const commandStartTime = Date.now();
@@ -183,7 +205,7 @@ const agentProcess = async (history, keyId, dispatch) => {
 
             historyChanges.push({
                 step: currentIteration,
-                reasoning: reasoning, // Guardamos el pensamiento del agente
+                reasoning: reasoning, 
                 command: command,
                 result: "success", 
                 timestamp: new Date().toISOString()
@@ -296,9 +318,12 @@ const agentProcess = async (history, keyId, dispatch) => {
         console.log("⚠️ Max iterations reached. Action may be incomplete.");
     }
 
-    const commandsHistory = historyChanges.map((change, idx) => 
-        `${idx + 1}. ${change.command} - ${change.result}`
-    ).join('\n');
+    const commandsHistory = historyChanges.map((change, idx) => {
+        if (change.type === "verification_feedback") {
+            return `${idx + 1}. [FEEDBACK] ${change.observation} (Suggestion: ${change.suggestion})`;
+        }
+        return `${idx + 1}. ${change.command} - ${change.result}`;
+    }).join('\n');
 
     const statusEmoji = actionCompleted ? '✅' : '⚠️';
     const statusText = actionCompleted ? 'Completado exitosamente' : 'Proceso finalizado';
@@ -326,7 +351,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     };
 };
 
-const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}) => {
+const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}, historyUI = []) => {
     const formattedHistory = historyChanges.length === 0 
         ? "No previous actions taken yet." 
         : historyChanges.map((change, idx) => {
@@ -351,6 +376,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
         }
     ];
 
+    let lastUI;
     if (keyId) {
         const state = store.getState();
         const uiState = state.connections.ui?.[keyId];
@@ -360,15 +386,57 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                 type: "input_text",
                 text: `ui: ${JSON.stringify(uiState)}`
             });
+            
+            // Smart UI Selection Logic
+            if (historyUI.length > 0) {
+                console.log("🧠 Ejecutando Smart UI Selector...");
+                const selection = await smartUISelector(
+                    uiState, 
+                    historyUI, 
+                    generalObjective, 
+                    metadata.lastReasoning || ""
+                );
+                
+                if (selection.relevant_indexes && selection.relevant_indexes.length > 0) {
+                    console.log("🎯 UIs relevantes seleccionadas:", selection.relevant_indexes);
+                    const relevantUIs = selection.relevant_indexes
+                        .map(idx => historyUI.find(h => h.index === idx))
+                        .filter(Boolean)
+                        .map(h => `[Step ${h.index}] UI State: ${JSON.stringify(h.ui)}`)
+                        .join('\n\n');
+                    
+                    if (relevantUIs) {
+                        userContent.push({
+                            type: "input_text",
+                            text: `# RELEVANT PREVIOUS UI STATES (Context for decision)\n${relevantUIs}`
+                        });
+                    }
+                } else {
+                    console.log("🤷‍♂️ Ninguna UI previa relevante detectada.");
+                }
+            }
+
+            historyUI = historyUIFormatter(uiState, historyUI);
+            lastUI = uiState;
         } else {
             console.warn('⚠️ No se encontró UI en el estado para keyId:', keyId);
         }
     }
 
     const message = {role: "user", content: userContent};
-    return message;
+    return { message, historyUI, lastUI };
 }
 
+const historyUIFormatter = (lastUI, historyUI) => {
+    if (!lastUI) return historyUI;
+    if (!Array.isArray(historyUI)) return historyUI;
 
-export default agent;
+    // Guardamos objeto estructurado en lugar de string directo
+    historyUI.push({
+        index: historyUI.length + 1,
+        ui: lastUI,
+        timestamp: Date.now()
+    });
+    return historyUI;
+};export default agent;
 

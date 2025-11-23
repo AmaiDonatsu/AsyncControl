@@ -18,10 +18,24 @@ const interpreter = async (command, keyId, dispatch) => {
             parsedCommand = JSON.parse(command);
         } catch (jsonError) {
             // If JSON.parse fails, try to convert JS object literal to valid JSON
-            const jsonString = command
-                .replace(/(\w+):/g, '"$1":')  // Add quotes to unquoted keys
-                .replace(/'/g, '"');           // Replace single quotes with double
-            parsedCommand = JSON.parse(jsonString);
+            try {
+                const jsonString = command
+                    .replace(/(\w+):/g, '"$1":')  // Add quotes to unquoted keys
+                    .replace(/'/g, '"');           // Replace single quotes with double
+                parsedCommand = JSON.parse(jsonString);
+            } catch (finalError) {
+                console.error("Error parsing command:", finalError);
+                dispatch({ 
+                    type: "controlDevice/addFilteredCommand", 
+                    payload: {
+                        command: command,
+                        error: finalError.message,
+                        timestamp: Date.now(),
+                        keyId
+                    } 
+                });
+                throw new Error("Invalid JSON format: " + finalError.message);
+            }
         }
     }
 
