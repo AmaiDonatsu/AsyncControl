@@ -1,4 +1,5 @@
 import './styles/GlobeText.css';
+import ReactMarkdown from 'react-markdown';
 
 const GlobeText = ( { msg, flags } ) => {
     const handleFlags = (msg, flags) => {
@@ -14,7 +15,11 @@ const GlobeText = ( { msg, flags } ) => {
 
     return (
         <div className={messageClass}>
-            {handleFlags(msg, flags) || msg.structure?.content || 'No content'}
+            {handleFlags(msg, flags) || (
+                <div className="markdown-content">
+                    <ReactMarkdown>{msg.structure?.content || 'No content'}</ReactMarkdown>
+                </div>
+            )}
         </div>
     );
 };
