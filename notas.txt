@@ -10,3 +10,12 @@ será necesario un manager para las conecciones de streaming, al momento de reci
 se almacenan las conecciones, junto con sus estados, si están conectadas, desconectadas, cargando o si fallaron la conección.
 
 proximos pasos: pulir el diseño de la UI
+
+// analicis de tiempos
+- agente clasificador 2.95 seg aiRequest.js
+- agente sumarizer 20.94 seg aiRequest.js
+- refreshtoken 86 ms apiAsyncServer.js
+- upload-image 425 ms apiAsyncServer.js
+- signed-url 123 ms apiAsyncServer.js
+- agente generador de comandos 21.21 seg aiRequest.js
+- 
