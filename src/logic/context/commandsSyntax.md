@@ -69,7 +69,32 @@ Taps the screen at exact pixel coordinates.
 
 ---
 
-### 2. `swipe` - Swipe Gesture
+### 2. `press` - Long Press
+
+Performs a press and hold action at specific coordinates.
+
+**When to use:** To trigger context menus, select items, or perform long-press actions.
+
+**Syntax:**
+```json
+{
+  "type": "command",
+  "id": "press-1",
+  "command": "press",
+  "x": 500,
+  "y": 500,
+  "duration": 2000
+}
+```
+
+**Parameters:**
+- `x` (number): Horizontal position in pixels
+- `y` (number): Vertical position in pixels
+- `duration` (number): Duration of the press in milliseconds
+
+---
+
+### 3. `swipe` - Swipe Gesture
 
 Performs a swipe/drag gesture between two points.
 
@@ -153,7 +178,7 @@ Performs a swipe/drag gesture between two points.
 
 ---
 
-### 3. `inputText` - Type Text
+### 4. `inputText` - Type Text
 
 Types text into the currently focused text field.
 
@@ -187,7 +212,7 @@ Types text into the currently focused text field.
 
 ---
 
-### 4. `clearText` - Clear Text Field
+### 5. `clearText` - Clear Text Field
 
 Clears text from the currently focused text field.
 
@@ -218,7 +243,7 @@ Clears text from the currently focused text field.
 
 ---
 
-### 5. `back` - System Back Button
+### 6. `back` - System Back Button
 
 Simulates pressing the Android back button.
 
@@ -245,7 +270,7 @@ Simulates pressing the Android back button.
 
 ---
 
-### 6. `home` - Home Button
+### 7. `home` - Home Button
 
 Returns to the home screen (launcher).
 
@@ -269,7 +294,7 @@ Returns to the home screen (launcher).
 
 ---
 
-### 7. `recents` - Recent Apps
+### 8. `recents` - Recent Apps
 
 Opens the recent apps / task switcher view.
 
@@ -293,6 +318,7 @@ Opens the recent apps / task switcher view.
 | Command | Purpose | Parameters |
 |---------|---------|------------|
 | `tap` | Click at coordinates | `x`, `y` |
+| `press` | Long press at coordinates | `x`, `y`, `duration` |
 | `swipe` | Scroll/drag gesture | `startX`, `startY`, `endX`, `endY`, `duration` |
 | `inputText` | Type into focused field | `text` |
 | `clearText` | Clear focused field | None |
