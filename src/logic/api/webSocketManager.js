@@ -126,6 +126,7 @@ class WebSocketManager {
       const res = ws.send(message);
       if (res !== undefined) {
         console.log('Mensaje enviado correctamente');
+        dispatch({ type: "controlDevice/commandAcknowledged", payload: { id } });
       }
     }
   }
