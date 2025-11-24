@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentAuditorPrompts } from "../context/prompting";
 
 // openAI
 const token = import.meta.env.VITE_OPENAI_API_KEY;
@@ -102,6 +102,21 @@ const agentVerifier = async (input, model="gpt-4o-mini") => {
   try {
     const systemMessage = systemPromts;
     systemMessage.content = agentVerifierPrompts;
+    const response = await client.responses.create({
+      model,
+      input: [systemMessage, input],
+    });
+    return response;
+  } catch (error) {
+    console.error("Error fetching AI response:", error);
+    throw error;
+  }
+};
+
+const agentAuditor = async (input, model="gpt-4o-mini") => {
+  try {
+    const systemMessage = systemPromts;
+    systemMessage.content = agentAuditorPrompts;
     const response = await client.responses.create({
       model,
       input: [systemMessage, input],
@@ -228,16 +243,17 @@ const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-p
         }
 
         const isReasoningModel = modelName.includes("gemini-3");
-        let thinkingLevel = "low";
+        //let thinkingLevel = "low";
 
-        if (isReasoningModel) {
-            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(lastMsg.parts, dispatch);
-        }
+        //if (isReasoningModel) {
+        //    thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(lastMsg.parts, dispatch);
+        //}
         
         const generationConfig = isReasoningModel ? {
             thinkingConfig: {
-                includeThoughts: false,
-                thinkingLevel: thinkingLevel
+                //includeThoughts: false,
+                //thinkingLevel: thinkingLevel,
+                thinking_budget: 2048
             }
         } : undefined;
 
@@ -321,14 +337,15 @@ const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-pr
         const isReasoningModel = modelName.includes("gemini-3");
         let thinkingLevel = "low";
 
-        if (isReasoningModel) {
-            thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(parts, dispatch);
-        }
+        //if (isReasoningModel) {
+            //thinkingLevel = await thinkLowOrThinkHighThatsIsTheQuestion(parts, dispatch);
+        //}
 
         const generationConfig = isReasoningModel ? {
             thinkingConfig: {
-                includeThoughts: false,
-                thinkingLevel: thinkingLevel
+                //includeThoughts: false,
+                //thinkingLevel: thinkingLevel,
+                thinking_budget: 2048
             }
         } : undefined;
 
@@ -365,6 +382,32 @@ const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
     }
 };
 
+const agentAuditorGemini = async (input, modelName = "gemini-3-pro-preview") => {
+    try {
+        const generationConfig = {
+            thinkingConfig: {
+                //includeThoughts: false,
+                thinkingLevel: "low",
+                //thinking_budget: 2048
+            }
+        };
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: agentAuditorPrompts,
+            // @ts-ignore
+            generationConfig
+        });
+        
+        const parts = await convertContentToGeminiParts(input.content);
+        const result = await model.generateContent(parts);
+        const text = await getGeminiText(result);
+        return { output_text: text };
+    } catch (error) {
+        console.error("Error Gemini Auditor:", error);
+        throw error;
+    }
+};
+
 const smartUISelector = async (uiState, historyUI, objective, lastReasoning, modelName = "gemini-2.0-flash") => {
     try {
         const model = genAI.getGenerativeModel({ 
@@ -391,7 +434,7 @@ const smartUISelector = async (uiState, historyUI, objective, lastReasoning, mod
 }
 
 export { 
-    getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer,
-    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini,
+    getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer, agentAuditor,
+    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini, agentAuditorGemini,
     smartUISelector
 };

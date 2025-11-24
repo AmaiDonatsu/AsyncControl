@@ -1,6 +1,6 @@
 import  { 
-    agentClassifier, agentSummaryzer, agentVerifier, comandsWriter, agentChatSumarizer,
-    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini,
+    agentClassifier, agentSummaryzer, agentVerifier, comandsWriter, agentChatSumarizer, agentAuditor,
+    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini, agentAuditorGemini,
     smartUISelector
 } from "../api/aiRequest.js";
 import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory, waitForNextFrame } from "../messages/sendMessageAndGetResponseProcess.js";
@@ -80,6 +80,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     const chatSummarizerFn = isGemini ? agentChatSumarizerGemini : agentChatSumarizer;
     const writerFn = isGemini ? comandsWriterGemini : comandsWriter;
     const verifierFn = isGemini ? agentVerifierGemini : agentVerifier;
+    const auditorFn = isGemini ? agentAuditorGemini : agentAuditor;
     
     const input = history[history.length -1].content;
 
@@ -241,15 +242,14 @@ const agentProcess = async (history, keyId, dispatch) => {
             
         }
 
-        const verificationInput = {
+        // 1. Step Verification (Verifier)
+        const stepVerificationInput = {
             role: "user",
             content: [
                 {
                     type: "input_text",
-                    text: `# Objective\n${fullObjective}\n\n` +
-                        `# Iteration: ${currentIteration}\n\n` +
-                        `# History\n${JSON.stringify(historyChanges)}\n\n` +
-                        `# Verification\nCheck if the objective has been completed based on current UI state.`
+                    text: `# Last Command Verification\nCommand: ${command}\nReasoning: ${reasoning}\n\n` +
+                        `# Current UI State\nSee image below.`
                 },
                 {
                     type: "input_image",
@@ -259,44 +259,65 @@ const agentProcess = async (history, keyId, dispatch) => {
         };
 
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: false, status: "pending" } });
-        const verificationStatus = await verifierFn(verificationInput);
-        const verificationStatusText = verificationStatus.output_text;
+        const stepStatus = await verifierFn(stepVerificationInput);
+        const stepStatusText = stepStatus.output_text;
         
-        let actionCompleted = false;
-        let verificationDetails = {};
-
+        let stepDetails = {};
         try {
-            const jsonMatch = verificationStatusText.match(/```json\s*([\s\S]*?)\s*```/) || 
-                              verificationStatusText.match(/{[\s\S]*}/);
-            
+            const jsonMatch = stepStatusText.match(/```json\s*([\s\S]*?)\s*```/) || stepStatusText.match(/{[\s\S]*}/);
             if (jsonMatch) {
-                const jsonStr = jsonMatch[1] || jsonMatch[0];
-                verificationDetails = JSON.parse(jsonStr);
-                actionCompleted = verificationDetails.completed === true;
-                
-                // feedback
-                if (!actionCompleted) {
-                    historyChanges.push({
-                        step: currentIteration,
-                        type: "verification_feedback",
-                        observation: verificationDetails.observation,
-                        suggestion: verificationDetails.suggestion,
-                        timestamp: new Date().toISOString()
-                    });
-                }
-            } else {
-                actionCompleted = (verificationStatusText.toLowerCase().includes("true") || 
-                                  verificationStatusText.toLowerCase().includes("true."));
+                stepDetails = JSON.parse(jsonMatch[1] || jsonMatch[0]);
+                // Add feedback to history
+                historyChanges.push({
+                    step: currentIteration,
+                    type: "verification_feedback",
+                    success: stepDetails.success,
+                    observation: stepDetails.observation,
+                    suggestion: stepDetails.suggestion,
+                    timestamp: new Date().toISOString()
+                });
             }
         } catch (e) {
-            console.error("Error parsing verifier response:", e);
-            // safe Fallback
-            actionCompleted = verificationStatusText.toLowerCase().includes("true");
+            console.error("Error parsing step verifier response:", e);
+        }
+        dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: true, status: "completed" } });
+
+        // 2. Global Verification (Auditor)
+        const auditorInput = {
+            role: "user",
+            content: [
+                {
+                    type: "input_text",
+                    text: `# Main Objective\n${fullObjective}\n\n` +
+                        `# Action History\n${JSON.stringify(historyChanges)}\n\n` +
+                        `# Current UI State\nSee image below.`
+                },
+                {
+                    type: "input_image",
+                    image_url: signedImageUrl
+                }
+            ]
+        };
+
+        console.log("Running Auditor...");
+        const auditorStatus = await auditorFn(auditorInput);
+        const auditorStatusText = auditorStatus.output_text;
+        
+        actionCompleted = false;
+        try {
+             const jsonMatch = auditorStatusText.match(/```json\s*([\s\S]*?)\s*```/) || auditorStatusText.match(/{[\s\S]*}/);
+             if (jsonMatch) {
+                 const auditorDetails = JSON.parse(jsonMatch[1] || jsonMatch[0]);
+                 actionCompleted = auditorDetails.completed === true;
+             } else {
+                 actionCompleted = auditorStatusText.toLowerCase().includes("true");
+             }
+        } catch (e) {
+            console.error("Error parsing auditor response:", e);
+            actionCompleted = auditorStatusText.toLowerCase().includes("true");
         }
 
-        dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: actionCompleted, status: "completed" } });
-
-        console.log("Verification status:", actionCompleted, verificationDetails);
+        console.log("Auditor Verdict:", actionCompleted);
 
         if (actionCompleted) {
             console.log("✅ Action completed successfully!");

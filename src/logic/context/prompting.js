@@ -21,16 +21,17 @@ const formatTextArray = (textArray) => {
 
 const generalPrompts = formatTextArray(jsonPrompts.generalPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.generalPrompts.debug) : '') + `\nTono de conversación: ${conversationTones[TONE]}\n`;
 
-export const agentClassifierPrompts = generalPrompts + formatTextArray(jsonPrompts.classifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.classifierPrompts.debug) : '');
+export const agentClassifierPrompts = "identification: Classifier\n" + generalPrompts + formatTextArray(jsonPrompts.classifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.classifierPrompts.debug) : '');
 
-export const agentSummaryzerPrompts = generalPrompts + formatTextArray(jsonPrompts.summarizerPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.summarizerPrompts.debug) : '');
+export const agentSummaryzerPrompts = "identification: summarizer\n" + generalPrompts + formatTextArray(jsonPrompts.summarizerPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.summarizerPrompts.debug) : '');
 
-export const agentChatSummarizerPrompts = generalPrompts + formatTextArray(jsonPrompts.chatSummarizerPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatSummarizerPrompts.debug) : '');
+export const agentChatSummarizerPrompts = "identification: chat summarizer\n" +  generalPrompts + formatTextArray(jsonPrompts.chatSummarizerPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatSummarizerPrompts.debug) : '');
 
-export const agentSmartUISelectorPrompts = generalPrompts + formatTextArray(jsonPrompts.smartUISelectorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.smartUISelectorPrompts.debug) : '');
+export const agentSmartUISelectorPrompts = "identification: Smart UI Selector\n" +  generalPrompts + formatTextArray(jsonPrompts.smartUISelectorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.smartUISelectorPrompts.debug) : '');
 
-export const agentVerifierPrompts = generalPrompts + formatTextArray(jsonPrompts.verifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.verifierPrompts.debug) : '');
+export const agentVerifierPrompts = "identification: verifier\n" + generalPrompts + formatTextArray(jsonPrompts.verifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.verifierPrompts.debug) : '');
 
-export const agentCommandsGeneratorPrompts = generalPrompts + documentation + formatTextArray(jsonPrompts.commandsGeneratorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.commandsGeneratorPrompts.debug) : '');
+export const agentAuditorPrompts = "identification: auditor\n" + generalPrompts + formatTextArray(jsonPrompts.auditorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.auditorPrompts.debug) : '');
 
-export const agentChatPrompts = generalPrompts + formatTextArray(jsonPrompts.chatPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatPrompts.debug) : '');
+export const agentCommandsGeneratorPrompts = "identification: commands generator\n" + generalPrompts + documentation + formatTextArray(jsonPrompts.commandsGeneratorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.commandsGeneratorPrompts.debug) : '');
+export const agentChatPrompts = "identification: chat\n" + generalPrompts + formatTextArray(jsonPrompts.chatPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatPrompts.debug) : '');
