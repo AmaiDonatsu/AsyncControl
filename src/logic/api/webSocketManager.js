@@ -123,12 +123,63 @@ class WebSocketManager {
   send(keyId, message, id, dispatch) {
     const ws = this.connections.get(keyId);
     if (ws && ws.readyState === WebSocket.OPEN) {
+      
+      // PATCH: Detectar inputText y aplicar lógica de reintento
+      try {
+        const parsed = JSON.parse(message);
+        if (parsed.command === 'inputText') {
+           console.log(`📝 Detectado inputText, activando modo persistente (Patch)`);
+           this.sendInputTextWithRetry(keyId, message, id, dispatch, 5);
+           return;
+        }
+      } catch (e) {
+        // ignore parse error
+      }
+
       const res = ws.send(message);
       if (res !== undefined) {
         console.log('Mensaje enviado correctamente');
         dispatch({ type: "controlDevice/commandAcknowledged", payload: { id } });
       }
     }
+  }
+
+  sendInputTextWithRetry(keyId, message, id, dispatch, retries) {
+    const ws = this.connections.get(keyId);
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+    // Usamos pendingRequests para interceptar la respuesta
+    this.pendingRequests.set(id, {
+        resolve: (data) => {
+            // Verificar si la respuesta indica error de aplicación
+            if (data.status === 'error') {
+                console.warn(`⚠️ inputText respuesta con error: ${data.message || data.error}`);
+                if (retries > 0) {
+                    console.log(`⏳ Reintentando inputText en 200ms... (${retries} restantes)`);
+                    setTimeout(() => {
+                        this.sendInputTextWithRetry(keyId, message, id, dispatch, retries - 1);
+                    }, 200);
+                } else {
+                    console.error(`❌ inputText falló definitivamente.`);
+                }
+            } else {
+                console.log(`✅ inputText confirmado: ${id}`);
+                dispatch({ type: "controlDevice/commandAcknowledged", payload: { id } });
+            }
+        },
+        reject: (err) => {
+            console.warn(`⚠️ inputText falló (protocol error): ${err.message}`);
+            if (retries > 0) {
+                console.log(`⏳ Reintentando inputText en 200ms... (${retries} restantes)`);
+                setTimeout(() => {
+                    this.sendInputTextWithRetry(keyId, message, id, dispatch, retries - 1);
+                }, 200);
+            }
+        }
+    });
+
+    ws.send(message);
+    console.log(`📤 Enviando inputText (intentos restantes: ${retries})`);
   }
 
   getUI(keyId, dispatch, timeout = 10000) {
