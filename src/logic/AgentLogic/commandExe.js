@@ -1,41 +1,166 @@
 import { executeCommand } from "../api/apiAsyncServer";
 
+/**
+ * Converts Python-like function syntax to JSON command format
+ * Examples:
+ *   tap(x=360, y=640) -> {type: "command", command: "tap", x: 360, y: 640}
+ *   swipe(startX=360, startY=1000, endX=360, endY=300) -> {type: "command", command: "swipe", ...}
+ *   inputText(text="hello") -> {type: "command", command: "inputText", text: "hello"}
+ */
+const parsePythonCommand = (pythonCommand) => {
+    // Remove code blocks if present
+    let cleanCommand = pythonCommand.trim();
+    const pythonBlockMatch = cleanCommand.match(/```python\s*([\s\S]*?)\s*```/);
+    if (pythonBlockMatch) {
+        cleanCommand = pythonBlockMatch[1].trim();
+    }
+
+    // Match function pattern: functionName(arg1=value1, arg2=value2, ...)
+    const functionMatch = cleanCommand.match(/^(\w+)\s*\((.*?)\)\s*$/);
+    
+    if (!functionMatch) {
+        throw new Error(`Invalid Python command syntax: ${cleanCommand}`);
+    }
+
+    const functionName = functionMatch[1];
+    const argsString = functionMatch[2].trim();
+
+    // Build base JSON structure
+    const jsonCommand = {
+        type: "command",
+        id: `cmd-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        command: functionName
+    };
+
+    // Parse arguments if present
+    if (argsString) {
+        // Split by comma but respect strings with commas inside
+        const args = [];
+        let currentArg = '';
+        let insideString = false;
+        let stringChar = null;
+
+        for (let i = 0; i < argsString.length; i++) {
+            const char = argsString[i];
+            
+            if ((char === '"' || char === "'") && (i === 0 || argsString[i-1] !== '\\')) {
+                if (!insideString) {
+                    insideString = true;
+                    stringChar = char;
+                } else if (char === stringChar) {
+                    insideString = false;
+                    stringChar = null;
+                }
+            }
+            
+            if (char === ',' && !insideString) {
+                args.push(currentArg.trim());
+                currentArg = '';
+            } else {
+                currentArg += char;
+            }
+        }
+        if (currentArg.trim()) {
+            args.push(currentArg.trim());
+        }
+
+        // Parse each argument (key=value)
+        args.forEach(arg => {
+            const match = arg.match(/^(\w+)\s*=\s*(.+)$/);
+            if (match) {
+                const key = match[1];
+                let valueStr = match[2].trim();
+                let value;
+
+                // Parse value type
+                if (valueStr.startsWith('"') && valueStr.endsWith('"')) {
+                    // String with double quotes
+                    value = valueStr.slice(1, -1);
+                } else if (valueStr.startsWith("'") && valueStr.endsWith("'")) {
+                    // String with single quotes
+                    value = valueStr.slice(1, -1);
+                } else if (valueStr === 'true' || valueStr === 'True') {
+                    value = true;
+                } else if (valueStr === 'false' || valueStr === 'False') {
+                    value = false;
+                } else if (valueStr === 'null' || valueStr === 'None') {
+                    value = null;
+                } else if (!isNaN(Number(valueStr))) {
+                    // Number
+                    value = Number(valueStr);
+                } else {
+                    // Default to string if type is unclear
+                    value = valueStr;
+                }
+
+                jsonCommand[key] = value;
+            }
+        });
+    }
+
+    return jsonCommand;
+};
+
 const interpreter = async (command, keyId, dispatch) => {
     let parsedCommand = command;
     if (typeof command === 'string') {
-        const jsonBlockMatch = command.match(/```json\s*([\s\S]*?)\s*```/);
-        if (jsonBlockMatch) {
-            command = jsonBlockMatch[1];
-        } else {
-            const firstBrace = command.indexOf('{');
-            const lastBrace = command.lastIndexOf('}');
-            if (firstBrace !== -1 && lastBrace !== -1) {
-                command = command.substring(firstBrace, lastBrace + 1);
-            }
-        }
-
+        // First, try to parse as Python function syntax
         try {
-            parsedCommand = JSON.parse(command);
-        } catch (jsonError) {
-            // If JSON.parse fails, try to convert JS object literal to valid JSON
-            try {
-                const jsonString = command
-                    .replace(/(\w+):/g, '"$1":')  // Add quotes to unquoted keys
-                    .replace(/'/g, '"');           // Replace single quotes with double
-                parsedCommand = JSON.parse(jsonString);
-            } catch (finalError) {
-                console.error("Error parsing command:", finalError);
-                dispatch({ 
-                    type: "controlDevice/addFilteredCommand", 
-                    payload: {
-                        command: command,
-                        error: finalError.message,
-                        timestamp: Date.now(),
-                        keyId
-                    } 
-                });
-                throw new Error("Invalid JSON format: " + finalError.message);
+            const trimmedCommand = command.trim();
+            // Check if it looks like a Python function call
+            if (/^\w+\s*\(.*\)\s*$/.test(trimmedCommand) || /```python\s*[\s\S]*```/.test(trimmedCommand)) {
+                console.log("Detected Python syntax, converting to JSON...");
+                parsedCommand = parsePythonCommand(command);
+                console.log("Converted to JSON:", JSON.stringify(parsedCommand, null, 2));
+            } else {
+                // Try to parse as JSON (legacy support)
+                const jsonBlockMatch = command.match(/```json\s*([\s\S]*?)\s*```/);
+                if (jsonBlockMatch) {
+                    command = jsonBlockMatch[1];
+                } else {
+                    const firstBrace = command.indexOf('{');
+                    const lastBrace = command.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace !== -1) {
+                        command = command.substring(firstBrace, lastBrace + 1);
+                    }
+                }
+
+                try {
+                    parsedCommand = JSON.parse(command);
+                } catch (jsonError) {
+                    // If JSON.parse fails, try to convert JS object literal to valid JSON
+                    try {
+                        const jsonString = command
+                            .replace(/(\w+):/g, '"$1":')  
+                            .replace(/'/g, '"');   
+                        parsedCommand = JSON.parse(jsonString);
+                    } catch (finalError) {
+                        console.error("Error parsing command:", finalError);
+                        dispatch({ 
+                            type: "controlDevice/addFilteredCommand", 
+                            payload: {
+                                command: command,
+                                error: finalError.message,
+                                timestamp: Date.now(),
+                                keyId
+                            } 
+                        });
+                        throw new Error("Invalid command format: " + finalError.message);
+                    }
+                }
             }
+        } catch (parseError) {
+            console.error("Error parsing Python command:", parseError);
+            dispatch({ 
+                type: "controlDevice/addFilteredCommand", 
+                payload: {
+                    command: command,
+                    error: parseError.message,
+                    timestamp: Date.now(),
+                    keyId
+                } 
+            });
+            throw parseError;
         }
     }
 

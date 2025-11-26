@@ -252,7 +252,7 @@ const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-p
         const generationConfig = isReasoningModel ? {
             thinkingConfig: {
                 //includeThoughts: false,
-                //thinkingLevel: thinkingLevel,
+                //thinkingLevel: "low",
                 thinking_budget: 2048
             }
         } : undefined;
@@ -344,8 +344,8 @@ const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-pr
         const generationConfig = isReasoningModel ? {
             thinkingConfig: {
                 //includeThoughts: false,
-                //thinkingLevel: thinkingLevel,
-                thinking_budget: 2048
+                //bthinkingLevel: thinkingLevel,
+                thinking_budget: 1500
             }
         } : undefined;
 
@@ -387,8 +387,8 @@ const agentAuditorGemini = async (input, modelName = "gemini-3-pro-preview") => 
         const generationConfig = {
             thinkingConfig: {
                 //includeThoughts: false,
-                thinkingLevel: "low",
-                //thinking_budget: 2048
+                //thinkingLevel: "low",
+                thinking_budget: 1500
             }
         };
         const model = genAI.getGenerativeModel({ 

@@ -163,20 +163,36 @@ const agentProcess = async (history, keyId, dispatch) => {
         let reasoning = "";
         let command = "";
         
-        const jsonBlockMatch = fullResponseText.match(/```json\s*([\s\S]*?)\s*```/);
-        if (jsonBlockMatch) {
-            command = jsonBlockMatch[1]; 
-            reasoning = fullResponseText.substring(0, jsonBlockMatch.index).trim();
+        // Try to extract Python code block first (new format)
+        const pythonBlockMatch = fullResponseText.match(/```python\s*([\s\S]*?)\s*```/);
+        if (pythonBlockMatch) {
+            command = pythonBlockMatch[1].trim(); 
+            reasoning = fullResponseText.substring(0, pythonBlockMatch.index).trim();
         } else {
-            const firstBrace = fullResponseText.indexOf('{');
-            const lastBrace = fullResponseText.lastIndexOf('}');
-            if (firstBrace !== -1 && lastBrace !== -1) {
-                command = fullResponseText.substring(firstBrace, lastBrace + 1);
-                reasoning = fullResponseText.substring(0, firstBrace).trim();
+            // Fallback to JSON format (legacy support)
+            const jsonBlockMatch = fullResponseText.match(/```json\s*([\s\S]*?)\s*```/);
+            if (jsonBlockMatch) {
+                command = jsonBlockMatch[1]; 
+                reasoning = fullResponseText.substring(0, jsonBlockMatch.index).trim();
             } else {
-                console.warn("⚠️ No se pudo extraer JSON del comando. Respuesta completa:", fullResponseText);
-                command = null; 
-                reasoning = fullResponseText;
+                // Try to find Python function call pattern
+                const pythonFunctionMatch = fullResponseText.match(/(\w+\s*\([^)]*\))/);
+                if (pythonFunctionMatch) {
+                    command = pythonFunctionMatch[1];
+                    reasoning = fullResponseText.substring(0, pythonFunctionMatch.index).trim();
+                } else {
+                    // Last resort: try JSON without code blocks
+                    const firstBrace = fullResponseText.indexOf('{');
+                    const lastBrace = fullResponseText.lastIndexOf('}');
+                    if (firstBrace !== -1 && lastBrace !== -1) {
+                        command = fullResponseText.substring(firstBrace, lastBrace + 1);
+                        reasoning = fullResponseText.substring(0, firstBrace).trim();
+                    } else {
+                        console.warn("⚠️ No se pudo extraer comando de la respuesta. Respuesta completa:", fullResponseText);
+                        command = null; 
+                        reasoning = fullResponseText;
+                    }
+                }
             }
         }
 
