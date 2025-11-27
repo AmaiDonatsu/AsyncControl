@@ -1,69 +1,77 @@
 :root {
-  /* ========== PALETA DE COLORES PERSONALIZADA ========== */
-  --chateau-green: #3fbd69;
-  --eucalyptus: #227a40;
-  --light-wisteria: #bfa3d8;
-  --malachite: #07bf3f;
-  --desert-sand: #f3d2c5;
-  --irish-coffee: #653729;
-  --mulled-wine: #594472;
-  --santa-fe: #aa6c52;
-  --algae-green: #84daa3;
+  /* ========== PALETA DE COLORES ECO-AERO (Frutiger Aero / Nature) ========== */
+  /* Base Palette */
+  --fresh-green: #a8e063;
+  --leaf-green: #56ab2f;
+  --sky-blue: #89f7fe;
+  --water-blue: #66a6ff;
+  --clean-white: #ffffff;
+  --dark-slate: #2c3e50;
+  --soft-gray: #f5f7fa;
+
+  /* Glassmorphism Variables */
+  --glass-bg: rgba(255, 255, 255, 0.27);
+  --glass-bg-darker: rgba(255, 255, 255, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.75);
+  --glass-shine: linear-gradient(to bottom, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
 
   /* ========== COLORES SEMÁNTICOS (Mapeo) ========== */
   
-  /* Principal (Acciones principales, botones, enlaces) */
-  --primary: var(--chateau-green);
-  --primary-hover: var(--eucalyptus);
-  --primary-dark: #2e8c4d;
-  --primary-light: var(--algae-green);
-  --primary-content: #ffffff;
+  /* Principal */
+  --primary: var(--leaf-green);
+  --primary-hover: #438a23;
+  --primary-dark: #2e6116;
+  --primary-light: var(--fresh-green);
+  --primary-content: var(--clean-white);
 
-  --color-highlight: rgba(63, 189, 105, 0.3);
+  --color-highlight: rgba(86, 171, 47, 0.3);
   
-  /* Secundario (Elementos de soporte, estados inactivos o secundarios) */
-  --secondary: var(--light-wisteria);
-  --secondary-hover: #a88bc4;
+  /* Secundario */
+  --secondary: var(--water-blue);
+  --secondary-hover: #4b8cdb;
   
-  /* Acento (Detalles llamativos) */
-  --accent: var(--malachite);
-  --accent-hover: var(--chateau-green);
+  /* Acento */
+  --accent: var(--sky-blue);
+  --accent-hover: #6ce6ee;
 
   /* ========== COLORES DE FONDO ========== */
-  /* Fondo base muy oscuro derivado del Mulled Wine/Irish Coffee para contraste */
-  --background: #1f1826; 
-  --background-dark: #15101a;
-  --background-light: #2d2339;
+  --background: #d4fc79; /* Fallback */
+  --background-gradient: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
   
-  /* Superficies (Tarjetas, paneles) */
-  --surface: var(--mulled-wine);
-  --surface-hover: #664e82;
-  --surface-active: #4d3a63;
+  --background-dark: var(--dark-slate);
+  --background-light: var(--clean-white);
+  
+  /* Superficies (Glass Panels) */
+  --surface: var(--glass-bg);
+  --surface-hover: rgba(255, 255, 255, 0.75);
+  --surface-active: rgba(255, 255, 255, 0.85);
   
   /* ========== COLORES DE TEXTO ========== */
-  --text-primary: var(--desert-sand);
-  --text-secondary: var(--light-wisteria);
-  --text-muted: rgba(243, 210, 197, 0.5);
-  --text-dark: var(--irish-coffee);
-  --text-on-surface: #ffffff;
+  --text-primary: var(--dark-slate);
+  --text-secondary: #5f6c7b;
+  --text-muted: rgba(44, 62, 80, 0.5);
+  --text-dark: #1a252f;
+  --text-on-surface: var(--dark-slate);
+  --text-on-primary: var(--clean-white);
 
   /* ========== COLORES DE ESTADO ========== */
-  --success: var(--malachite);
-  --success-hover: var(--eucalyptus);
+  --success: #2ecc71;
+  --success-hover: #27ae60;
   
-  --warning: var(--santa-fe);
-  --warning-hover: #8a5641;
+  --warning: #f1c40f;
+  --warning-hover: #f39c12;
   
-  --error: #ef4444; /* Mantenemos un rojo estándar para errores críticos, o podríamos usar un tono rojizo de Santa Fe */
-  --error-hover: #dc2626;
+  --error: #e74c3c;
+  --error-hover: #c0392b;
   
-  --info: var(--algae-green);
-  --info-hover: var(--chateau-green);
+  --info: #3498db;
+  --info-hover: #2980b9;
 
   /* ========== COLORES DE BORDE ========== */
-  --border-light: rgba(243, 210, 197, 0.2);
-  --border-medium: rgba(243, 210, 197, 0.4);
-  --border-dark: rgba(101, 55, 41, 0.5);
+  --border-light: var(--glass-border);
+  --border-medium: rgba(44, 62, 80, 0.2);
+  --border-dark: rgba(44, 62, 80, 0.5);
 
   /* ========== ESPACIADOS ========== */
   --spacing-xs: 0.25rem;   /* 4px */

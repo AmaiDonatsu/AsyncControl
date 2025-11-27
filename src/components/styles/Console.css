@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: transparent; /* Transparent for glass effect */
+  background-color: transparent;
   overflow: hidden;
   position: relative;
 }
@@ -13,8 +13,8 @@
   justify-content: space-between;
   gap: var(--spacing-sm);
   padding: var(--spacing-md);
-  border-bottom: 1px solid var(--border-light);
-  background: linear-gradient(90deg, rgba(63, 189, 105, 0.1) 0%, transparent 100%); /* Chateau Green gradient */
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
 }
 
@@ -31,6 +31,7 @@
   color: var(--text-primary);
   margin: 0;
   flex-shrink: 0;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.5);
 }
 
 .combobox-container {
@@ -49,10 +50,10 @@
   justify-content: flex-end;
   gap: 10px;
   z-index: 1000;
-  pointer-events: none; /* Allows clicking through the container area */
+  pointer-events: none;
   max-height: 60%;
   overflow-y: auto;
-  padding-right: 5px; /* Space for scrollbar if needed */
+  padding-right: 5px;
 }
 
 /* Custom scrollbar for the container */
@@ -65,7 +66,7 @@
 }
 
 .agent-status-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 2px;
 }
 
@@ -86,7 +87,7 @@
 
 .markdown-content strong {
   font-weight: 700;
-  color: var(--secondary);
+  color: var(--primary-dark);
 }
 
 .markdown-content em {
@@ -103,7 +104,7 @@
   margin-top: 1rem;
   margin-bottom: 0.5rem;
   line-height: 1.3;
-  color: var(--secondary);
+  color: var(--primary-dark);
 }
 
 .markdown-content h1:first-child, 
@@ -132,16 +133,17 @@
 }
 
 .markdown-content code {
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: rgba(0, 0, 0, 0.05);
   padding: 0.2em 0.4em;
   border-radius: 3px;
   font-family: monospace;
   font-size: 0.9em;
-  color: var(--accent);
+  color: #d35400;
+  border: 1px solid rgba(0,0,0,0.1);
 }
 
 .markdown-content pre {
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: rgba(0, 0, 0, 0.03);
   padding: 0.8rem;
   border-radius: 6px;
   overflow-x: auto;
@@ -153,14 +155,15 @@
   background-color: transparent;
   padding: 0;
   color: inherit;
+  border: none;
 }
 
 .markdown-content blockquote {
-  border-left: 3px solid var(--secondary);
+  border-left: 3px solid var(--primary);
   padding-left: 0.8rem;
   margin-left: 0;
   margin-bottom: 0.5rem;
   font-style: italic;
-  opacity: 0.9;
-  background: rgba(255, 255, 255, 0.05);
+  opacity: 0.8;
+  background: rgba(86, 171, 47, 0.05);
 }

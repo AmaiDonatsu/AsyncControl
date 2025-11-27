@@ -17,8 +17,6 @@ const Chat = ( { messages, onSendMessage, flags, isTyping } ) => {
 
     return (
         <div className="chat-wrapper">
-            <h1>Chat Component</h1>
-
             <div className='chat-container'>
                 <ul className='messages-list'>
                     {messages.map((item, index) => (

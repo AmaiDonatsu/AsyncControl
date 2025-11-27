@@ -5,24 +5,47 @@
   gap: var(--spacing-lg);
   padding: var(--spacing-lg);
   box-sizing: border-box;
-  background: linear-gradient(135deg, #15101a 0%, #2a2036 50%, #453558 100%); /* Dark Irish Coffee to Mulled Wine gradient */
+  /* Background is now handled by body in global.css */
   overflow: hidden;
   color: var(--text-primary);
 }
 
+/* Shared Glass Panel Styles */
+.monitor-section,
+.console-section {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-xl);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* "Cut Glass" effect on top edge */
+.monitor-section::before,
+.console-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, 
+      rgba(255,255,255,0) 0%, 
+      rgba(255,255,255,0.8) 50%, 
+      rgba(255,255,255,0) 100%);
+  z-index: 10;
+}
+
 .monitor-section {
-  flex: 0 0 380px; /* Slightly narrower for better proportion */
+  flex: 0 0 380px;
   min-width: 320px;
   max-width: 450px;
   display: flex;
   flex-direction: column;
-  background-color: rgba(89, 68, 114, 0.4); /* Mulled Wine with transparency */
-  backdrop-filter: blur(10px);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  border: 1px solid var(--border-light);
-  transition: all 0.3s ease;
 }
 
 .console-section {
@@ -30,12 +53,6 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background-color: rgba(89, 68, 114, 0.25); /* Lighter transparency */
-  backdrop-filter: blur(10px);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  border: 1px solid var(--border-light);
 }
 
 .notifications-container {
