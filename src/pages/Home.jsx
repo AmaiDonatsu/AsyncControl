@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import AwaitingAlert from '../components/AwaitingAlert';
 import Console from '../components/Console';
 import Monitor from '../components/Monitor';
 import './styles/Home.css';
@@ -15,6 +16,7 @@ const Home = () => {
   const dispatch = useDispatch();
 
   const reservedKeys = useSelector(state => state.keys.reservedKeys || []);
+  const awaitingActions = useSelector(state => state.agentActionProcess.awaitingActions || []);
 
   const handleSelectKey = (key, index) => {
     console.log('Selected Key:', key);
@@ -44,6 +46,11 @@ const Home = () => {
       </div>
       <div className="console-section">
         <Console />
+      </div>
+      <div className="notifications-container">
+        {awaitingActions && awaitingActions.length > 0 && awaitingActions.map((item) => (
+          item.awaiting && <AwaitingAlert key={item.keyId} connectionId={item.keyId} />
+        ))}
       </div>
     </div>
   );
