@@ -1,5 +1,5 @@
 .agent-status-card {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+    background: linear-gradient(135deg, rgba(89, 68, 114, 0.95) 0%, rgba(101, 55, 41, 0.95) 100%); /* Mulled Wine to Irish Coffee */
     border-radius: 8px;
     padding: 12px;
     margin: 0;
@@ -11,6 +11,7 @@
     pointer-events: auto;
     font-size: 0.85rem;
     backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @keyframes slideIn {
@@ -32,19 +33,31 @@
 
 /* Status variants */
 .status-completed {
-    background: linear-gradient(135deg, rgba(17, 153, 142, 0.95) 0%, rgba(56, 239, 125, 0.95) 100%);
+    background: linear-gradient(135deg, rgba(7, 191, 63, 0.95) 0%, rgba(34, 122, 64, 0.95) 100%); /* Malachite to Eucalyptus */
 }
 
 .status-pending {
-    background: linear-gradient(135deg, rgba(240, 147, 251, 0.95) 0%, rgba(245, 87, 108, 0.95) 100%);
+    background: linear-gradient(135deg, rgba(170, 108, 82, 0.95) 0%, rgba(243, 210, 197, 0.95) 100%); /* Santa Fe to Desert Sand */
+    color: #1f1826; /* Dark text for contrast on light background */
+}
+
+.status-pending .card-title,
+.status-pending .status-badge,
+.status-pending .step-content strong,
+.status-pending .device-id {
+    color: #1f1826;
+}
+
+.status-pending .status-badge {
+    background: rgba(0, 0, 0, 0.1);
 }
 
 .status-error {
-    background: linear-gradient(135deg, rgba(250, 112, 154, 0.95) 0%, rgba(254, 225, 64, 0.95) 100%);
+    background: linear-gradient(135deg, rgba(170, 108, 82, 0.95) 0%, rgba(101, 55, 41, 0.95) 100%); /* Santa Fe to Irish Coffee (Reddish brown) */
 }
 
 .status-unknown {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+    background: linear-gradient(135deg, rgba(191, 163, 216, 0.95) 0%, rgba(89, 68, 114, 0.95) 100%); /* Light Wisteria to Mulled Wine */
 }
 
 /* Card header */
@@ -61,7 +74,7 @@
     font-size: 13px;
     font-weight: 600;
     margin: 0;
-    color: white;
+    color: inherit;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -1,51 +1,69 @@
 :root {
-  /* ========== COLORES PRINCIPALES ========== */
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-dark: #1d4ed8;
-  --primary-light: #60a5fa;
+  /* ========== PALETA DE COLORES PERSONALIZADA ========== */
+  --chateau-green: #3fbd69;
+  --eucalyptus: #227a40;
+  --light-wisteria: #bfa3d8;
+  --malachite: #07bf3f;
+  --desert-sand: #f3d2c5;
+  --irish-coffee: #653729;
+  --mulled-wine: #594472;
+  --santa-fe: #aa6c52;
+  --algae-green: #84daa3;
 
-  --color-highlight: rgba(59, 130, 246, 0.3);
+  /* ========== COLORES SEMÁNTICOS (Mapeo) ========== */
   
-  --secondary: #8b5cf6;
-  --secondary-hover: #7c3aed;
+  /* Principal (Acciones principales, botones, enlaces) */
+  --primary: var(--chateau-green);
+  --primary-hover: var(--eucalyptus);
+  --primary-dark: #2e8c4d;
+  --primary-light: var(--algae-green);
+  --primary-content: #ffffff;
+
+  --color-highlight: rgba(63, 189, 105, 0.3);
   
-  --accent: #06b6d4;
-  --accent-hover: #0891b2;
+  /* Secundario (Elementos de soporte, estados inactivos o secundarios) */
+  --secondary: var(--light-wisteria);
+  --secondary-hover: #a88bc4;
+  
+  /* Acento (Detalles llamativos) */
+  --accent: var(--malachite);
+  --accent-hover: var(--chateau-green);
 
   /* ========== COLORES DE FONDO ========== */
-  --background: #1e1e2f;
-  --background-dark: rgb(31, 1, 31);
-  --background-light: #2a2a3e;
+  /* Fondo base muy oscuro derivado del Mulled Wine/Irish Coffee para contraste */
+  --background: #1f1826; 
+  --background-dark: #15101a;
+  --background-light: #2d2339;
   
-  --surface: #292440;
-  --surface-hover: #332b52;
+  /* Superficies (Tarjetas, paneles) */
+  --surface: var(--mulled-wine);
+  --surface-hover: #664e82;
+  --surface-active: #4d3a63;
   
-  --primary-content: #292440;
-
   /* ========== COLORES DE TEXTO ========== */
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-muted: #6b7280;
-  --text-dark: #1f2937;
+  --text-primary: var(--desert-sand);
+  --text-secondary: var(--light-wisteria);
+  --text-muted: rgba(243, 210, 197, 0.5);
+  --text-dark: var(--irish-coffee);
+  --text-on-surface: #ffffff;
 
   /* ========== COLORES DE ESTADO ========== */
-  --success: #10b981;
-  --success-hover: #059669;
+  --success: var(--malachite);
+  --success-hover: var(--eucalyptus);
   
-  --warning: #f59e0b;
-  --warning-hover: #d97706;
+  --warning: var(--santa-fe);
+  --warning-hover: #8a5641;
   
-  --error: #ef4444;
+  --error: #ef4444; /* Mantenemos un rojo estándar para errores críticos, o podríamos usar un tono rojizo de Santa Fe */
   --error-hover: #dc2626;
   
-  --info: #3b82f6;
-  --info-hover: #2563eb;
+  --info: var(--algae-green);
+  --info-hover: var(--chateau-green);
 
   /* ========== COLORES DE BORDE ========== */
-  --border-light: #e5e7eb;
-  --border-medium: #d1d5db;
-  --border-dark: #4b5563;
+  --border-light: rgba(243, 210, 197, 0.2);
+  --border-medium: rgba(243, 210, 197, 0.4);
+  --border-dark: rgba(101, 55, 41, 0.5);
 
   /* ========== ESPACIADOS ========== */
   --spacing-xs: 0.25rem;   /* 4px */

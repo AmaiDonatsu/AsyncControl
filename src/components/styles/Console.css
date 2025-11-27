@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--surface);
+  background-color: transparent; /* Transparent for glass effect */
   overflow: hidden;
   position: relative;
 }
@@ -13,8 +13,8 @@
   justify-content: space-between;
   gap: var(--spacing-sm);
   padding: var(--spacing-md);
-  border-bottom: 2px solid var(--color-highlight);
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.1) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border-light);
+  background: linear-gradient(90deg, rgba(63, 189, 105, 0.1) 0%, transparent 100%); /* Chateau Green gradient */
   flex-shrink: 0;
 }
 
@@ -73,6 +73,7 @@
 .markdown-content {
   font-size: 0.95rem;
   line-height: 1.5;
+  color: var(--text-primary);
 }
 
 .markdown-content p {
@@ -85,6 +86,7 @@
 
 .markdown-content strong {
   font-weight: 700;
+  color: var(--secondary);
 }
 
 .markdown-content em {
@@ -101,6 +103,7 @@
   margin-top: 1rem;
   margin-bottom: 0.5rem;
   line-height: 1.3;
+  color: var(--secondary);
 }
 
 .markdown-content h1:first-child, 
@@ -129,31 +132,35 @@
 }
 
 .markdown-content code {
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: rgba(0, 0, 0, 0.3);
   padding: 0.2em 0.4em;
   border-radius: 3px;
   font-family: monospace;
   font-size: 0.9em;
+  color: var(--accent);
 }
 
 .markdown-content pre {
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: rgba(0, 0, 0, 0.3);
   padding: 0.8rem;
   border-radius: 6px;
   overflow-x: auto;
   margin-bottom: 0.5rem;
+  border: 1px solid var(--border-light);
 }
 
 .markdown-content pre code {
   background-color: transparent;
   padding: 0;
+  color: inherit;
 }
 
 .markdown-content blockquote {
-  border-left: 3px solid rgba(255, 255, 255, 0.3);
+  border-left: 3px solid var(--secondary);
   padding-left: 0.8rem;
   margin-left: 0;
   margin-bottom: 0.5rem;
   font-style: italic;
   opacity: 0.9;
+  background: rgba(255, 255, 255, 0.05);
 }

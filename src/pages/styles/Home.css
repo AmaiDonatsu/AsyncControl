@@ -5,21 +5,24 @@
   gap: var(--spacing-lg);
   padding: var(--spacing-lg);
   box-sizing: border-box;
-  background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 50%, #16213e 100%);
+  background: linear-gradient(135deg, #15101a 0%, #2a2036 50%, #453558 100%); /* Dark Irish Coffee to Mulled Wine gradient */
   overflow: hidden;
+  color: var(--text-primary);
 }
 
 .monitor-section {
-  flex: 0 0 400px;
-  min-width: 350px;
-  max-width: 500px;
+  flex: 0 0 380px; /* Slightly narrower for better proportion */
+  min-width: 320px;
+  max-width: 450px;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface);
+  background-color: rgba(89, 68, 114, 0.4); /* Mulled Wine with transparency */
+  backdrop-filter: blur(10px);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-light);
+  transition: all 0.3s ease;
 }
 
 .console-section {
@@ -27,11 +30,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface);
+  background-color: rgba(89, 68, 114, 0.25); /* Lighter transparency */
+  backdrop-filter: blur(10px);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-light);
 }
 
 .notifications-container {

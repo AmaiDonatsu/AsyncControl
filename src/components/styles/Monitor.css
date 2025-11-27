@@ -2,15 +2,15 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--surface);
+  background-color: transparent; /* Transparent to show parent glass effect */
   overflow: hidden;
 }
 
 /* Header Section */
 .monitor-header {
   padding: var(--spacing-md);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid var(--border-light);
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .monitor-header h2 {
@@ -25,8 +25,8 @@
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
   font-size: var(--font-size-sm);
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   outline: none;
@@ -35,12 +35,13 @@
 }
 
 .monitor-header input[type="text"]::placeholder {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .monitor-header input[type="text"]:focus {
   border-color: var(--primary);
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 2px rgba(63, 189, 105, 0.1);
 }
 
 /* Keys List */
@@ -65,6 +66,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
+  border: 1px solid transparent;
 }
 
 .monitor-item:hover {
@@ -73,30 +75,31 @@
 }
 
 .monitor-item.active {
-  background-color: rgba(59, 130, 246, 0.15);
-  color: var(--primary-light);
+  background-color: rgba(63, 189, 105, 0.15); /* Chateau Green with opacity */
+  color: var(--primary);
   font-weight: var(--font-weight-medium);
+  border-color: rgba(63, 189, 105, 0.3);
 }
 
 .status-indicator {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--text-secondary);
-  opacity: 0.3;
+  background-color: var(--text-muted);
+  opacity: 0.5;
 }
 
 .status-indicator.connected {
   background-color: var(--success);
   opacity: 1;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 8px rgba(7, 191, 63, 0.4); /* Malachite glow */
 }
 
 /* Monitor View Area (Stream & Controls) */
 .monitor-view-area {
   flex: 2; /* Give more space to the view area */
   background-color: #000;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -180,10 +183,12 @@
 .connect-button {
   background: var(--primary);
   color: white;
+  border: none;
 }
 
 .connect-button:hover {
   background: var(--primary-hover);
+  box-shadow: 0 0 10px rgba(63, 189, 105, 0.4);
 }
 
 .disconnect-button {
