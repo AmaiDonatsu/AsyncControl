@@ -4,6 +4,10 @@ const initialState = {
     agentActions: [],
     environActions: [],
 
+    awaitingActions: [
+        
+    ],
+
     highThinkingSignal: "",
 };
 
@@ -153,9 +157,24 @@ const agentActionProcessSlice = createSlice({
             const signalRandom = Math.random().toString(36).substring(7);
             const signal = `high_thinking_${signalRandom}`;
             state.highThinkingSignal = signal;
-        }
+        },
+
+        setAwaitingActions: (state, action) => {
+            const { keyId, awaiting } = action.payload;
+            if (state.awaitingActions.some(item => item.keyId === keyId)) {
+                state.awaitingActions.map((item) => {
+                    if (item.keyId === keyId) {
+                        item.awaiting = awaiting;
+                    }
+                    return item;
+                })
+            } else {
+                state.awaitingActions.push({ keyId, awaiting });
+            }
+           
+        },
     },
 });
 
-export const { stepAgentClassifier, stepAgentSummarizer, stepAgentChatSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep, alertHighThinking } = agentActionProcessSlice.actions;
+export const { stepAgentClassifier, stepAgentSummarizer, stepAgentChatSummarizer, stepAgentCommandsGenerator, stepAgentVerifier, setVisibleAgentAction, getCurrentFrameStep, getCurrentUIStep, alertHighThinking, setAwaitingActions } = agentActionProcessSlice.actions;
 export default agentActionProcessSlice.reducer;

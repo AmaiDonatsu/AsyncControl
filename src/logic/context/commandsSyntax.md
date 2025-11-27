@@ -253,6 +253,28 @@ recents()
 
 ---
 
+### 9. `await` - Wait
+
+Pauses execution for a specific duration.
+
+**When to use:** When waiting for loading screens, downloads, or long animations.
+
+**Syntax:**
+```python
+await(duration)
+```
+
+**Arguments:**
+- `duration` (int, required): Time to wait in milliseconds.
+
+**Example:**
+```python
+# Wait 5 seconds for download to finish
+await(duration=5000)
+```
+
+---
+
 ## 📋 Quick Reference Table
 
 | Function | Purpose | Arguments |
@@ -265,6 +287,7 @@ recents()
 | `back()` | Back button | None |
 | `home()` | Home button | None |
 | `recents()` | App switcher | None |
+| `await(duration)` | Wait for time | `duration` (int) |
 
 ---
 

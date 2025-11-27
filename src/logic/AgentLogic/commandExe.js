@@ -169,6 +169,14 @@ const interpreter = async (command, keyId, dispatch) => {
         return await executeCommand("test-command", testArgs);
     }
 
+    if (parsedCommand.command === 'await') {
+        const duration = parsedCommand.duration || 2000;
+        dispatch({ type: "agentActionProcess/setAwaitingActions", payload: { keyId, awaiting: true } });
+        await new Promise(resolve => setTimeout(resolve, duration));
+        dispatch({ type: "agentActionProcess/setAwaitingActions", payload: { keyId, awaiting: false } });
+        return { status: "success" };
+    }
+
     const randomId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
     const commandWithMeta = {
         command: JSON.stringify(parsedCommand), // Convert to JSON string for transmission

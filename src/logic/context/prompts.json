@@ -182,6 +182,7 @@
             "     * swipe(startX=360, startY=1000, endX=360, endY=300, duration=300)",
             "     * inputText(text=\"búsqueda\")",
             "     * home()",
+            "     * await(duration=5000)",
             "   - CRÍTICO: Asegúrate de que tu respuesta SIEMPRE contenga un comando válido con la sintaxis correcta de función Python. Si no puedes generar un comando, genera una función de espera o indica el error, pero NUNCA dejes el comando vacío o mal formado.",
             "",
             "FORMATO DE RESPUESTA REQUERIDO:",

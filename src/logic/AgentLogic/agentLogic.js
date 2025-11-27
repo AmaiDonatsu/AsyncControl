@@ -211,7 +211,6 @@ const agentProcess = async (history, keyId, dispatch) => {
                 result: "error: failed to parse command json",
                 timestamp: new Date().toISOString()
             });
-            // Continuamos a la siguiente iteración sin ejecutar nada
             continue;
         }
 
@@ -241,7 +240,23 @@ const agentProcess = async (history, keyId, dispatch) => {
             }
 
             dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
-            await waitForNextFrame(keyId, commandStartTime);
+            
+            //wait for next frame or await command execution
+
+            const functionName = command.match(/^([a-zA-Z]+)/)[0]; 
+            console.log(functionName); // "await"
+
+            if (functionName === "await") {
+                const value = command.match(/\((\d+)\)/)[1]; 
+                console.log(value); // "100"
+                dispatch({ type: `${agentType}/setAwaitingActions`, payload: { keyId, awaiting: true } });
+                await new Promise(resolve => setTimeout(resolve, parseInt(value)));
+                dispatch({ type: `${agentType}/setAwaitingActions`, payload: { keyId, awaiting: false } });
+            } else {
+                await waitForNextFrame(keyId, commandStartTime);
+            }
+            //
+            
             currentFrame = await getActualFrame(keyId);
             signedImageUrl = currentFrame?.signedUrl;
             dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
