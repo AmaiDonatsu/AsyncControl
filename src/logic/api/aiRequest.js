@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentAuditorPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentAuditorPrompts, dataAnalistPrompts } from "../context/prompting";
 
 // openAI
 const token = import.meta.env.VITE_OPENAI_API_KEY;
@@ -433,8 +433,32 @@ const smartUISelector = async (uiState, historyUI, objective, lastReasoning, mod
     }
 }
 
+const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview") => {
+    try {
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: dataAnalistPrompts,
+            // @ts-ignore
+            generationConfig: {
+                thinkingConfig: {
+                    //includeThoughts: false,
+                    thinkingLevel: "high"
+                }
+            }
+        });
+        
+        const parts = await convertContentToGeminiParts(input.content);
+        const result = await model.generateContent(parts);
+        const text = await getGeminiText(result);
+        return { output_text: text };
+    } catch (error) {
+        console.error("Error Gemini Data Analyst:", error);
+        throw error;
+    }
+};
+
 export { 
     getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer, agentAuditor,
     getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini, agentAuditorGemini,
-    smartUISelector
+    smartUISelector, dataAnalystGemini
 };
