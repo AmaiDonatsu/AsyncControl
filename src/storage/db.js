@@ -2,7 +2,8 @@ import Dexie from "dexie";
 const db = new Dexie("AsyncControlDB");
 
 db.version(1).stores({
-    mensajes: '++id, sender, timestamp, sessionId, content, flag'
+    mensajes: '++id, sender, timestamp, sessionId, content, flag',
+    datos_de_procesos: '++id, processId, agentId, context, input, output, timestamp, iteration'
 });
 
 export default db;

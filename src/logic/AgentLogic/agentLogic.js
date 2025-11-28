@@ -7,6 +7,7 @@ import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendRe
 import { executeCommand } from "../api/apiAsyncServer.js";
 import interpreter from "./commandExe.js";
 import wsManager from "../api/webSocketManager.js";
+import { addProcessData } from "../../storage/collectProcessData.js";
 import { createIaMessage } from "../messages/formatContext.js";
 import { formatMessages, messageToGlobalTextStructure } from "../messages/formatMessages.js";
 import { store } from "../redux/store.js";
@@ -70,6 +71,10 @@ const agent = async (input, messages, keyId, dispatch) => {
 };
 
 const agentProcess = async (history, keyId, dispatch) => {
+    // Generar processId único para esta ejecución
+    const processId = `process-${Date.now()}-${keyId}`;
+    console.log(`🔄 Starting process: ${processId}`);
+    
     // embedder 
     const state = store.getState();
     const modelEmbedder = state.systemSettings?.modelEmbedder;
@@ -91,6 +96,16 @@ const agentProcess = async (history, keyId, dispatch) => {
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
 
     console.log("Summary of the request:", generalObjectiveText);
+    
+    // Guardar datos del Summarizer
+    await addProcessData({
+        processId,
+        agentId: isGemini ? 'agentSummaryzerGemini' : 'agentSummaryzer',
+        context: JSON.stringify({ userInput: input }),
+        input: JSON.stringify(agentSummarizerInput),
+        output: generalObjectiveText,
+        iteration: 0
+    });
 
     dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: "", status: "pending" } });
     let fullObjective = generalObjectiveText;
@@ -103,6 +118,19 @@ const agentProcess = async (history, keyId, dispatch) => {
             fullObjective = `${generalObjectiveText}\n\n[CONTEXTO ADICIONAL DEL CHAT]: ${chatContextText}`;
         }
         dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: chatContextText, status: "completed" } });
+        
+        // Guardar datos del Chat Summarizer
+        await addProcessData({
+            processId,
+            agentId: isGemini ? 'agentChatSumarizerGemini' : 'agentChatSumarizer',
+            context: JSON.stringify({ 
+                generalObjective: generalObjectiveText,
+                historyLength: history.length 
+            }),
+            input: JSON.stringify({ history: history.map(h => ({ role: h.role, contentType: typeof h.content })), summary: generalObjectiveText }),
+            output: chatContextText,
+            iteration: 0
+        });
     } catch (error) {
         console.error("Error in chat summarizer:", error);
         dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: "Error", status: "error" } });
@@ -159,6 +187,23 @@ const agentProcess = async (history, keyId, dispatch) => {
         const lastUI = formattedInput.lastUI;
         const commandResponse = await writerFn(formattedInput.message);
         const fullResponseText = commandResponse.output_text;
+        
+        // Preparar contexto para comandsWriter
+        const writerContext = {
+            signedImageUrl: signedImageUrl ? `image:${signedImageUrl}` : null,
+            uiState: lastUI ? `xml:ui_state` : null,
+            historyUICount: historyUIStates.length
+        };
+        
+        // Guardar datos del Commands Writer
+        await addProcessData({
+            processId,
+            agentId: isGemini ? 'comandsWriterGemini' : 'comandsWriter',
+            context: JSON.stringify(writerContext),
+            input: JSON.stringify(formattedInput.message),
+            output: fullResponseText,
+            iteration: currentIteration
+        });
         
         let reasoning = "";
         let command = "";
@@ -312,6 +357,20 @@ const agentProcess = async (history, keyId, dispatch) => {
             console.error("Error parsing step verifier response:", e);
         }
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: true, status: "completed" } });
+        
+        // Guardar datos del Verifier
+        await addProcessData({
+            processId,
+            agentId: isGemini ? 'agentVerifierGemini' : 'agentVerifier',
+            context: JSON.stringify({
+                signedImageUrl: signedImageUrl ? `image:${signedImageUrl}` : null,
+                command: command,
+                reasoning: reasoning
+            }),
+            input: JSON.stringify(stepVerificationInput),
+            output: stepStatusText,
+            iteration: currentIteration
+        });
 
         // 2. Global Verification (Auditor)
         const auditorInput = {
@@ -349,6 +408,20 @@ const agentProcess = async (history, keyId, dispatch) => {
         }
 
         console.log("Auditor Verdict:", actionCompleted);
+        
+        // Guardar datos del Auditor
+        await addProcessData({
+            processId,
+            agentId: isGemini ? 'agentAuditorGemini' : 'agentAuditor',
+            context: JSON.stringify({
+                signedImageUrl: signedImageUrl ? `image:${signedImageUrl}` : null,
+                fullObjective: fullObjective,
+                historyChangesLength: historyChanges.length
+            }),
+            input: JSON.stringify(auditorInput),
+            output: auditorStatusText,
+            iteration: currentIteration
+        });
 
         if (actionCompleted) {
             console.log("✅ Action completed successfully!");
@@ -448,6 +521,24 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                     generalObjective, 
                     metadata.lastReasoning || ""
                 );
+                
+                // Guardar datos del Smart UI Selector (sin processId porque es auxiliar)
+                await addProcessData({
+                    processId: `${keyId}-ui-selector-${Date.now()}`,
+                    agentId: 'smartUISelector',
+                    context: JSON.stringify({
+                        currentUIState: 'xml:ui_state',
+                        historyUILength: historyUI.length,
+                        objective: generalObjective
+                    }),
+                    input: JSON.stringify({
+                        uiState: 'xml:current_ui',
+                        historyUI: historyUI.map(h => ({ index: h.index, timestamp: h.timestamp })),
+                        lastReasoning: metadata.lastReasoning
+                    }),
+                    output: JSON.stringify(selection),
+                    iteration: metadata.currentStep || 0
+                });
                 
                 if (selection.relevant_indexes && selection.relevant_indexes.length > 0) {
                     console.log("🎯 UIs relevantes seleccionadas:", selection.relevant_indexes);
