@@ -1,0 +1,240 @@
+.logs-container {
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--background-color, #1a1a1a);
+    color: var(--text-color, #ffffff);
+}
+
+.logs-header {
+    margin-bottom: 24px;
+}
+
+.logs-header h2 {
+    margin: 0 0 16px 0;
+    font-size: 24px;
+}
+
+.logs-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.process-selector {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.process-selector:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.process-selector:focus {
+    outline: none;
+    border-color: #4f9eff;
+    box-shadow: 0 0 0 2px rgba(79, 158, 255, 0.2);
+}
+
+.refresh-btn {
+    padding: 10px 18px;
+    background: rgba(79, 158, 255, 0.2);
+    border: 1px solid rgba(79, 158, 255, 0.4);
+    border-radius: 8px;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.refresh-btn:hover {
+    background: rgba(79, 158, 255, 0.3);
+    border-color: rgba(79, 158, 255, 0.6);
+}
+
+.loading-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 40px;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #4f9eff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.process-data-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.process-summary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.process-summary h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+}
+
+.summary-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #4f9eff;
+}
+
+.process-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.timeline-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.timeline-item:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.timeline-header:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.timeline-info {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.timeline-iteration {
+    font-weight: bold;
+    color: #4f9eff;
+    font-size: 14px;
+}
+
+.timeline-agent {
+    color: #9d6fff;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.timeline-timestamp {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+}
+
+.expand-icon {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    transition: transform 0.2s;
+}
+
+.timeline-details {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.detail-section {
+    margin-bottom: 20px;
+}
+
+.detail-section:last-child {
+    margin-bottom: 0;
+}
+
+.detail-section h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 600;
+}
+
+.detail-content {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e0e0e0;
+    overflow-x: auto;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 16px;
+    text-align: center;
+}
+
+.empty-state p {
+    margin: 0;
+}

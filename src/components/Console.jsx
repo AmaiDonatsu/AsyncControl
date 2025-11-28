@@ -1,6 +1,7 @@
 import React, {useState} from "react";
 import Chat from "./Chat/Chat";
 import Settings from "./Settings";
+import Logs from "./Logs";
 import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
 import HighThinkAlert from "./resources/HighThinkAlert";
@@ -160,6 +161,7 @@ const Console = () => {
             )}
             
             {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/> }
+            {windowSelected === "logs" && <Logs />}
             {windowSelected === "settings" && <Settings />}
         </div>
     );
