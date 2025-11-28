@@ -5,20 +5,26 @@ import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
 import HighThinkAlert from "./resources/HighThinkAlert";
 import ProcessResume from "./ProcessResume";
+import ListModal from "./resources/ListModal";
 import { useAgent } from "../logic/hooks/useAgent";
+import { getAllSessions, getMessagesBySession, addMessage, clearAllSessions } from "../storage/chats";
 import "./styles/Console.css";
 import ReactMarkdown from 'react-markdown';
 
-import { useSelector } from "react-redux";
-import { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useEffect, useRef } from "react";
 
 const Console = () => {
+    const dispatch = useDispatch();
     const { runAgent } = useAgent();
     const [windowSelected, setWindowSelected] = useState("chat");
     const [showHighThinkAlert, setShowHighThinkAlert] = useState(false);
-
+    const [sessions, setSessions] = useState([]);
+    const [selectedSession, setSelectedSession] = useState('default');
+    const [viewSessions, setViewSessions] = useState(false);
     const messages = useSelector((state) => state.chat.messages);
     const isTyping = useSelector((state) => state.chat.typing);
+    const savedMessagesCount = useRef(0);
     const windows = [{value: "chat", label: "Chat"}, {value: "logs", label: "Logs"}, {value: "settings", label: "Settings"}];
     
     const agentActions = useSelector((state) => state.agentActionProcess.agentActions || []);
@@ -27,15 +33,40 @@ const Console = () => {
     
     const handleSendMessage = async (usrMsg) => {
         console.log('Enviando mensaje:', usrMsg);
+        
+        let currentSession = selectedSession;
+        
+        if (selectedSession === 'default') {
+            currentSession = `session-${Date.now()}`;
+            setSelectedSession(currentSession);
+            
+            setSessions(prev => [...prev, currentSession]);
+            
+            savedMessagesCount.current = 0;
+        }
+        
         await runAgent(usrMsg);
     };
 
     const handleHighThinkAlertClose = async () => {
         if (showHighThinkAlert) {
-            await sleep(3000); 
+            await new Promise(resolve => setTimeout(resolve, 3000)); 
             setShowHighThinkAlert(false);
         };
+    };
+
+    const handleSessionSelect = async (index, sessionId) => {
+        setSelectedSession(sessionId);
+        setViewSessions(false);
+
+        const sessionMessages = await getMessagesBySession(sessionId);
+        dispatch({ type: 'chat/setMessages', payload: sessionMessages });
         
+        savedMessagesCount.current = sessionMessages.length;
+    };
+
+    const handleCloseModal = () => {
+        setViewSessions(false);
     };
 
     const flags = {
@@ -67,11 +98,37 @@ const Console = () => {
         handleHighThinkAlertClose();
     }, [highThinkingSignal]);
 
+    useEffect(() => {
+        const fetchSessions = async () => {
+            const allSessions = await getAllSessions();
+            setSessions(allSessions);
+        };
+        fetchSessions();
+    }, []);
+
+    useEffect(() => {
+        if (!messages || messages.length === 0 || selectedSession === 'default') {
+            return;
+        }
+        const newMessages = messages.slice(savedMessagesCount.current);
+        
+        if (newMessages.length > 0) {
+            newMessages.forEach(async (msg) => {
+                await addMessage(msg, selectedSession);
+            });
+            
+            savedMessagesCount.current = messages.length;
+        }
+    }, [messages, selectedSession]);
+
     return (
         <div className="container">
             <div className="horizontal-container">
                 <h1>Console</h1>
-                <div className="combobox-container">   
+                
+                <div onClick={ () => setViewSessions(!viewSessions) }> conversaciones </div>
+                <div onClick={() => setSelectedSession('default') }> nueva conversacion </div>
+                <div className="combobox-container">
                     <ComboBox 
                         options={windows} 
                         value={windowSelected} 
@@ -89,6 +146,18 @@ const Console = () => {
             </div>
 
             {showHighThinkAlert && <HighThinkAlert />}
+            
+            {viewSessions && (
+                <ListModal 
+                    items={sessions} 
+                    onSelect={handleSessionSelect} 
+                    onClose={handleCloseModal}
+                    onCleanList={async () => {
+                        await clearAllSessions();
+                        setSessions([]);
+                    }}
+                />
+            )}
             
             {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/> }
             {windowSelected === "settings" && <Settings />}
