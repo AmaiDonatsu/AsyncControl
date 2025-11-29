@@ -36,4 +36,4 @@ export const agentAuditorPrompts = "identification: auditor\n" + generalPrompts 
 export const agentCommandsGeneratorPrompts = "identification: commands generator\n" + generalPrompts + documentation + formatTextArray(jsonPrompts.commandsGeneratorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.commandsGeneratorPrompts.debug) : '');
 export const agentChatPrompts = "identification: chat\n" + generalPrompts + formatTextArray(jsonPrompts.chatPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatPrompts.debug) : '');
 
-export const dataAnalistPrompts = "identification: Data Analyst\n" + generalPrompts + formatTextArray(jsonPrompts.dataAnalyst.main);
+export const dataAnalistPrompts = "identification: Data Analyst\n" + generalPrompts + formatTextArray(jsonPrompts.dataAnalyst.main) + "contexto de syntaxis de comandos  disponible:\n" + documentation;

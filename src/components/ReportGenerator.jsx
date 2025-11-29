@@ -3,22 +3,27 @@ import './styles/ReportGenerator.css';
 import { dataAnalystGemini } from '../logic/api/aiRequest';
 import MarkDownViewer from './resources/MarkDownViewer';
 import ComboBox from './resources/ComboBox';
-import { getIdsReports, getReportsByReportId, addReport } from '../storage/reportsAnalyst';
+import { getIdsReports, getReportsByReportId, addReport, getReports } from '../storage/reportsAnalyst';
 
 const ReportGenerator = ({ dataObject, reportId }) => {
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [existingReports, setExistingReports] = useState([]);
+    const [allReports, setAllReports] = useState([]);
     const [selectedReportId, setSelectedReportId] = useState(null);
 
     const generateReport = async () => {
         setLoading(true);
         try {
             const response = await dataAnalystGemini({
-                content: `Generate a detailed report based on the following data: ${JSON.stringify(dataObject)}`
+                content: `Generate a detailed report based on the following data: ${dataObject}`
             });
-            await addReport({ reportId, content: response, timestamp: new Date().toISOString() });
+            const newReportId = `report-${reportId}-${Date.now()}`;
+            await addReport({ reportId: newReportId, content: response, timestamp: new Date().toISOString() });
             setReport(response);
+            setSelectedReportId(newReportId);
+            
+            // Recargar lista de reportes
+            await loadAllReports();
         } catch (error) {
             console.error('Error generating report:', error);
         } finally {
@@ -26,25 +31,28 @@ const ReportGenerator = ({ dataObject, reportId }) => {
         }
     };
 
-    const handleSelectReport = async (idReport) => {
-        const report = await getReportsByReportId(idReport);
-        console.log('Selected report:', report[0]);
-        setReport(report[0].content);
-        setSelectedReportId(idReport);
+    const handleSelectReport = (selectedReportId) => {
+        const selectedReport = allReports.find(r => r.reportId === selectedReportId);
+        if (selectedReport) {
+            console.log('Selected report:', selectedReport);
+            setReport(selectedReport.content);
+            setSelectedReportId(selectedReportId);
+        }
+    };
+
+    const loadAllReports = async () => {
+        try {
+            const reports = await getReports();
+            setAllReports(reports);
+            console.log('Loaded reports:', reports);
+        } catch (error) {
+            console.error('Error fetching reports:', error);
+        }
     };
 
     useEffect(() => {
-        const fetchExistingReports = async () => {
-            try {
-                const reports = await getReportsByReportId(reportId);
-                setExistingReports(reports);
-            } catch (error) {
-                console.error('Error fetching existing reports:', error);
-            }
-        };
-
-        fetchExistingReports();
-    }, [reportId]);
+        loadAllReports();
+    }, []);
 
 
     return (
@@ -60,14 +68,18 @@ const ReportGenerator = ({ dataObject, reportId }) => {
                     <MarkDownViewer content={report} />
                 </div>
             )}
-            {existingReports && existingReports.length > 0 && (
+            {allReports && allReports.length > 0 && (
                 <div className="existing-reports">
-                    <h3>Existing Reports:</h3>
+                    <h3>Existing Reports ({allReports.length}):</h3>
                     <ComboBox
-                        options={existingReports.map(r => ({
-                            label: `${r.timestamp ? new Date(r.timestamp).toLocaleString() : r.reportId || 'Report'} - ${r.content.output_text ? r.content.output_text.slice(0, 30) : ''}...`,
-                            value: r.reportId
-                        }))}
+                        options={allReports.map(r => {
+                            const timestamp = r.timestamp ? new Date(r.timestamp).toLocaleString() : 'Unknown date';
+                            const preview = r.content?.output_text ? r.content.output_text.slice(0, 40) : 'No preview';
+                            return {
+                                label: `${timestamp} - ${preview}...`,
+                                value: r.reportId
+                            };
+                        })}
                         onChange={handleSelectReport}
                         placeholder="Select an existing report"
                         value={selectedReportId}
