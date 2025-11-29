@@ -39,3 +39,5 @@ export const agentCommandsGeneratorPrompts = "identification: commands generator
 export const agentChatPrompts = "identification: chat\n" + generalPrompts + formatTextArray(jsonPrompts.chatPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.chatPrompts.debug) : '');
 
 export const dataAnalistPrompts = "identification: Data Analyst\n" + generalPrompts + formatTextArray(jsonPrompts.dataAnalyst.main) + "contexto de syntaxis de comandos  disponible:\n" + documentation;
+
+export const yamlTranslatorPrompts = "identification: YAML Translator\n" + generalPrompts + formatTextArray(jsonPrompts.yamltranslator.main);

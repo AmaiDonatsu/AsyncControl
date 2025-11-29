@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentSmartScreenshotSelectorPrompts, agentAuditorPrompts, dataAnalistPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentSmartScreenshotSelectorPrompts, agentAuditorPrompts, dataAnalistPrompts, yamlTranslatorPrompts } from "../context/prompting";
 
 // openAI
 const token = import.meta.env.VITE_OPENAI_API_KEY;
@@ -530,8 +530,32 @@ const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview") => {
     }
 };
 
+const yamltranslator = async (input, modelName = "gemini-3-pro-preview") => {
+    try {
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: yamlTranslatorPrompts,
+            // @ts-ignore
+            generationConfig: {
+                thinkingConfig: {
+                    //includeThoughts: false,
+                    thinkingLevel: "high"
+                }
+            }
+        });
+        
+        const parts = await convertContentToGeminiParts(input.content);
+        const result = await model.generateContent(parts);
+        const text = await getGeminiText(result);
+        return { output_text: text };
+    } catch (error) {
+        console.error("Error Gemini YAML Translator:", error);
+        throw error;
+    }
+};
+
 export { 
     getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer, agentAuditor,
-    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini, agentAuditorGemini,
-    smartUISelector, smartScreenshotSelector, dataAnalystGemini
+    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSummarizerGemini, agentAuditorGemini,
+    smartUISelector, smartScreenshotSelector, dataAnalystGemini, yamltranslator
 };
