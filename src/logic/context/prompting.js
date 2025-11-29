@@ -29,6 +29,8 @@ export const agentChatSummarizerPrompts = "identification: chat summarizer\n" + 
 
 export const agentSmartUISelectorPrompts = "identification: Smart UI Selector\n" +  generalPrompts + formatTextArray(jsonPrompts.smartUISelectorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.smartUISelectorPrompts.debug) : '');
 
+export const agentSmartScreenshotSelectorPrompts = "identification: Smart Screenshot Selector\n" +  generalPrompts + formatTextArray(jsonPrompts.smartScreenshotSelectorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.smartScreenshotSelectorPrompts.debug) : '');
+
 export const agentVerifierPrompts = "identification: verifier\n" + generalPrompts + formatTextArray(jsonPrompts.verifierPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.verifierPrompts.debug) : '');
 
 export const agentAuditorPrompts = "identification: auditor\n" + generalPrompts + formatTextArray(jsonPrompts.auditorPrompts.main) + (DEBUG ? formatTextArray(jsonPrompts.auditorPrompts.debug) : '');

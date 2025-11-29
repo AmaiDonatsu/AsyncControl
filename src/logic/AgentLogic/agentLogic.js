@@ -1,7 +1,7 @@
 import  { 
     agentClassifier, agentSummaryzer, agentVerifier, comandsWriter, agentChatSumarizer, agentAuditor,
     agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini, agentAuditorGemini,
-    smartUISelector
+    smartUISelector, smartScreenshotSelector
 } from "../api/aiRequest.js";
 import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory, waitForNextFrame } from "../messages/sendMessageAndGetResponseProcess.js";
 import { executeCommand } from "../api/apiAsyncServer.js";
@@ -155,8 +155,9 @@ const agentProcess = async (history, keyId, dispatch) => {
     let actionCompleted = false;
     const historyChanges = [];
     let historyUIStates = [];
+    let historyScreenshots = [];
     let lastReasoning = "";
-    const MAX_ITERATIONS = 20;
+    const MAX_ITERATIONS = 50;
     let currentIteration = 0;
 
     dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "pending" } });
@@ -180,10 +181,12 @@ const agentProcess = async (history, keyId, dispatch) => {
             signedImageUrl, 
             dispatch,
             {currentStep: currentIteration, keyId: keyId, lastReasoning},
-            historyUIStates
+            historyUIStates,
+            historyScreenshots
         );
         console.log("Formatted input for agent:", formattedInput);
         historyUIStates = formattedInput.historyUI;
+        historyScreenshots = formattedInput.historyScreenshots;
         const lastUI = formattedInput.lastUI;
         const commandResponse = await writerFn(formattedInput.message);
         const fullResponseText = commandResponse.output_text;
@@ -292,8 +295,9 @@ const agentProcess = async (history, keyId, dispatch) => {
             console.log(functionName); // "await"
 
             if (functionName === "await") {
-                const value = command.match(/\((\d+)\)/)[1]; 
-                console.log(value); // "100"
+                const valueMatch = command.match(/\((\d+)\)/);
+                const value = valueMatch ? valueMatch[1] : "2000"; // Default to 2000 if no value
+                console.log(`⏳ Awaiting for ${value}ms`); 
                 dispatch({ type: `${agentType}/setAwaitingActions`, payload: { keyId, awaiting: true } });
                 await new Promise(resolve => setTimeout(resolve, parseInt(value)));
                 dispatch({ type: `${agentType}/setAwaitingActions`, payload: { keyId, awaiting: false } });
@@ -476,7 +480,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     };
 };
 
-const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}, historyUI = []) => {
+const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}, historyUI = [], historyScreenshots = []) => {
     const formattedHistory = historyChanges.length === 0 
         ? "No previous actions taken yet." 
         : historyChanges.map((change, idx) => {
@@ -551,7 +555,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                     if (relevantUIs) {
                         userContent.push({
                             type: "input_text",
-                            text: `# RELEVANT PREVIOUS UI STATES (Context for decision)\n${relevantUIs}`
+                            text: `# RELEVANT PREVIOUS UI STATES (Context for decision)\n${relevantUIs}\n\nExplanation: ${selection.explanation || "No explanation provided."}`
                         });
                     }
                 } else {
@@ -559,7 +563,59 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                 }
             }
 
+            // Smart Screenshot Selection Logic
+            if (historyScreenshots.length > 0) {
+                console.log("🧠 Ejecutando Smart Screenshot Selector...");
+                const selection = await smartScreenshotSelector(
+                    signedImageUrl, // Current screenshot URL
+                    historyScreenshots, 
+                    generalObjective, 
+                    metadata.lastReasoning || ""
+                );
+
+                // Guardar datos del Smart Screenshot Selector
+                await addProcessData({
+                    processId: `${keyId}-screenshot-selector-${Date.now()}`,
+                    agentId: 'smartScreenshotSelector',
+                    context: JSON.stringify({
+                        historyScreenshotsLength: historyScreenshots.length,
+                        objective: generalObjective
+                    }),
+                    input: JSON.stringify({
+                        lastReasoning: metadata.lastReasoning
+                    }),
+                    output: JSON.stringify(selection),
+                    iteration: metadata.currentStep || 0
+                });
+
+                if (selection.relevant_indexes && selection.relevant_indexes.length > 0) {
+                    console.log("🎯 Screenshots relevantes seleccionadas:", selection.relevant_indexes);
+                    
+                    userContent.push({
+                        type: "input_text",
+                        text: `# RELEVANT PREVIOUS SCREENSHOTS (Context for decision)\nExplanation: ${selection.explanation || "No explanation provided."}\nSee images below:`
+                    });
+
+                    selection.relevant_indexes.forEach(idx => {
+                        const shot = historyScreenshots.find(h => h.index === idx);
+                        if (shot) {
+                            userContent.push({
+                                type: "input_text",
+                                text: `[Step ${shot.index}] Screenshot:`
+                            });
+                            userContent.push({
+                                type: "input_image",
+                                image_url: shot.url
+                            });
+                        }
+                    });
+                } else {
+                    console.log("🤷‍♂️ Ninguna captura previa relevante detectada.");
+                }
+            }
+
             historyUI = historyUIFormatter(uiState, historyUI);
+            historyScreenshots = historyScreenshotFormatter(signedImageUrl, historyScreenshots);
             lastUI = uiState;
         } else {
             console.warn('⚠️ No se encontró UI en el estado para keyId:', keyId);
@@ -567,8 +623,20 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
     }
 
     const message = {role: "user", content: userContent};
-    return { message, historyUI, lastUI };
+    return { message, historyUI, historyScreenshots, lastUI };
 }
+
+const historyScreenshotFormatter = (url, history) => {
+    if (!url) return history;
+    if (!Array.isArray(history)) return history;
+
+    history.push({
+        index: history.length + 1,
+        url: url,
+        timestamp: Date.now()
+    });
+    return history;
+};
 
 const historyUIFormatter = (lastUI, historyUI) => {
     if (!lastUI) return historyUI;

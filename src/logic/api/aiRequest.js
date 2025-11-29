@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentAuditorPrompts, dataAnalistPrompts } from "../context/prompting";
+import { agentClassifierPrompts, agentSummaryzerPrompts, agentVerifierPrompts, agentCommandsGeneratorPrompts, agentChatPrompts, agentChatSummarizerPrompts, agentSmartUISelectorPrompts, agentSmartScreenshotSelectorPrompts, agentAuditorPrompts, dataAnalistPrompts } from "../context/prompting";
 
 // openAI
 const token = import.meta.env.VITE_OPENAI_API_KEY;
@@ -433,6 +433,79 @@ const smartUISelector = async (uiState, historyUI, objective, lastReasoning, mod
     }
 }
 
+const smartScreenshotSelector = async (currentScreenshot, historyScreenshots, objective, lastReasoning, modelName = "gemini-2.0-flash") => {
+    try {
+        const model = genAI.getGenerativeModel({ 
+            model: modelName,
+            systemInstruction: agentSmartScreenshotSelectorPrompts
+        });
+
+        // Prepare content with images
+        const inputContent = [
+            { text: `OBJECTIVE: ${objective}\n\nLAST REASONING: ${lastReasoning}\n\nCURRENT SCREENSHOT: See image below.` },
+            { inlineData: { data: currentScreenshot, mimeType: "image/jpeg" } }
+        ];
+
+        if (historyScreenshots && historyScreenshots.length > 0) {
+            inputContent.push({ text: "SCREENSHOT HISTORY:" });
+            for (const item of historyScreenshots) {
+                inputContent.push({ text: `[Index: ${item.index}] Timestamp: ${item.timestamp}` });
+                // Assuming historyScreenshots contains base64 data or url. 
+                // If it's a URL, we need to fetch it. If it's base64, we use it.
+                // Based on agentLogic, we might need to handle this carefully.
+                // For now, let's assume we pass base64 or handle it in agentLogic to pass base64.
+                // Wait, agentLogic passes signedUrls usually. 
+                // convertContentToGeminiParts handles URLs.
+                // But here I am constructing parts manually.
+                // Let's use the helper if possible, or just pass text if images are too heavy?
+                // No, the prompt says it receives history of screenshots.
+                // Sending many images might be heavy.
+                // Let's assume we pass the images.
+                if (item.base64) {
+                    inputContent.push({ inlineData: { data: item.base64, mimeType: "image/jpeg" } });
+                } else if (item.url) {
+                     // We need to fetch the image if it's a URL
+                     // This might be slow inside the loop.
+                     // Better to rely on agentLogic to prepare the data?
+                     // Or just use the helper convertContentToGeminiParts if we structure it right.
+                }
+            }
+        }
+        
+        // Re-thinking: Sending full history of images to Gemini might hit limits or be slow.
+        // But the user asked for it.
+        // Let's try to use convertContentToGeminiParts by structuring the input.
+        
+        const userContent = [
+            { type: "input_text", text: `OBJECTIVE: ${objective}\n\nLAST REASONING: ${lastReasoning}\n\nCURRENT SCREENSHOT (See below)\n` },
+            { type: "input_image", image_url: currentScreenshot } // Assuming currentScreenshot is URL
+        ];
+        
+        if (historyScreenshots && historyScreenshots.length > 0) {
+             userContent.push({ type: "input_text", text: "\nSCREENSHOT HISTORY:\n" });
+             for (const item of historyScreenshots) {
+                 userContent.push({ type: "input_text", text: `[Index: ${item.index}]` });
+                 userContent.push({ type: "input_image", image_url: item.url });
+             }
+        }
+
+        const parts = await convertContentToGeminiParts(userContent);
+        const result = await model.generateContent(parts);
+        const text = await getGeminiText(result);
+        
+        const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/) || text.match(/{[\s\S]*}/);
+        if (jsonMatch) {
+            const jsonStr = jsonMatch[1] || jsonMatch[0];
+            return JSON.parse(jsonStr);
+        }
+        return { relevant_indexes: [] };
+
+    } catch (error) {
+        console.error("Error Gemini Smart Screenshot Selector:", error);
+        return { relevant_indexes: [] };
+    }
+}
+
 const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview") => {
     try {
         const model = genAI.getGenerativeModel({ 
@@ -460,5 +533,5 @@ const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview") => {
 export { 
     getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer, agentAuditor,
     getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini, agentAuditorGemini,
-    smartUISelector, dataAnalystGemini
+    smartUISelector, smartScreenshotSelector, dataAnalystGemini
 };
