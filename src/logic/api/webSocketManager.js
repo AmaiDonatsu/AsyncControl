@@ -37,21 +37,6 @@ class WebSocketManager {
             console.log('⏳ Esperando que el dispositivo envíe frames...');
           }
 
-          // TODO: [PLAN] Handle 'touched_element' feedback from backend
-          // Logic:
-          // The backend might send a specific message indicating which UI element was interacted with.
-          // We need to capture this and make it available to the agentLogic loop.
-          // Example:
-          // if (parsed.type === 'touched_element') {
-          //    console.log('👉 Element touched:', parsed.element);
-          //    // Option A: Dispatch to Redux
-          //    dispatch({ type: "agent/setLastTouchedElement", payload: parsed.element });
-          //    // Option B: Resolve a pending promise if agentLogic is waiting for it
-          //    if (this.pendingTouchVerification) {
-          //        this.pendingTouchVerification.resolve(parsed.element);
-          //    }
-          // }
-          
           // Manejar respuestas de peticiones pendientes (como getUI)
           if (parsed.id && this.pendingRequests.has(parsed.id)) {
             const { resolve, reject } = this.pendingRequests.get(parsed.id);
@@ -195,6 +180,29 @@ class WebSocketManager {
 
     ws.send(message);
     console.log(`📤 Enviando inputText (intentos restantes: ${retries})`);
+  }
+
+  waitForCommandResponse(keyId, commandId, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+        const timeoutId = setTimeout(() => {
+            if (this.pendingRequests.has(commandId)) {
+                this.pendingRequests.delete(commandId);
+                console.warn(`Timeout waiting for command response: ${commandId}`);
+                resolve(null); 
+            }
+        }, timeout);
+
+        this.pendingRequests.set(commandId, {
+            resolve: (data) => {
+                clearTimeout(timeoutId);
+                resolve(data);
+            },
+            reject: (error) => {
+                clearTimeout(timeoutId);
+                reject(error);
+            }
+        });
+    });
   }
 
   getUI(keyId, dispatch, timeout = 10000) {

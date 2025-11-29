@@ -174,6 +174,8 @@ const agentProcess = async (history, keyId, dispatch) => {
     while (!actionCompleted && currentIteration < MAX_ITERATIONS) {
         currentIteration++;
         console.log(`\n--- Iteration ${currentIteration} ---`);
+        let touchResponse = null;
+        let wayComparation = {};
 
         const formattedInput = await inputFormatter(
             fullObjective, 
@@ -188,6 +190,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         historyUIStates = formattedInput.historyUI;
         historyScreenshots = formattedInput.historyScreenshots;
         const lastUI = formattedInput.lastUI;
+        wayComparation.beforeUI = lastUI;
         const commandResponse = await writerFn(formattedInput.message);
         const fullResponseText = commandResponse.output_text;
         
@@ -267,21 +270,24 @@ const agentProcess = async (history, keyId, dispatch) => {
             const executionResult = await interpreter(command, keyId, dispatch);
             console.log("Execution result:", executionResult);
 
-            // TODO: [PLAN] Implement Touched Element Verification
-            // Goal: Verify if the agent actually touched the intended element.
-            // Logic:
-            // 1. The backend should return the element details (bounds, id, text) that received the touch event.
-            // 2. This might come via WebSocket (as a new event type) or in the HTTP response of the command.
-            // 3. We need to compare this 'actual_touched' element with the 'intended_target'.
-            // 4. 'intended_target' can be inferred from the coordinates in the command + the previous UI state (lastUI).
-            // Example Implementation:
-            // const actualTouchedElement = await waitForTouchedElementFeedback(keyId); // New helper
-            // const intendedElement = getElementAtCoordinates(lastUI, command.x, command.y);
-            // if (!isSameElement(actualTouchedElement, intendedElement)) {
-            //     console.warn(`⚠️ MISCLICK DETECTED: Intended ${intendedElement.id}, but touched ${actualTouchedElement.id}`);
-            //     // Add this error to historyChanges so the agent knows it missed.
-            //     historyChanges.push({ type: "error", message: "Missed target element. Touched " + actualTouchedElement.id });
-            // }
+            // Wait for backend feedback on touched element (if applicable)
+            if (executionResult.commandId && executionResult.commandType === 'tap') {
+                console.log(`⏳ Waiting for touch feedback for command ${executionResult.commandId}...`);
+                const feedback = await wsManager.waitForCommandResponse(keyId, executionResult.commandId, 5000);
+                
+                if (feedback && feedback.tapped_element) {
+                    console.log("👉 Tapped Element Feedback:", feedback.tapped_element);
+                    wayComparation.tappedElement = feedback.tapped_element;
+                    historyChanges.push({
+                        step: currentIteration,
+                        type: "interaction_feedback",
+                        tapped_element: feedback.tapped_element,
+                        timestamp: new Date().toISOString()
+                    });
+                } else {
+                    console.log("⚠️ No touch feedback received or timed out.");
+                }
+            }
 
             historyChanges.push({
                 step: currentIteration,
@@ -295,7 +301,8 @@ const agentProcess = async (history, keyId, dispatch) => {
 
             dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "pending" } });
             try {
-                await wsManager.getUI(keyId, dispatch, 10000);
+                const afterUI = await wsManager.getUI(keyId, dispatch, 10000);
+                wayComparation.afterUI = afterUI;
                 dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "completed" } });
                 console.log("UI actualizada obtenida después de comando");
             } catch (error) {
@@ -345,6 +352,10 @@ const agentProcess = async (history, keyId, dispatch) => {
                 {
                     type: "input_text",
                     text: `# Last Command Verification\nCommand: ${command}\nReasoning: ${reasoning}\n\n` +
+                        `# Interaction Context (Way Comparison)\n` +
+                        `This context contains the UI state before the action, the element that was actually tapped (if detected), and the UI state after the action.\n` +
+                        `Use this to verify if the intended element was clicked, especially if the visual change is subtle.\n` +
+                        `DATA: ${JSON.stringify(wayComparation)}\n\n` +
                         `# Current UI State\nSee image below.`
                 },
                 {
@@ -502,6 +513,10 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
         : historyChanges.map((change, idx) => {
             if (change.type === "verification_feedback") {
                 return `[FEEDBACK] Observation: ${change.observation} | Suggestion: ${change.suggestion}`;
+            }
+            if (change.type === "interaction_feedback") {
+                const el = change.tapped_element;
+                return `[SYSTEM FEEDBACK] The agent actually tapped: ${el.class} (text: "${el.text}", id: "${el.id}") at bounds [${el.bounds.x}, ${el.bounds.y}]`;
             }
             return `${idx + 1}. [THOUGHT] ${change.reasoning || "No reasoning provided"}\n   [ACTION] Command: ${change.command}\n   [RESULT] ${change.result}`;
         }).join('\n');
