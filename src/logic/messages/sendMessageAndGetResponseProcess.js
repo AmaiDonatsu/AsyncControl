@@ -164,6 +164,15 @@ const getActualUI = async (keyId) => {
  * @param {number} timeout - Tiempo máximo de espera en ms
  */
 const waitForNextFrame = async (keyId, minTimestamp, timeout = 5000) => {
+    // TODO: [PLAN] Enhanced Wait for Interaction Feedback
+    // Instead of just waiting for a frame timestamp update, we might want to wait for a specific
+    // "interaction_completed" event from the backend that contains:
+    // 1. The new frame.
+    // 2. The element that was touched.
+    // Logic:
+    // const feedback = await waitForBackendInteractionFeedback(keyId, timeout);
+    // return feedback; // { frame: ..., touchedElement: ... }
+
     console.log(`⏳ Esperando frame posterior a: ${minTimestamp}`);
     const start = Date.now();
     

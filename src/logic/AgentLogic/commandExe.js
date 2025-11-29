@@ -186,6 +186,12 @@ const interpreter = async (command, keyId, dispatch) => {
         timestamp: Date.now(),
     };
     dispatch({ type: "controlDevice/addNewCommand", payload: commandWithMeta });
+
+    // TODO: [PLAN] Return execution metadata if available
+    // If the executeCommand (API call) returns immediate feedback about the touched element,
+    // we should return it here so agentLogic can use it.
+    // return { status: "success", touchedElement: response.touchedElement };
+
     return { status: "success" };
 };
 

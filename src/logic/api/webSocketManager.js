@@ -36,6 +36,21 @@ class WebSocketManager {
             console.log('✅ Confirmación: Conectado al stream');
             console.log('⏳ Esperando que el dispositivo envíe frames...');
           }
+
+          // TODO: [PLAN] Handle 'touched_element' feedback from backend
+          // Logic:
+          // The backend might send a specific message indicating which UI element was interacted with.
+          // We need to capture this and make it available to the agentLogic loop.
+          // Example:
+          // if (parsed.type === 'touched_element') {
+          //    console.log('👉 Element touched:', parsed.element);
+          //    // Option A: Dispatch to Redux
+          //    dispatch({ type: "agent/setLastTouchedElement", payload: parsed.element });
+          //    // Option B: Resolve a pending promise if agentLogic is waiting for it
+          //    if (this.pendingTouchVerification) {
+          //        this.pendingTouchVerification.resolve(parsed.element);
+          //    }
+          // }
           
           // Manejar respuestas de peticiones pendientes (como getUI)
           if (parsed.id && this.pendingRequests.has(parsed.id)) {

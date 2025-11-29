@@ -267,6 +267,22 @@ const agentProcess = async (history, keyId, dispatch) => {
             const executionResult = await interpreter(command, keyId, dispatch);
             console.log("Execution result:", executionResult);
 
+            // TODO: [PLAN] Implement Touched Element Verification
+            // Goal: Verify if the agent actually touched the intended element.
+            // Logic:
+            // 1. The backend should return the element details (bounds, id, text) that received the touch event.
+            // 2. This might come via WebSocket (as a new event type) or in the HTTP response of the command.
+            // 3. We need to compare this 'actual_touched' element with the 'intended_target'.
+            // 4. 'intended_target' can be inferred from the coordinates in the command + the previous UI state (lastUI).
+            // Example Implementation:
+            // const actualTouchedElement = await waitForTouchedElementFeedback(keyId); // New helper
+            // const intendedElement = getElementAtCoordinates(lastUI, command.x, command.y);
+            // if (!isSameElement(actualTouchedElement, intendedElement)) {
+            //     console.warn(`⚠️ MISCLICK DETECTED: Intended ${intendedElement.id}, but touched ${actualTouchedElement.id}`);
+            //     // Add this error to historyChanges so the agent knows it missed.
+            //     historyChanges.push({ type: "error", message: "Missed target element. Touched " + actualTouchedElement.id });
+            // }
+
             historyChanges.push({
                 step: currentIteration,
                 reasoning: reasoning, 
