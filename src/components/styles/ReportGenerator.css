@@ -1,0 +1,74 @@
+.report-generator {
+    background: rgba(139, 92, 246, 0.1);
+    border: 2px solid rgba(139, 92, 246, 0.3);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 8px;
+}
+
+.report-generator h2 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    color: #a78bfa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-generator h2::before {
+    content: '📝';
+}
+
+.report-generator p {
+    margin: 0 0 16px 0;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+}
+
+.report-generator button {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.report-generator button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+}
+
+.report-generator button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: rgba(139, 92, 246, 0.5);
+}
+
+.report-output {
+    margin-top: 24px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.report-output h3 {
+    margin: 0 0 16px 0;
+    font-size: 16px;
+    color: #a78bfa;
+}
+
+.existing-reports {
+    margin-top: 20px;
+}
+
+.existing-reports h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getProcessDataIds, getProcessDataByProcessId } from '../storage/collectProcessData';
+import ReportGenerator from './ReportGenerator';
 import './styles/Logs.css';
 
 const Logs = () => {
@@ -69,6 +70,29 @@ const Logs = () => {
         return `🔄 Iteration ${iteration}`;
     };
 
+    const formatFullProcessData = () => {
+        if (!processData || processData.length === 0) return '';
+        
+        const summary = {
+            processId: selectedProcessId,
+            totalSteps: processData.length,
+            agentsUsed: [...new Set(processData.map(d => d.agentId))],
+            maxIteration: Math.max(...processData.map(d => d.iteration || 0)),
+            timestamp: processData[0]?.timestamp,
+            steps: processData.map((item, index) => ({
+                stepNumber: index + 1,
+                iteration: item.iteration,
+                agentId: item.agentId,
+                timestamp: item.timestamp,
+                context: item.context,
+                input: item.input,
+                output: item.output
+            }))
+        };
+        
+        return JSON.stringify(summary, null, 2);
+    };
+
     return (
         <div className="logs-container">
             <div className="logs-header">
@@ -102,6 +126,11 @@ const Logs = () => {
 
             {!loading && processData.length > 0 && (
                 <div className="process-data-container">
+                    <ReportGenerator 
+                        dataObject={formatFullProcessData()} 
+                        reportId={selectedProcessId}
+                    />
+                    
                     <div className="process-summary">
                         <h3>Process Summary</h3>
                         <div className="summary-stats">
