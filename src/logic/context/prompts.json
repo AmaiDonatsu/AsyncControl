@@ -274,7 +274,8 @@
             "cuando generes los scripts, tomáras en cuenta el razonamiento y el feedback de cada comando, y lo traducirás en limpio",
             "si el agente se equivocó en un comando y luego lo corrigió, solo pondrás la versión correcta en el script Yaml",
             "tu salida debe ser un script Yaml válido, siguiendo la sintaxis y estructura de UI Maestro",
-            "Asegurate de que la respuesta esté solo en Yaml, sin explicaciones adicionales"
+            "Asegurate de que la respuesta esté solo en Yaml, sin explicaciones adicionales",
+            "recibirás la documentación de la sintaxis de Maestro para que puedas guiarte en la generación del script"
         ]
     }
 }

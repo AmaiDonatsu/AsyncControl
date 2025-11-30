@@ -40,4 +40,5 @@ export const agentChatPrompts = "identification: chat\n" + generalPrompts + form
 
 export const dataAnalistPrompts = "identification: Data Analyst\n" + generalPrompts + formatTextArray(jsonPrompts.dataAnalyst.main) + "contexto de syntaxis de comandos  disponible:\n" + documentation;
 
-export const yamlTranslatorPrompts = "identification: YAML Translator\n" + generalPrompts + formatTextArray(jsonPrompts.yamltranslator.main) + "contexto de syntaxis de comandos  disponible:\n" + documentation;
+import maestroDocumentation from './MaestroSyntax.md?raw';
+export const yamlTranslatorPrompts = "identification: YAML Translator\n" + generalPrompts + formatTextArray(jsonPrompts.yamltranslator.main) + "contexto de syntaxis de comandos  disponible:\n" + maestroDocumentation;
