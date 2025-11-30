@@ -38,3 +38,27 @@
 .process-resume-toggle:active {
     transform: scale(0.98);
 }
+
+.process-resume-action-btn {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    background: rgba(0, 123, 255, 0.2);
+    border: 1px solid rgba(0, 123, 255, 0.4);
+    border-radius: 6px;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.process-resume-action-btn:hover {
+    background: rgba(0, 123, 255, 0.3);
+    border-color: rgba(0, 123, 255, 0.5);
+}
+
+.process-resume-action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
