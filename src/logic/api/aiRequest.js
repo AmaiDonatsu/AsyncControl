@@ -544,7 +544,7 @@ const yamltranslator = async (input, modelName = "gemini-3-pro-preview") => {
             }
         });
         
-        const parts = await convertContentToGeminiParts(input.content);
+        const parts = await convertContentToGeminiParts(input);
         const result = await model.generateContent(parts);
         const text = await getGeminiText(result);
         return { output_text: text };
@@ -556,6 +556,6 @@ const yamltranslator = async (input, modelName = "gemini-3-pro-preview") => {
 
 export { 
     getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer, agentAuditor,
-    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSummarizerGemini, agentAuditorGemini,
+    getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini, agentAuditorGemini,
     smartUISelector, smartScreenshotSelector, dataAnalystGemini, yamltranslator
 };

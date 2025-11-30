@@ -29,6 +29,7 @@
     "@tailwindcss/vite": "^4.1.14",
     "axios": "^1.12.2",
     "chat-super-mega-archi-requete-recontra-chido": "file:///C:/Users/rodol/development/chat-super-mega-archi-requete-recontra-chido",
+    "crypto-js": "^4.2.0",
     "dexie": "^4.2.1",
     "electron": "^38.3.0",
     "firebase": "^12.4.0",
