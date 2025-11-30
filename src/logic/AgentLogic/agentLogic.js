@@ -89,6 +89,12 @@ const agentProcess = async (history, keyId, dispatch) => {
     
     const input = history[history.length -1].content;
 
+    const fullProcessData = [];
+    const saveProcessData = async (data) => {
+        fullProcessData.push(data);
+        await addProcessData(data);
+    };
+
     dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: "", status: "pending" } });
     const agentSummarizerInput = {role: "user", content: input};
     const generalObjective = await summarizerFn(agentSummarizerInput);
@@ -98,7 +104,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     console.log("Summary of the request:", generalObjectiveText);
     
     // Guardar datos del Summarizer
-    await addProcessData({
+    await saveProcessData({
         processId,
         agentId: isGemini ? 'agentSummaryzerGemini' : 'agentSummaryzer',
         context: JSON.stringify({ userInput: input }),
@@ -120,7 +126,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: chatContextText, status: "completed" } });
         
         // Guardar datos del Chat Summarizer
-        await addProcessData({
+        await saveProcessData({
             processId,
             agentId: isGemini ? 'agentChatSumarizerGemini' : 'agentChatSumarizer',
             context: JSON.stringify({ 
@@ -184,7 +190,8 @@ const agentProcess = async (history, keyId, dispatch) => {
             dispatch,
             {currentStep: currentIteration, keyId: keyId, lastReasoning},
             historyUIStates,
-            historyScreenshots
+            historyScreenshots,
+            saveProcessData
         );
         console.log("Formatted input for agent:", formattedInput);
         historyUIStates = formattedInput.historyUI;
@@ -202,7 +209,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         };
         
         // Guardar datos del Commands Writer
-        await addProcessData({
+        await saveProcessData({
             processId,
             agentId: isGemini ? 'comandsWriterGemini' : 'comandsWriter',
             context: JSON.stringify(writerContext),
@@ -390,7 +397,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: true, status: "completed" } });
         
         // Guardar datos del Verifier
-        await addProcessData({
+        await saveProcessData({
             processId,
             agentId: isGemini ? 'agentVerifierGemini' : 'agentVerifier',
             context: JSON.stringify({
@@ -441,7 +448,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         console.log("Auditor Verdict:", actionCompleted);
         
         // Guardar datos del Auditor
-        await addProcessData({
+        await saveProcessData({
             processId,
             agentId: isGemini ? 'agentAuditorGemini' : 'agentAuditor',
             context: JSON.stringify({
@@ -490,7 +497,8 @@ const agentProcess = async (history, keyId, dispatch) => {
             content: `${statusEmoji} ${statusText}\n\n` +
                      `📋 Objetivo: ${fullObjective}\n\n` +
                      `📊 Iteraciones: ${currentIteration}/${MAX_ITERATIONS}\n\n` +
-                     `📝 Comandos ejecutados:\n${commandsHistory}`
+                     `📝 Comandos ejecutados:\n${commandsHistory}`,
+            full_process: fullProcessData
         },
         flag: "processResume"
     };
@@ -507,7 +515,8 @@ const agentProcess = async (history, keyId, dispatch) => {
     };
 };
 
-const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}, historyUI = [], historyScreenshots = []) => {
+const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}, historyUI = [], historyScreenshots = [], saveProcessData = null) => {
+    const saveData = saveProcessData || addProcessData;
     const formattedHistory = historyChanges.length === 0 
         ? "No previous actions taken yet." 
         : historyChanges.map((change, idx) => {
@@ -558,7 +567,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                 );
                 
                 // Guardar datos del Smart UI Selector (sin processId porque es auxiliar)
-                await addProcessData({
+                await saveData({
                     processId: `${keyId}-ui-selector-${Date.now()}`,
                     agentId: 'smartUISelector',
                     context: JSON.stringify({
@@ -605,7 +614,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                 );
 
                 // Guardar datos del Smart Screenshot Selector
-                await addProcessData({
+                await saveData({
                     processId: `${keyId}-screenshot-selector-${Date.now()}`,
                     agentId: 'smartScreenshotSelector',
                     context: JSON.stringify({

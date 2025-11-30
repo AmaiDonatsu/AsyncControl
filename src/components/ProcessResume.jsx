@@ -5,7 +5,7 @@ import { existsYamlScript } from '../storage/yamlScripts';
 import { idGeneration } from '../logic/utils/generations';
 import './styles/ProcessResume.css';
 
-const ProcessResume = ({ content }) => {
+const ProcessResume = ({ content, fullProcessData }) => {
     const [ isExpanded, setIsExpanded ] = useState(false);
     const [ yamlId, setYamlId ] = useState(null);
     const [ existsYaml, setExistsYaml ] = useState(false);
@@ -36,7 +36,7 @@ const ProcessResume = ({ content }) => {
         } else {
             setIsGenerating(true);
             try {
-                await generateAndSaveYaml(content);
+                await generateAndSaveYaml(content, fullProcessData);
                 setExistsYaml(true);
                 downloadYaml(yamlId);
             } catch (error) {

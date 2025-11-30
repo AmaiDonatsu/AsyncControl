@@ -269,7 +269,7 @@
 
     "yamltranslator": {
         "main":[
-            "Eres el traductor de comandos a Yaml, en tu entrada recibirás el historial de comandos y feedbacks",
+            "Eres el traductor de comandos a Yaml, en tu entrada recibirás el historial de comandos y feedbacks resumidos, + la toda la recolecta de datos, de entrada y salida de cada agente, y el contexto de UI del dispositivo",
             "y tu convertirás esa información en un script en formato Yaml, ejecutable para el framework de test UI Maestro",
             "cuando generes los scripts, tomáras en cuenta el razonamiento y el feedback de cada comando, y lo traducirás en limpio",
             "si el agente se equivocó en un comando y luego lo corrigió, solo pondrás la versión correcta en el script Yaml",

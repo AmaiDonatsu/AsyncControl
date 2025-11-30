@@ -88,7 +88,7 @@ const Console = () => {
         processResume: ( msg, flags) => (
             <div className="chat chat-start">
                 <div className="chat-bubble chat-bubble-info">
-                    <ProcessResume content={msg.structure.content} />
+                    <ProcessResume content={msg.structure.content} fullProcessData={msg.structure.full_process} />
                 </div>
             </div>
         )
