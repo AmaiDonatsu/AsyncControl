@@ -20,7 +20,9 @@ export const formatMessages = (messages) => {
         .map((msg) => {
             const message = {
                 role: msg.structure.role,
-                content: msg.structure.content
+                content: msg.structure.content,
+                flag: msg.flag,
+                full_process: msg.structure.full_process
             };
             return message;
         });
@@ -46,7 +48,8 @@ export const messageToGlobalTextStructure = (message, flag) => {
     const formattedMessage = {
         structure: {
             role: message.role,
-            content: displayContent
+            content: displayContent,
+            full_process: message.full_process
         },
         flag
     };

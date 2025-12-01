@@ -58,9 +58,12 @@ const getResponse = async (Messages, model="gpt-5") => {
         const systemMessage = systemPromts;
         systemMessage.content = agentChatPrompts;
         
+        // Sanitize messages to remove internal flags before sending to OpenAI
+        const cleanMessages = Messages.map(({ role, content }) => ({ role, content }));
+
         const response = await client.responses.create({
           model,
-          input: [systemMessage, ...Messages],
+          input: [systemMessage, ...cleanMessages],
         });
         return response;
       } catch (error) {

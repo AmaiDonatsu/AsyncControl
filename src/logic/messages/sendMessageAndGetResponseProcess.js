@@ -27,7 +27,7 @@ const onSendMessage = async (history, keyId, dispatch) => {
         history = [...history, botMsg];
         
         const messagesWithStructure = history.map((message) => {
-            const flag = message.role === "assistant" ? "botResponse" : "userMessage";
+            const flag = message.flag || (message.role === "assistant" ? "botResponse" : "userMessage");
             return messageToGlobalTextStructure(message, flag);
         });
 
@@ -213,7 +213,7 @@ const sendResponseFromHistory = async (history, dispatch) => {
         const newHistory = [...history, botMsg];
         
         const messagesWithStructure = newHistory.map((message) => {
-            const flag = message.role === "assistant" ? "botResponse" : "userMessage";
+            const flag = message.flag || (message.role === "assistant" ? "botResponse" : "userMessage");
             return messageToGlobalTextStructure(message, flag);
         });
 

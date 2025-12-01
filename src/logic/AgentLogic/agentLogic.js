@@ -40,7 +40,7 @@ const agent = async (input, messages, keyId, dispatch) => {
     let history = [...formatMessages(messages), userMessage];
 
     dispatch({ type: "chat/setMessages", payload: history.map((message) => 
-        messageToGlobalTextStructure(message, message.role === "assistant" ? "botResponse" : "userMessage"))
+        messageToGlobalTextStructure(message, message.flag || (message.role === "assistant" ? "botResponse" : "userMessage")))
     });
     //
 
