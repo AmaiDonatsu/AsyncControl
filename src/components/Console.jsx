@@ -4,7 +4,7 @@ import Settings from "./Settings";
 import Logs from "./Logs";
 import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
-import HighThinkAlert from "./resources/HighThinkAlert";
+//import HighThinkAlert from "./resources/HighThinkAlert";
 import ProcessResume from "./ProcessResume";
 import ListModal from "./resources/ListModal";
 import { useAgent } from "../logic/hooks/useAgent";
@@ -129,8 +129,9 @@ const Console = () => {
             <div className="horizontal-container">
                 <h1>Console</h1>
                 
-                <div onClick={ () => setViewSessions(!viewSessions) } style={{ cursor: 'pointer' }}> conversaciones </div>
-                <div onClick={() => setSelectedSession('default') } style={{ cursor: 'pointer' }}> nueva conversacion </div>
+                <button onClick={ () => setViewSessions(!viewSessions) } className="button-bar"> conversaciones </button>
+
+                <button onClick={() => setSelectedSession('default') } className="button-bar"> nueva conversacion </button>
                 <div className="combobox-container">
                     <ComboBox 
                         options={windows} 
@@ -139,7 +140,7 @@ const Console = () => {
                         placeholder="Select Window"
                     />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', marginLeft: '15px', color: 'var(--text-primary, #fff)' }}>
+                <div className="network-logs-toggle">
                     <input 
                         type="checkbox" 
                         id="networkLogsCheck"

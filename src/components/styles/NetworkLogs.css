@@ -1,211 +1,272 @@
+/* 1. CONTENEDOR MAESTRO (HUD FLOTANTE) */
 .network-logs-container {
-    padding: var(--spacing-md);
-    color: var(--text-primary);
-    height: 100%;
-    overflow-y: auto;
-    /* Custom Scrollbar */
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0,0,0,0.2) transparent;
+    /* Mantiene el tamaño del padre (el modal/panel lateral) */
+    height: 100%; 
+    display: flex;
+    flex-direction: column;
+    
+    /* ESTILO DE VIDRIO (Glassmorphism Overlay) */
+    /* Más translúcido para que se sienta que flota sobre la app */
+    background: rgba(255, 255, 255, 0.15);; 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    
+    /* Bordes y sombras */
+    border-left: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+    
+    padding: 20px;
+    box-sizing: border-box; /* Crucial para que el padding no rompa el height */
+    
+    color: #064e3b;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    position: relative;
+    z-index: 1000; /* Asegura que esté encima */
 }
 
-.network-logs-container::-webkit-scrollbar {
-    width: 6px;
-}
-.network-logs-container::-webkit-scrollbar-track {
-    background: transparent;
-}
-.network-logs-container::-webkit-scrollbar-thumb {
-    background-color: rgba(0,0,0,0.2);
-    border-radius: 10px;
-}
-
+/* Título compacto */
 .network-logs-title {
-    margin-bottom: var(--spacing-lg);
-    font-size: var(--font-size-xl);
-    color: var(--text-primary);
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
-    margin-top: 0;
+    margin: 0 0 16px 0;
+    font-size: 1.2rem; /* Más pequeño para ahorrar espacio */
+    font-weight: 700;
+    background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    flex-shrink: 0; /* No dejes que se aplaste */
 }
 
+/* 2. ZONA DE FILTROS (Compact Dashboard) */
 .filters-container {
-    margin-bottom: var(--spacing-lg);
-    padding: var(--spacing-md);
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    flex-shrink: 0; /* IMPORTANTE: Esto evita que los logs aplasten los filtros */
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
 }
 
 .filters-header {
-    margin-top: 0;
-    font-size: var(--font-size-lg);
-    margin-bottom: var(--spacing-md);
-    color: var(--text-primary);
+    margin: 0 0 8px 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
+/* GRIDS COMPACTOS */
 .filters-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-md);
+    display: grid;
+    /* Columnas más estrechas para que quepan más en una fila */
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); 
+    gap: 8px; /* Menos espacio entre inputs */
 }
 
 .filter-group {
     display: flex;
     flex-direction: column;
-    min-width: 140px;
-    flex: 1;
+    gap: 2px;
 }
 
+/* Etiquetas diminutas */
 .filter-label {
-    font-size: var(--font-size-xs);
-    margin-bottom: var(--spacing-xs);
-    color: var(--text-secondary);
-    font-weight: var(--font-weight-semibold);
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-left: 6px;
+    color: #059669;
     text-transform: uppercase;
+    opacity: 0.8;
 }
 
+/* Inputs Miniatura (Pill Shape) */
 .filter-input {
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.3);
-    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    padding: 4px 10px; /* Padding reducido drásticamente */
+    height: 28px;      /* Altura fija pequeña */
+    border-radius: 99px;
     outline: none;
-    transition: all var(--transition-base);
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    color: #064e3b;
+    font-size: 0.8rem;
     width: 100%;
+    box-sizing: border-box;
+    transition: all 0.2s;
 }
 
 .filter-input:focus {
-    background: rgba(255, 255, 255, 0.6);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--color-highlight), inset 0 2px 4px rgba(0,0,0,0.05);
+    background: #ffffff;
+    border-color: #34d399;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2);
 }
 
+.filter-input::placeholder {
+    color: #94a3b8;
+    font-size: 0.75rem;
+}
+
+/* Botón Clear pequeño */
 .clear-filters-btn {
-    margin-top: var(--spacing-md);
-    padding: 8px 16px;
-    background: linear-gradient(to bottom, #ff9966 0%, #ff5e62 100%);
-    border: 1px solid rgba(255,255,255,0.4);
-    border-radius: var(--radius-md);
-    color: white;
+    font-size: 0.7rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(251, 191, 36, 0.2);
+    color: #d97706;
+    border: none;
     cursor: pointer;
-    font-weight: var(--font-weight-semibold);
-    box-shadow: 0 4px 6px rgba(255, 94, 98, 0.3);
-    transition: all var(--transition-fast);
+}
+.clear-filters-btn:hover { background: rgba(251, 191, 36, 0.4); }
+
+
+/* 3. ZONA DE LOGS (SCROLL FIX) */
+/* Selector inteligente: Selecciona el último div directo del contenedor (donde están los logs) */
+.network-logs-container > div:last-child {
+    flex: 1;           /* Ocupa todo el espacio restante verticalmente */
+    min-height: 0;     /* TRUCO CSS: Permite al flex-child hacer scroll si se desborda */
+    overflow-y: auto;  /* Activa el scroll vertical */
+    
+    padding-right: 6px; /* Espacio para que el scrollbar no toque las tarjetas */
+    margin-top: 4px;
+    
+    /* Scrollbar Estilo Aero/Slim */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(16, 185, 129, 0.4) transparent;
 }
 
-.clear-filters-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 12px rgba(255, 94, 98, 0.4);
-    filter: brightness(1.05);
+/* Personalización Scrollbar Webkit (Chrome/Safari) */
+.network-logs-container > div:last-child::-webkit-scrollbar {
+    width: 5px;
+}
+.network-logs-container > div:last-child::-webkit-scrollbar-track {
+    background: transparent;
+}
+.network-logs-container > div:last-child::-webkit-scrollbar-thumb {
+    background-color: rgba(16, 185, 129, 0.4);
+    border-radius: 10px;
+}
+.network-logs-container > div:last-child::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(16, 185, 129, 0.8);
 }
 
+/* --- TARJETA DE LOG --- */
 .log-card {
-    border: 1px solid var(--glass-border);
-    margin-bottom: var(--spacing-md);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-lg);
-    background: var(--glass-bg);
-    backdrop-filter: blur(5px);
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast), background-color var(--transition-fast);
+    background: rgba(255, 255, 255, 0.5); /* Más translúcido */
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    padding: 12px; /* Menos padding para ver más logs */
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    position: relative;
+    font-size: 0.9rem;
 }
 
 .log-card:hover {
-    background: rgba(255, 255, 255, 0.5);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateX(2px); /* Pequeño movimiento a la derecha al hover */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
+/* Indicador de estado lateral */
+.log-card::before {
+    content: '';
+    position: absolute;
+    left: 4px; top: 12px; bottom: 12px;
+    width: 3px;
+    border-radius: 4px;
+    background: #cbd5e1; /* Default gris */
+}
+
+/* Header del Log */
 .log-header {
     display: flex;
-    justify-content: space-between;
-    margin-bottom: var(--spacing-sm);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    padding-bottom: var(--spacing-xs);
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
 .log-method {
-    font-weight: var(--font-weight-bold);
-    color: var(--info);
-}
-
-.log-type {
-    color: var(--secondary);
-    font-size: var(--font-size-sm);
-    background: rgba(255,255,255,0.3);
+    font-family: 'Consolas', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
     padding: 2px 6px;
+    background: #e2e8f0;
     border-radius: 4px;
+    color: #475569;
 }
 
 .log-status {
-    font-weight: var(--font-weight-bold);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 800;
 }
 
+/* Colores de estado vibrantes pero legibles */
 .log-status.success {
-    color: var(--success);
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #34d399;
 }
-
 .log-status.error {
-    color: var(--error);
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #f87171;
+    box-shadow: 0 0 8px rgba(248, 113, 113, 0.4); /* Glow de error */
 }
 
-.log-timestamp {
-    font-size: var(--font-size-xs);
-    color: var(--text-muted);
-}
+/* El hack para el indicador lateral según el hijo (Log status class) */
+/* React no pasa la clase al padre fácilmente, así que usamos el border del card si quieres, 
+   o dejamos el indicador gris neutro que queda elegante. */
 
 .log-details-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-sm);
-    margin-bottom: var(--spacing-sm);
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
+    font-size: 0.8rem;
+    color: #475569;
+    margin-bottom: 6px;
 }
 
 .log-description {
-    margin: var(--spacing-xs) 0;
-    color: var(--text-primary);
-    font-size: var(--font-size-sm);
+    font-size: 0.85rem;
+    color: #334155;
+    margin: 4px 0 12px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Cortar texto largo con ... */
 }
 
-.log-details-section {
-    margin-top: var(--spacing-sm);
-}
-
+/* Detalles JSON */
 .log-summary {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 6px;
+    margin-bottom: 2px;
     cursor: pointer;
-    color: var(--text-secondary);
-    font-size: var(--font-size-sm);
-    margin-bottom: var(--spacing-xs);
+    color: #0f766e;
     user-select: none;
-    transition: color 0.2s;
 }
-
-.log-summary:hover {
-    color: var(--primary);
-}
+.log-summary:hover { background: rgba(255,255,255,0.7); }
 
 .log-pre {
-    background: rgba(0, 0, 0, 0.03);
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-sm);
-    overflow-x: auto;
-    font-size: var(--font-size-xs);
-    border: 1px solid rgba(0,0,0,0.05);
-    color: var(--text-dark);
-    font-family: var(--font-family-mono);
+    background: #0f172a;
+    color: #a5f3fc;
+    padding: 8px;
+    border-radius: 0 0 6px 6px;
+    font-size: 0.75rem;
     margin: 0;
+    max-height: 200px;
+    overflow: auto;
 }
 
+/* MENSAJE DE "NO LOGS" */
 .no-logs-message {
     text-align: center;
-    padding: var(--spacing-xl);
-    color: var(--text-muted);
+    padding: 40px;
+    color: #64748b;
     font-style: italic;
-    background: rgba(255,255,255,0.2);
-    border-radius: var(--radius-lg);
+    opacity: 0.7;
 }

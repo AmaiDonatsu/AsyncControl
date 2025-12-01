@@ -36,8 +36,13 @@
   --accent-hover: #6ce6ee;
 
   /* ========== COLORES DE FONDO ========== */
-  --background: #d4fc79; /* Fallback */
-  --background-gradient: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+  --background: #79fc8a; /* Fallback */
+  --background-gradient: linear-gradient(
+      135deg, 
+      #84b1fa 0%,
+      #8ff4f2 50%,
+      #119d44 100%
+      );
   
   --background-dark: var(--dark-slate);
   --background-light: var(--clean-white);

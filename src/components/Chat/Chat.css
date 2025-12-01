@@ -93,36 +93,54 @@
 
 /* Marble Button Style */
 .send-button {
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: linear-gradient(to bottom, #ffb347 0%, #ffcc33 100%);
-  color: #5d4037;
-  border: 1px solid rgba(255,255,255,0.4);
-  border-radius: var(--radius-md);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-  transition: all 0.2s;
+  /* 1. Geometría y Layout */
+  width: 67px;
+  height: 67px;
+  padding: var(--spacing-lg);
+  border-radius: 50%; /* Geometría perfecta circular */
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  justify-content: center;
+  cursor: pointer;
+  
+  /* 2. LA MAGIA ÓPTICA (Capas de Fondo) */
+  /* IMPORTANTE: El orden es: [Capa Superior] , [Capa Inferior] */
+  background: 
+      /* Capa 1: Brillo Especular (El reflejo de la lámpara/sol) */
+      radial-gradient(circle at 35% 25%, rgba(255,255,255,0.95) 0%, transparent 25%),
+      
+      /* Capa 2: Cuerpo Volumétrico (Subsurface Scattering - Luz interna) */
+      radial-gradient(circle at 50% 100%, #fbbf24 0%, #d97706 100%);
+  
+  /* 3. Bordes y Sombras (Física de bordes) */
+  border: 1px solid rgba(255,255,255,0.4); /* Contención del líquido */
+  
   box-shadow: 
-      0 4px 6px rgba(255, 165, 0, 0.3),
-      inset 0 1px 0 rgba(255,255,255,0.6);
-  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+      /* Sombra Caústica (Proyección de luz coloreada en el suelo) */
+      0 6px 16px rgba(217, 119, 6, 0.4),
+      
+      /* Luz de Borde (Rim Light) - Define la curvatura superior */
+      inset 0 2px 4px rgba(255,255,255,0.6),
+      
+      /* Sombra Profunda - Da peso en la base */
+      inset 0 -4px 8px rgba(146, 64, 14, 0.2);
+
+  /* 4. Comportamiento y Texto */
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); /* Rebote elástico */
+  color: #78350f; /* Marrón oscuro para contraste cálido */
 }
 
+/* Estado Hover: La canica reacciona */
 .send-button:hover {
-  transform: translateY(-2px);
+  transform: scale(1.1) rotate(5deg); /* Se hincha y gira un poco */
   box-shadow: 
-      0 6px 12px rgba(255, 165, 0, 0.4),
-      inset 0 1px 0 rgba(255,255,255,0.6);
-  filter: brightness(1.05);
+      0 8px 20px rgba(217, 119, 6, 0.6),
+      inset 0 2px 4px rgba(255,255,255,0.8);
 }
 
+/* Estado Active: Presionar la canica */
 .send-button:active {
-  transform: translateY(0);
-  box-shadow: 
-      0 2px 4px rgba(255, 165, 0, 0.3),
-      inset 0 1px 0 rgba(255,255,255,0.6);
+  transform: scale(0.95); /* Compresión */
 }
 
 .divider {

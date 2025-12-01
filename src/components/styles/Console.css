@@ -167,3 +167,38 @@
   opacity: 0.8;
   background: rgba(86, 171, 47, 0.05);
 }
+
+.button-bar {
+  /* Gradiente vertical sutil (Blanco -> Verde pálido) */
+  background: linear-gradient(to bottom, #ffffff 0%, #9abae4 100%);
+  
+  /* Borde físico sutil */
+  border: 1px solid #dcfce7;
+  color: #0a785b;
+  
+  /* Sombra externa (elevación) + Luz interna superior (volumen) */
+  box-shadow: 
+      0 4px 6px rgba(0,0,0,0.05),
+      inset 0 1px 0 white; /* <--- EL SECRETO */
+}
+
+.aero-btn.active {
+  /* Gradiente diagonal saturado (Luz encendida) */
+  background: linear-gradient(135deg, #86efac 0%, #4ade80 100%);
+  
+  /* Texto oscuro para contraste sobre luz brillante */
+  color: #064e3b;
+  
+  /* Sombra interna para sensación de "hundido" o presionado */
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  
+  /* Borde más fuerte para definir el límite */
+  border-color: #64d38d;
+}
+
+.network-logs-toggle {
+  display: flex;
+  align-items: center;
+  margin-left: 15px;
+  color: var(--text-primary, #fff);
+}
