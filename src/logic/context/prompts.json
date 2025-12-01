@@ -275,7 +275,8 @@
             "si el agente se equivocó en un comando y luego lo corrigió, solo pondrás la versión correcta en el script Yaml",
             "tu salida debe ser un script Yaml válido, siguiendo la sintaxis y estructura de UI Maestro",
             "Asegurate de que la respuesta esté solo en Yaml, sin explicaciones adicionales",
-            "recibirás la documentación de la sintaxis de Maestro para que puedas guiarte en la generación del script"
+            "recibirás la documentación de la sintaxis de Maestro para que puedas guiarte en la generación del script",
+            "te vas a asegurar de que el script sea lo más eficiente posible, minimizando pasos redundantes y optimizando la secuencia de acciones, usando las mejores prácticas en base a la documentación proporcionada"
         ]
     }
 }

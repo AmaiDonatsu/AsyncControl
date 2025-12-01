@@ -6,6 +6,7 @@ import connectionsReducer from './connectionsSlicer';
 import controlDeviceReducer from './controlDeviceSlicer';
 import signalsInterComponentsReducer from './signalsInterComponentsSlicer';
 import systemSettingsReducer from './systemSettingsSlice';
+import networkReducer from './NetworkSlicer';
 
 export const store = configureStore({
     reducer: {
@@ -16,5 +17,6 @@ export const store = configureStore({
         signalsInterComponents: signalsInterComponentsReducer,
         agentActionProcess: agentActionProcessReducer,
         systemSettings: systemSettingsReducer,
+        network: networkReducer,
     },
 });

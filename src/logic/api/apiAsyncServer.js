@@ -1,5 +1,7 @@
 import axios from "axios";
 import { auth } from "../../firebase/config";
+import { store } from "../redux/store";
+import { addLog, updateLog } from "../redux/NetworkSlicer";
 
 const API_BACKEND_URL = import.meta.env.VITE_API_BACKEND_URL || "http://127.0.0.1:8000";
 const DEBUG = import.meta.env.VITE_DEBUG === 'true';
@@ -46,6 +48,40 @@ apiClient.interceptors.response.use(
     }
 );
 
+const logRequest = async (description, type, method, payload, requestFn) => {
+    const logId = `log-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const timestamp = new Date().toISOString();
+    
+    store.dispatch(addLog({
+        logId,
+        method,
+        description,
+        keyId: null,
+        payload: JSON.stringify(payload),
+        response: null,
+        status: "pending",
+        timestamp,
+        type
+    }));
+
+    try {
+        const response = await requestFn();
+        store.dispatch(updateLog({
+            logId,
+            response: JSON.stringify(response),
+            status: "completed"
+        }));
+        return response;
+    } catch (error) {
+        store.dispatch(updateLog({
+            logId,
+            response: JSON.stringify({ error: error.message }),
+            status: "error"
+        }));
+        throw error;
+    }
+};
+
 /**
  * getAuthToken - Get the Firebase authentication token of the current user
  * @returns {Promise<string>} Authentication token
@@ -66,13 +102,15 @@ const getAuthToken = async () => {
  * @throws {Error} If there is an error in the request or no authentication
  */
 const getReservedKeys = async () => {
-    try {
-        const response = await apiClient.get("/keys/get_reserved_keys");
-        return response.data;
-    } catch (error) {
-        console.error("Error fetching reserved keys:", error);
-        throw error;
-    }
+    return logRequest("Obtener Keys Reservadas", "BackendRequest", "GET", {}, async () => {
+        try {
+            const response = await apiClient.get("/keys/get_reserved_keys");
+            return response.data;
+        } catch (error) {
+            console.error("Error fetching reserved keys:", error);
+            throw error;
+        }
+    });
 };
 
 function nombreArchivo() {
@@ -93,20 +131,22 @@ function nombreArchivo() {
 
 
 const postImageFrame = async (frameBlob) => {
-    try {
-        const formData = new FormData();
-        formData.append("file", frameBlob, nombreArchivo());
+    return logRequest("Subir Frame de Imagen", "BackendRequest", "POST", { size: frameBlob.size }, async () => {
+        try {
+            const formData = new FormData();
+            formData.append("file", frameBlob, nombreArchivo());
 
-        const response = await apiClient.post("/files/upload-image", formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        });
-        return response.data;
-    } catch (error) {
-        console.error("Error posting image frame:", error);
-        throw error;
-    }
+            const response = await apiClient.post("/files/upload-image", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+            return response.data;
+        } catch (error) {
+            console.error("Error posting image frame:", error);
+            throw error;
+        }
+    });
 };
 
 /**
@@ -118,36 +158,42 @@ const postImageFrame = async (frameBlob) => {
  * @throws {Error} Si hay un error al obtener la URL
  */
 const getSignedImageUrl = async (filename, expiresIn = 3600) => {
-    try {
-        const response = await apiClient.get(`/files/get-signed-url/${filename}`, {
-            params: { expires_in: expiresIn }
-        });
-        return response.data.signed_url;
-    } catch (error) {
-        console.error("Error getting signed URL:", error);
-        throw error;
-    }
+    return logRequest("Obtener URL Firmada (Temp)", "BackendRequest", "GET", { filename, expiresIn }, async () => {
+        try {
+            const response = await apiClient.get(`/files/get-signed-url/${filename}`, {
+                params: { expires_in: expiresIn }
+            });
+            return response.data.signed_url;
+        } catch (error) {
+            console.error("Error getting signed URL:", error);
+            throw error;
+        }
+    });
 };
 
 const getFrameSignedUrl = async (filename) => {
-    try {
-        const response = await apiClient.get(`/files/${filename}/signed-url`);
-        return `${API_BACKEND_URL}${response.data.signedUrl}`;
-    } catch (error) {
-        console.error("Error getting frame signed URL:", error);
-        //throw error;
-    }
+    return logRequest("Obtener URL Firmada de Frame", "BackendRequest", "GET", { filename }, async () => {
+        try {
+            const response = await apiClient.get(`/files/${filename}/signed-url`);
+            return `${API_BACKEND_URL}${response.data.signedUrl}`;
+        } catch (error) {
+            console.error("Error getting frame signed URL:", error);
+            //throw error;
+        }
+    });
 };
 
 // 
 const executeCommand = async (route, command) => {
-    try {
-        const response = await apiClient.post(`/device/${route}`, { command });
-        return response.data;
-    } catch (error) {
-        console.error("Error sending command to API:", error);
-        throw error;
-    }
+    return logRequest(`Ejecutar Comando: ${route}`, "BackendRequest", "POST", { route, command }, async () => {
+        try {
+            const response = await apiClient.post(`/device/${route}`, { command });
+            return response.data;
+        } catch (error) {
+            console.error("Error sending command to API:", error);
+            throw error;
+        }
+    });
 };
 
 export { getReservedKeys, getAuthToken, apiClient, postImageFrame, getFrameSignedUrl, executeCommand };
