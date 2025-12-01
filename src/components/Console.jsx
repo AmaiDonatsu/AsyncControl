@@ -11,6 +11,7 @@ import { useAgent } from "../logic/hooks/useAgent";
 import { getAllSessions, getMessagesBySession, addMessage, clearAllSessions } from "../storage/chats";
 import "./styles/Console.css";
 import ReactMarkdown from 'react-markdown';
+import NetworkLogs from "./NetworkLogs";
 
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useRef } from "react";
@@ -19,6 +20,7 @@ const Console = () => {
     const dispatch = useDispatch();
     const { runAgent } = useAgent();
     const [windowSelected, setWindowSelected] = useState("chat");
+    const [ showNetworkLogs, setShowNetworkLogs ] = useState(false);
     const [showHighThinkAlert, setShowHighThinkAlert] = useState(false);
     const [sessions, setSessions] = useState([]);
     const [selectedSession, setSelectedSession] = useState('default');
@@ -127,8 +129,8 @@ const Console = () => {
             <div className="horizontal-container">
                 <h1>Console</h1>
                 
-                <div onClick={ () => setViewSessions(!viewSessions) }> conversaciones </div>
-                <div onClick={() => setSelectedSession('default') }> nueva conversacion </div>
+                <div onClick={ () => setViewSessions(!viewSessions) } style={{ cursor: 'pointer' }}> conversaciones </div>
+                <div onClick={() => setSelectedSession('default') } style={{ cursor: 'pointer' }}> nueva conversacion </div>
                 <div className="combobox-container">
                     <ComboBox 
                         options={windows} 
@@ -136,6 +138,16 @@ const Console = () => {
                         onChange={setWindowSelected} 
                         placeholder="Select Window"
                     />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', marginLeft: '15px', color: 'var(--text-primary, #fff)' }}>
+                    <input 
+                        type="checkbox" 
+                        id="networkLogsCheck"
+                        checked={showNetworkLogs} 
+                        onChange={(e) => setShowNetworkLogs(e.target.checked)} 
+                        style={{ marginRight: '8px', cursor: 'pointer' }}
+                    />
+                    <label htmlFor="networkLogsCheck" style={{ cursor: 'pointer', fontSize: '0.9em' }}>Net Logs</label>
                 </div>
             </div>
             
@@ -146,7 +158,7 @@ const Console = () => {
                 ))}
             </div>
 
-            {showHighThinkAlert && <HighThinkAlert />}
+            {/*showHighThinkAlert && <HighThinkAlert />/*/}
             
             {viewSessions && (
                 <ListModal 
@@ -163,6 +175,55 @@ const Console = () => {
             {windowSelected === "chat" && <Chat messages={messages} onSendMessage={handleSendMessage} flags={flags} isTyping={isTyping}/> }
             {windowSelected === "logs" && <Logs />}
             {windowSelected === "settings" && <Settings />}
+
+            {showNetworkLogs && (
+                <div style={{
+                    position: 'absolute',
+                    top: '70px',
+                    right: 0,
+                    bottom: 0,
+                    width: '35%',
+                    minWidth: '320px',
+                    maxWidth: '500px',
+                    background: 'rgba(255, 255, 255, 0.6)',
+                    borderLeft: '1px solid rgba(255, 255, 255, 0.8)',
+                    zIndex: 2000,
+                    overflowY: 'hidden',
+                    boxShadow: '-5px 0 32px rgba(0, 0, 0, 0.1)',
+                    backdropFilter: 'blur(20px)',
+                    display: 'flex',
+                    flexDirection: 'column'
+                }}>
+                    <div style={{ 
+                        padding: '10px', 
+                        display: 'flex', 
+                        justifyContent: 'flex-end', 
+                        background: 'rgba(255,255,255,0.3)', 
+                        borderBottom: '1px solid rgba(255,255,255,0.5)'
+                    }}>
+                        <button 
+                            onClick={() => setShowNetworkLogs(false)}
+                            style={{
+                                background: 'transparent',
+                                border: 'none',
+                                color: 'var(--text-secondary)',
+                                cursor: 'pointer',
+                                fontSize: '1.2em',
+                                padding: '5px',
+                                transition: 'color 0.2s'
+                            }}
+                            title="Close Logs"
+                            onMouseEnter={(e) => e.target.style.color = 'var(--error)'}
+                            onMouseLeave={(e) => e.target.style.color = 'var(--text-secondary)'}
+                        >
+                            ✕
+                        </button>
+                    </div>
+                    <div style={{ flex: 1, overflow: 'hidden' }}>
+                        <NetworkLogs />
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

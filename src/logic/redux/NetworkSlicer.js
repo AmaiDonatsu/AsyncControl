@@ -6,7 +6,7 @@ const initialState = {
 // object keys: logId, method, description, keyId, payload, response, status, timestamp, type: server || IArequest
 
 const networkSlice = createSlice(
-    {
+    { 
         name: 'network',
         initialState,
         reducers: {
