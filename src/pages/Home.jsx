@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux';
 import AwaitingAlert from '../components/AwaitingAlert';
 import Console from '../components/Console';
 import Monitor from '../components/Monitor';
+import Slider from '../components/resources/Slider';
 import './styles/Home.css';
 
 import { getReservedKeys } from '../logic/api/apiAsyncServer';
@@ -13,6 +14,7 @@ import { getReservedKeys } from '../logic/api/apiAsyncServer';
 const Home = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [space, setSpace] = useState(50);
   const dispatch = useDispatch();
 
   const reservedKeys = useSelector(state => state.keys.reservedKeys || []);
@@ -21,6 +23,10 @@ const Home = () => {
   const handleSelectKey = (key, index) => {
     console.log('Selected Key:', key);
     console.log('Selected Index:', index);
+  };
+
+  const handleSliderChange = (value) => {
+    setSpace(value * 100);
   };
 
   useEffect(() => {
@@ -41,17 +47,22 @@ const Home = () => {
 
   return (
     <div className="home-container">
-      <div className="monitor-section">
+      <div className="monitor-section" style={{ flex: `0 0 ${space}%` }}>
         <Monitor keys={reservedKeys} onSelect={handleSelectKey} />
       </div>
-      <div className="console-section">
+      <div className="console-section" style={{ flex: `0 0 ${100 - space}%` }}>
         <Console />
       </div>
-      <div className="notifications-container">
+      <div className="notifications-container" >
         {awaitingActions && awaitingActions.length > 0 && awaitingActions.map((item) => (
           item.awaiting && <AwaitingAlert key={item.keyId} connectionId={item.keyId} />
         ))}
       </div>
+
+      <div className="slider-container">
+        <Slider step={0.001} min={0} max={1} value={space / 100} onChange={(value) => handleSliderChange(value)} />
+      </div>
+
     </div>
   );
 };

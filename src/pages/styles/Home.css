@@ -8,6 +8,7 @@
   /* Background is now handled by body in global.css */
   overflow: hidden;
   color: var(--text-primary);
+  position: relative;
 }
 
 /* Shared Glass Panel Styles */
@@ -41,16 +42,16 @@
 }
 
 .monitor-section {
-  flex: 0 0 380px;
+  /*flex: 0 0 380px;*/
   min-width: 320px;
-  max-width: 450px;
+  /*max-width: 450px;*/
   display: flex;
   flex-direction: column;
 }
 
 .console-section {
-  flex: 1;
-  min-width: 0;
+  /*flex: 1;*/
+  min-width: 320px;
   display: flex;
   flex-direction: column;
 }
@@ -64,6 +65,22 @@
   gap: 10px;
   z-index: 1000;
   pointer-events: none;
+}
+
+.slider-container {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  box-sizing: border-box;
+  z-index: 100;
+  pointer-events: auto;
 }
 
 /* Responsive */
