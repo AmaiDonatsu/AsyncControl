@@ -13,6 +13,7 @@ const Monitor = ({ keys, onSelect }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [keySelected, setKeySelected] = useState(null);
     const [authToken, setAuthToken] = useState(null);
+    const [isListExpanded, setIsListExpanded] = useState(true);
     const dispatch = useDispatch();
     const { user } = useAuth();
     const activeConnections = useSelector(state => state.connections.activeConnections || []);
@@ -134,18 +135,24 @@ const Monitor = ({ keys, onSelect }) => {
                 />
             </div>
 
-            <ul className="monitor-list">
-                {filteredKeys && Array.isArray(filteredKeys) && filteredKeys.length > 0 ? filteredKeys.map((key, index) => (
-                    <li 
-                        key={index} 
-                        className={`monitor-item ${keySelected?.id === key.id ? 'active' : ''}`}
-                        onClick={() => handleSelect(key, index)}
-                    >
-                        <span className={`status-indicator ${keyIsConnected(key) ? 'connected' : ''}`}></span>
-                        {key.device}
-                    </li>
-                )) : <li className="monitor-item empty">No reserved keys found.</li>}
-            </ul>
+            <div className="monitor-list-container">
+                <ul className={`monitor-list ${isListExpanded ? 'expanded' : 'collapsed'}`}>
+                    {filteredKeys && Array.isArray(filteredKeys) && filteredKeys.length > 0 ? filteredKeys.map((key, index) => (
+                        <li 
+                            key={index} 
+                            className={`monitor-item ${keySelected?.id === key.id ? 'active' : ''}`}
+                            onClick={() => handleSelect(key, index)}
+                        >
+                            <span className={`status-indicator ${keyIsConnected(key) ? 'connected' : ''}`}></span>
+                            {key.device}
+                        </li>
+                    )) : <li className="monitor-item empty">No reserved keys found.</li>}
+                </ul>
+                <div className="monitor-list-toggle" onClick={() => setIsListExpanded(!isListExpanded)}>
+                    <span className="toggle-icon">{isListExpanded ? '▼' : '▶'}</span>
+                    <span className="toggle-text">{isListExpanded ? 'Hide Devices' : 'Show Devices'}</span>
+                </div>
+            </div>
             
             
             {keySelected && (<div className="monitor-view-area">

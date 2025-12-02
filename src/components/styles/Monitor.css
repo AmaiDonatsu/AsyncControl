@@ -49,6 +49,13 @@
 }
 
 /* Keys List */
+.monitor-list-container {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: calc(100% - var(--spacing-md));
+}
+
 .monitor-list {
   list-style-type: none;
   padding: var(--spacing-sm);
@@ -57,6 +64,16 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-height: 300px;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+}
+
+.monitor-list.collapsed {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0;
 }
 
 .monitor-item {
@@ -96,6 +113,39 @@
 .status-indicator.connected {
   background-color: var(--success);
   box-shadow: 0 0 8px var(--success), inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* Monitor List Toggle */
+.monitor-list-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  user-select: none;
+}
+
+.monitor-list-toggle:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.toggle-icon {
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.toggle-text {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-weight: var(--font-weight-medium);
 }
 
 /* Monitor View Area (Stream & Controls) */
