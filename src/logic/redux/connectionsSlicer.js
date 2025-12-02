@@ -41,7 +41,7 @@ const connectionsSlice = createSlice({
       state.loadingConnections.push(action.payload);
     },
     frameReceived: (state, action) => {
-      const { keyId, frame, blob, size, timestamp } = action.payload;
+      const { keyId, frame, blob, size, timestamp, width, height } = action.payload;
       
       // avoid memory leaks
       if (state.frames[keyId]?.url) {
@@ -50,10 +50,14 @@ const connectionsSlice = createSlice({
       
       state.frames[keyId] = {
         url: frame,
-        blob: blob
+        blob: blob,
+        width: width,
+        height: height
       };
       state.frameStatus[keyId] = {
         size,
+        width,
+        height,
         lastUpdate: timestamp
       };
     },

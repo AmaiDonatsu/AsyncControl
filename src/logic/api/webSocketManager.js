@@ -4,6 +4,25 @@ class WebSocketManager {
     this.pendingRequests = new Map(); // Para almacenar callbacks de peticiones pendientes
   }
 
+  getImageDimensions(blob) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve({ width: img.width, height: img.height });
+      };
+      
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve({ width: 0, height: 0 });
+      };
+      
+      img.src = url;
+    });
+  }
+
   connect(keyId, url, dispatch) {
     if (this.connections.has(keyId)) {
       console.log(`Ya existe conexión para ${keyId}`);
@@ -69,15 +88,19 @@ class WebSocketManager {
         const blob = new Blob([bytes], { type: 'image/jpeg' });
         const imageUrl = URL.createObjectURL(blob);
         
-        dispatch({ 
-          type: "connections/frameReceived", 
-          payload: { 
-            keyId, 
-            frame: imageUrl,
-            blob: blob, // Guardar el blob también
-            size: event.data.byteLength,
-            timestamp: Date.now()
-          }
+        this.getImageDimensions(blob).then(({ width, height }) => {
+          dispatch({ 
+            type: "connections/frameReceived", 
+            payload: { 
+              keyId, 
+              frame: imageUrl,
+              blob: blob,
+              size: event.data.byteLength,
+              width: width,
+              height: height,
+              timestamp: Date.now()
+            }
+          });
         });
       }
       // Si es Blob
@@ -85,15 +108,19 @@ class WebSocketManager {
         console.log(`🖼️ Frame Blob recibido: ${event.data.size} bytes`);
         const imageUrl = URL.createObjectURL(event.data);
         
-        dispatch({ 
-          type: "connections/frameReceived", 
-          payload: { 
-            keyId, 
-            frame: imageUrl,
-            blob: event.data,
-            size: event.data.size,
-            timestamp: Date.now()
-          }
+        this.getImageDimensions(event.data).then(({ width, height }) => {
+          dispatch({ 
+            type: "connections/frameReceived", 
+            payload: { 
+              keyId, 
+              frame: imageUrl,
+              blob: event.data,
+              size: event.data.size,
+              width: width,
+              height: height,
+              timestamp: Date.now()
+            }
+          });
         });
       }
     };
