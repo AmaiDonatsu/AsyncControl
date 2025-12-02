@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import "./styles/NetworkLogs.css";
 
-const NetworkLogs = () => {
+const NetworkLogs = ({ onClose }) => {
     const [filters, setFilters] = useState({});
+    const [showFilters, setShowFilters] = useState(false);
     const objectsKeys = ["logId", "method", "description", "keyId", "payload", "response", "status", "timestamp", "type"];
     const networkLogs = useSelector((state) => state.network.logs);
 
@@ -65,8 +66,24 @@ const NetworkLogs = () => {
 
     return(
         <div className="network-logs-container">
-            <h2 className="network-logs-title">Network Logs</h2>
+            <div className="network-logs-header-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <h2 className="network-logs-title">Network Logs</h2>
+                    <button 
+                        className={`filter-toggle-btn ${showFilters ? 'active' : ''}`}
+                        onClick={() => setShowFilters(!showFilters)}
+                    >
+                        Filters {showFilters ? '▲' : '▼'}
+                    </button>
+                </div>
+                {onClose && (
+                    <button onClick={onClose} className="close-logs-btn" title="Close">
+                        ✕
+                    </button>
+                )}
+            </div>
 
+            {showFilters && (
             <div className="filters-container">
                 <h3 className="filters-header">Filters</h3>
                 <div className="filters-grid">
@@ -92,6 +109,7 @@ const NetworkLogs = () => {
                     </button>
                 )}
             </div>
+            )}
 
             <div>
                 { filteredLogs && Array.isArray(filteredLogs) && filteredLogs.length > 0 ? 

@@ -195,34 +195,7 @@ const Console = () => {
                     display: 'flex',
                     flexDirection: 'column'
                 }}>
-                    <div style={{ 
-                        padding: '10px', 
-                        display: 'flex', 
-                        justifyContent: 'flex-end', 
-                        background: 'rgba(255,255,255,0.3)', 
-                        borderBottom: '1px solid rgba(255,255,255,0.5)'
-                    }}>
-                        <button 
-                            onClick={() => setShowNetworkLogs(false)}
-                            style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: 'var(--text-secondary)',
-                                cursor: 'pointer',
-                                fontSize: '1.2em',
-                                padding: '5px',
-                                transition: 'color 0.2s'
-                            }}
-                            title="Close Logs"
-                            onMouseEnter={(e) => e.target.style.color = 'var(--error)'}
-                            onMouseLeave={(e) => e.target.style.color = 'var(--text-secondary)'}
-                        >
-                            ✕
-                        </button>
-                    </div>
-                    <div style={{ flex: 1, overflow: 'hidden' }}>
-                        <NetworkLogs />
-                    </div>
+                    <NetworkLogs onClose={() => setShowNetworkLogs(false)} />
                 </div>
             )}
         </div>

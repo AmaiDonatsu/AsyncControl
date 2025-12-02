@@ -1,5 +1,6 @@
 /* 1. CONTENEDOR MAESTRO (HUD FLOTANTE) */
 .network-logs-container {
+    padding: 10px;
     /* Mantiene el tamaño del padre (el modal/panel lateral) */
     height: 100%; 
     display: flex;
@@ -7,32 +8,87 @@
     
     /* ESTILO DE VIDRIO (Glassmorphism Overlay) */
     /* Más translúcido para que se sienta que flota sobre la app */
-    background: rgba(255, 255, 255, 0.15);; 
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0);
+    
+    
     
     /* Bordes y sombras */
     border-left: 1px solid rgba(255, 255, 255, 0.8);
     box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
     
-    padding: 20px;
+    /*padding: 20px;*/
     box-sizing: border-box; /* Crucial para que el padding no rompa el height */
     
-    color: #064e3b;
     font-family: 'Segoe UI', system-ui, sans-serif;
     position: relative;
     z-index: 1000; /* Asegura que esté encima */
 }
 
+/* Header Row para Título y Botón Cerrar */
+.network-logs-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 16px 0;
+    flex-shrink: 0;
+}
+
 /* Título compacto */
 .network-logs-title {
-    margin: 0 0 16px 0;
+    margin: 0; /* El margen lo maneja el header-row */
     font-size: 1.2rem; /* Más pequeño para ahorrar espacio */
     font-weight: 700;
     background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    flex-shrink: 0; /* No dejes que se aplaste */
+}
+
+/* Botón Cerrar */
+.close-logs-btn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-logs-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+/* Botón Toggle Filters */
+.filter-toggle-btn {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #064e3b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.filter-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.6);
+    transform: translateY(-1px);
+}
+
+.filter-toggle-btn.active {
+    background: #10b981;
+    color: white;
+    border-color: #059669;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
 }
 
 /* 2. ZONA DE FILTROS (Compact Dashboard) */
