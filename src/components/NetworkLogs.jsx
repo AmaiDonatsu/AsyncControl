@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
+import { successOrFailure } from "../logic/utils/responsesProcess";
 import "./styles/NetworkLogs.css";
 
 const NetworkLogs = ({ onClose }) => {
@@ -30,7 +31,7 @@ const NetworkLogs = ({ onClose }) => {
     });
 
     const Log = ({ log }) => {
-        const statusClass = log.status >= 400 ? "error" : "success";
+        const statusClass = successOrFailure(log.status);
         
         return (
             <div className="log-card">
