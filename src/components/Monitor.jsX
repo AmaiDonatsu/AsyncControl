@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../context/AuthContext';
 import wsManager from '../logic/api/webSocketManager';
 import StreamViewer from './StreamViewer/StreamViewer.jsx';
+import Skeleton from './resources/Skeleton.jsx';
 import { getActualFrame } from '../logic/messages/sendMessageAndGetResponseProcess.js';
 
 import "./styles/Monitor.css";
@@ -178,7 +179,8 @@ const Monitor = ({ keys, onSelect }) => {
                     
                 ) : keyIsConnectedLoading(keySelected) ? (
                     <div className="connection-state">
-                        <span className="loading-indicator">Connecting to {keySelected.device}...</span>
+                        <Skeleton variant="skeleton-circular" width="200px" height="24px" className="skeleton-loading" />
+                        <div className="loading-indicator">Connecting...</div>
                     </div>
                 ) : (
                     <div className="connection-state">
