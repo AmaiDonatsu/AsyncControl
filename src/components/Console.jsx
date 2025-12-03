@@ -12,7 +12,7 @@ import { getAllSessions, getMessagesBySession, addMessage, clearAllSessions } fr
 import "./styles/Console.css";
 import ReactMarkdown from 'react-markdown';
 import NetworkLogs from "./NetworkLogs";
-
+import Navbar from "./resources/Navbar";
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useRef } from "react";
 
@@ -126,12 +126,12 @@ const Console = () => {
 
     return (
         <div className="container">
-            <div className="horizontal-container">
+            <Navbar className="console-navbar">
                 <h1>Console</h1>
                 
-                <button onClick={ () => setViewSessions(!viewSessions) } className="button-bar"> conversaciones </button>
+                <button onClick={ () => setViewSessions(!viewSessions) } className="btn btn--frutiger btn--sm"> conversaciones </button>
 
-                <button onClick={() => setSelectedSession('default') } className="button-bar"> nueva conversacion </button>
+                <button onClick={() => setSelectedSession('default') } className="btn btn--frutiger btn--sm"> nueva conversacion </button>
                 <div className="combobox-container">
                     <ComboBox 
                         options={windows} 
@@ -150,7 +150,7 @@ const Console = () => {
                     />
                     <label htmlFor="networkLogsCheck" style={{ cursor: 'pointer', fontSize: '0.9em' }}>Net Logs</label>
                 </div>
-            </div>
+            </Navbar>
             
             {/* Agent Status Cards */}
             <div className="agent-status-container">

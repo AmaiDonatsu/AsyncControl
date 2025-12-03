@@ -1,0 +1,54 @@
+.navbar-container {
+  /* 1. Posicionamiento y Layout */
+  position: fixed; /* Para que flote sobre el contenido al hacer scroll */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  box-sizing: border-box;
+  z-index: 1000;
+
+  /* 2. El Efecto "Aero Glass" (Fondo Traslúcido y Blur) */
+  /* El backdrop-filter es lo que crea ese efecto de vidrio esmerilado real */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); /* Soporte para Safari */
+  
+  /* 3. El Gradiente Frutiger (Cielo a Océano) */
+  background: var(--background-gradient-navbar);
+
+  /* 4. La Cuadrícula (Grid) Técnica */
+  /* Usamos gradientes lineales repetitivos para dibujar líneas sin usar imágenes */
+  background-image: 
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 30px 30px; /* Tamaño de los cuadros */
+  background-position: center;
+
+  /* 5. Volumetría y Brillo (Gloss) */
+  /* Borde inferior sutil para definir el límite */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  
+  /* Sombras complejas para dar efecto 3D "gelatinoso" */
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), /* Brillo especular superior (luz cenital) */
+    0 4px 30px rgba(0, 0, 0, 0.1);          /* Sombra suave proyectada hacia abajo */
+
+  /* Tipografía acorde al estilo */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Muy época Windows 7 */
+  color: #005678; /* Azul oscuro para contraste, típico de este estilo */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); /* "Engraving" inverso para que el texto parezca flotar */
+  
+  transition: all 0.3s ease;
+}
+
+/* Efecto Hover: Más brillo cuando pasas el mouse por la navbar */
+.navbar-container:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* Aclara un poco el fondo */
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 40px rgba(0, 162, 255, 0.2); /* Resplandor azulado */
+}

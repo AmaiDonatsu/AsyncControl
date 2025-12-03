@@ -44,6 +44,11 @@
       #8ff4f2 50%,
       #119d44 100%
       );
+  --background-gradient-navbar: linear-gradient(
+      to bottom,
+      var(--fresh-green) 0%,
+      var(--leaf-green) 100%,
+  );
   
   --background-dark: var(--dark-slate);
   --background-light: var(--clean-white);
@@ -78,6 +83,12 @@
   --border-light: var(--glass-border);
   --border-medium: rgba(44, 62, 80, 0.2);
   --border-dark: rgba(44, 62, 80, 0.5);
+
+  /* Extra Colors for Specific Effects */
+  --frutiger-glass: rgba(255, 255, 255, 0.65);
+  --frutiger-gradient-top: rgba(200, 245, 255, 0.4);
+  --frutiger-gradient-bottom: rgba(0, 160, 255, 0.2);
+  --grid-line: rgba(255, 255, 255, 0.863);
 
   /* ========== ESPACIADOS ========== */
   --spacing-xs: 0.25rem;   /* 4px */
