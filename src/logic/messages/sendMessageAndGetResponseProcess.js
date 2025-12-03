@@ -17,7 +17,9 @@ const onSendMessage = async (history, keyId, dispatch) => {
     const responseFn = isGemini ? getResponseGemini : getResponse;
 
     try {
-        const aiResponse = await responseFn(history);
+        // Clean history of internal properties like full_process or flag before sending to AI
+        const cleanHistory = history.map(({ role, content }) => ({ role, content }));
+        const aiResponse = await responseFn(cleanHistory);
         const aiContent = aiResponse.output_text;
         const botMsg = {
             role: "assistant",
@@ -203,7 +205,9 @@ const sendResponseFromHistory = async (history, dispatch) => {
     const responseFn = isGemini ? getResponseGemini : getResponse;
 
     try {
-        const aiResponse = await responseFn(history);
+        // Clean history of internal properties like full_process or flag before sending to AI
+        const cleanHistory = history.map(({ role, content }) => ({ role, content }));
+        const aiResponse = await responseFn(cleanHistory);
         const aiContent = aiResponse.output_text;
         const botMsg = {
             role: "assistant",
