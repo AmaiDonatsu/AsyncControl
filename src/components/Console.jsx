@@ -178,23 +178,7 @@ const Console = () => {
             {windowSelected === "settings" && <Settings />}
 
             {showNetworkLogs && (
-                <div style={{
-                    position: 'absolute',
-                    top: '70px',
-                    right: 0,
-                    bottom: 0,
-                    width: '35%',
-                    minWidth: '320px',
-                    maxWidth: '500px',
-                    background: 'rgba(255, 255, 255, 0.6)',
-                    borderLeft: '1px solid rgba(255, 255, 255, 0.8)',
-                    zIndex: 2000,
-                    overflowY: 'hidden',
-                    boxShadow: '-5px 0 32px rgba(0, 0, 0, 0.1)',
-                    backdropFilter: 'blur(20px)',
-                    display: 'flex',
-                    flexDirection: 'column'
-                }}>
+                <div className="network-logs-panel">
                     <NetworkLogs onClose={() => setShowNetworkLogs(false)} />
                 </div>
             )}

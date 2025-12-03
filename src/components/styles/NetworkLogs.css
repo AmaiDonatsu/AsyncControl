@@ -1,27 +1,14 @@
 /* 1. CONTENEDOR MAESTRO (HUD FLOTANTE) */
 .network-logs-container {
     padding: 10px;
-    /* Mantiene el tamaño del padre (el modal/panel lateral) */
     height: 100%; 
     display: flex;
     flex-direction: column;
-    
-    /* ESTILO DE VIDRIO (Glassmorphism Overlay) */
-    /* Más translúcido para que se sienta que flota sobre la app */
-    background: rgba(255, 255, 255, 0);
-    
-    
-    
-    /* Bordes y sombras */
-    border-left: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
-    
-    /*padding: 20px;*/
-    box-sizing: border-box; /* Crucial para que el padding no rompa el height */
-    
+    /* Background y bordes manejados por .network-logs-panel en Console.css */
+    background: transparent;
+    box-sizing: border-box;
     font-family: 'Segoe UI', system-ui, sans-serif;
     position: relative;
-    z-index: 1000; /* Asegura que esté encima */
 }
 
 /* Header Row para Título y Botón Cerrar */
@@ -35,19 +22,20 @@
 
 /* Título compacto */
 .network-logs-title {
-    margin: 0; /* El margen lo maneja el header-row */
-    font-size: 1.2rem; /* Más pequeño para ahorrar espacio */
+    margin: 0;
+    font-size: 1.2rem;
     font-weight: 700;
-    background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    /* Color primario del texto */
+    color: var(--text-primary, #fff);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
 }
 
 /* Botón Cerrar */
 .close-logs-btn {
     background: transparent;
     border: none;
-    color: #64748b;
+    color: var(--text-primary, #fff);
+    opacity: 0.7;
     font-size: 1.2rem;
     cursor: pointer;
     padding: 4px 8px;
@@ -59,19 +47,20 @@
 }
 
 .close-logs-btn:hover {
-    background: rgba(239, 68, 68, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 1;
     color: #ef4444;
 }
 
 /* Botón Toggle Filters */
 .filter-toggle-btn {
-    background: rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 6px;
     padding: 4px 10px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #064e3b;
+    color: var(--text-primary, #fff);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -80,26 +69,25 @@
 }
 
 .filter-toggle-btn:hover {
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.25);
     transform: translateY(-1px);
 }
 
 .filter-toggle-btn.active {
-    background: #10b981;
-    color: white;
-    border-color: #059669;
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
 }
 
 /* 2. ZONA DE FILTROS (Compact Dashboard) */
 .filters-container {
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(0, 0, 0, 0.2);
     border-radius: 16px;
     padding: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    flex-shrink: 0; /* IMPORTANTE: Esto evita que los logs aplasten los filtros */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
     margin-bottom: 16px;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
 }
 
 .filters-header {
@@ -108,7 +96,8 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: #64748b;
+    color: var(--text-primary, #ccc);
+    opacity: 0.8;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -117,9 +106,8 @@
 /* GRIDS COMPACTOS */
 .filters-grid {
     display: grid;
-    /* Columnas más estrechas para que quepan más en una fila */
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); 
-    gap: 8px; /* Menos espacio entre inputs */
+    gap: 8px;
 }
 
 .filter-group {
@@ -133,66 +121,64 @@
     font-size: 0.65rem;
     font-weight: 700;
     margin-left: 6px;
-    color: #059669;
+    color: var(--primary-dark); 
     text-transform: uppercase;
-    opacity: 0.8;
+    opacity: 0.9;
 }
 
 /* Inputs Miniatura (Pill Shape) */
 .filter-input {
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    padding: 4px 10px; /* Padding reducido drásticamente */
-    height: 28px;      /* Altura fija pequeña */
+    background: rgba(16, 16, 16, 0.574);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px 10px;
+    height: 28px;
     border-radius: 99px;
     outline: none;
-    color: #064e3b;
+    color: var(--clean-white, --text-secondary);
     font-size: 0.8rem;
     width: 100%;
     box-sizing: border-box;
+    font-family: 'Consolas', monospace;
     transition: all 0.2s;
 }
 
 .filter-input:focus {
-    background: #ffffff;
+    background: rgba(19, 13, 13, 0.789);
     border-color: #34d399;
     box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2);
 }
 
 .filter-input::placeholder {
-    color: #94a3b8;
+    color: rgba(255, 255, 255, 0.4);
     font-size: 0.75rem;
 }
 
 /* Botón Clear pequeño */
 .clear-filters-btn {
     font-size: 0.7rem;
+    font-weight: 700;
     padding: 4px 8px;
     border-radius: 6px;
-    background: rgba(251, 191, 36, 0.2);
-    color: #d97706;
-    border: none;
+    background: var(--warning);
+    color: rgba(0, 0, 0, 0.564);
+    border: 1px solid rgba(251, 191, 36, 0.3);
     cursor: pointer;
 }
-.clear-filters-btn:hover { background: rgba(251, 191, 36, 0.4); }
+.clear-filters-btn:hover { background: var(--warning-hover); }
 
 
 /* 3. ZONA DE LOGS (SCROLL FIX) */
-/* Selector inteligente: Selecciona el último div directo del contenedor (donde están los logs) */
 .network-logs-container > div:last-child {
-    flex: 1;           /* Ocupa todo el espacio restante verticalmente */
-    min-height: 0;     /* TRUCO CSS: Permite al flex-child hacer scroll si se desborda */
-    overflow-y: auto;  /* Activa el scroll vertical */
-    
-    padding-right: 6px; /* Espacio para que el scrollbar no toque las tarjetas */
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
     margin-top: 4px;
     
-    /* Scrollbar Estilo Aero/Slim */
     scrollbar-width: thin;
-    scrollbar-color: rgba(16, 185, 129, 0.4) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
-/* Personalización Scrollbar Webkit (Chrome/Safari) */
 .network-logs-container > div:last-child::-webkit-scrollbar {
     width: 5px;
 }
@@ -200,29 +186,33 @@
     background: transparent;
 }
 .network-logs-container > div:last-child::-webkit-scrollbar-thumb {
-    background-color: rgba(16, 185, 129, 0.4);
+    background-color: rgba(255, 255, 255, 0.2);
     border-radius: 10px;
 }
 .network-logs-container > div:last-child::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(16, 185, 129, 0.8);
+    background-color: rgba(255, 255, 255, 0.4);
 }
 
-/* --- TARJETA DE LOG --- */
+/* --- TARJETA DE LOG (Estilo ListModal .card) --- */
 .log-card {
-    background: rgba(255, 255, 255, 0.5); /* Más translúcido */
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 12px;
-    padding: 12px; /* Menos padding para ver más logs */
+    /* Estilo base copiado de ListModal .card */
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px; /* var(--radius-lg) */
+    padding: 12px;
     margin-bottom: 8px;
-    transition: all 0.2s;
-    position: relative;
+    transition: all 0.2s; /* var(--transition-fast) */
+    color: var(--text-primary, #fff);
     font-size: 0.9rem;
+    position: relative;
 }
 
 .log-card:hover {
-    background: rgba(255, 255, 255, 0.85);
-    transform: translateX(2px); /* Pequeño movimiento a la derecha al hover */
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    /* Estilo hover copiado de ListModal .card:hover */
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(86, 171, 47, 0.2);
 }
 
 /* Indicador de estado lateral */
@@ -232,7 +222,7 @@
     left: 4px; top: 12px; bottom: 12px;
     width: 3px;
     border-radius: 4px;
-    background: #cbd5e1; /* Default gris */
+    background: rgba(255, 255, 255, 0.3);
 }
 
 /* Header del Log */
@@ -248,9 +238,15 @@
     font-weight: 700;
     font-size: 0.75rem;
     padding: 2px 6px;
-    background: #e2e8f0;
+    background: var(--dark-slate);
     border-radius: 4px;
-    color: #475569;
+    color: var(--sky-blue);
+}
+
+.log-type {
+    font-size: 0.75rem;
+    color: var(--dry-green);
+    font-weight: 700;
 }
 
 .log-status {
@@ -260,69 +256,84 @@
     font-weight: 800;
 }
 
-/* Colores de estado vibrantes pero legibles */
 .log-status.success {
-    background: #d1fae5;
-    color: #065f46;
-    border: 1px solid #34d399;
+    background: var(--success);
+    color: var(--glass-border);
+    border: 1px solid rgba(16, 185, 129, 0.4);
 }
-.log-status.error {
-    background: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #f87171;
-    box-shadow: 0 0 8px rgba(248, 113, 113, 0.4); /* Glow de error */
+.log-status.success:hover {
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.2);
+    background: var(--success-hover);
 }
 
-/* El hack para el indicador lateral según el hijo (Log status class) */
-/* React no pasa la clase al padre fácilmente, así que usamos el border del card si quieres, 
-   o dejamos el indicador gris neutro que queda elegante. */
+.log-status.error {
+    background: rgba(185, 19, 19, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.2);
+}
+.log-status.error:hover {
+    background: var(--error-hover);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.log-timestamp {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--primary-dark);
+    font-family: 'Consolas', monospace;
+    font-weight: var(--font-weight-bold);
+}
 
 .log-details-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     font-size: 0.8rem;
-    color: #475569;
+    color: rgba(255, 255, 255, 0.8);
     margin-bottom: 6px;
 }
 
 .log-description {
     font-size: 0.85rem;
-    color: #334155;
+    color: var(--text-primary, #fff);
     margin: 4px 0 12px 0;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis; /* Cortar texto largo con ... */
+    text-overflow: ellipsis;
+    font-weight: var(--font-weight-semibold);
 }
 
 /* Detalles JSON */
 .log-summary {
     font-size: 0.75rem;
     padding: 4px 8px;
-    background: rgba(255,255,255,0.4);
+    background: rgba(0, 0, 0, 0.727);
     border-radius: 6px;
     margin-bottom: 2px;
     cursor: pointer;
-    color: #0f766e;
+    color: var(--primary-content);
     user-select: none;
+    transition: background 0.2s;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
 }
-.log-summary:hover { background: rgba(255,255,255,0.7); }
+.log-summary:hover { background: rgba(0, 0, 0, 0.3); }
 
 .log-pre {
-    background: #0f172a;
-    color: #a5f3fc;
+    background: rgba(0, 0, 0, 0.885);
+    color: #e2e8f0;
     padding: 8px;
     border-radius: 0 0 6px 6px;
     font-size: 0.75rem;
     margin: 0;
     max-height: 200px;
     overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* MENSAJE DE "NO LOGS" */
 .no-logs-message {
     text-align: center;
     padding: 40px;
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.5);
     font-style: italic;
-    opacity: 0.7;
 }
