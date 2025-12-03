@@ -136,6 +136,98 @@ select {
   /* padding-right: var(--spacing-md); */
 }
 
+.btn {
+  margin-left: 10px;
+}
+
+.btn-frutiger {
+  /* 1. La Base del Material */
+  position: relative; /* Necesario para posicionar el brillo extra */
+  
+  /* Gradiente complejo: Simula la curvatura del vidrio. 
+     Va de claro a oscuro para dar sensación de redondez vertical */
+  background: linear-gradient(
+    180deg, 
+    var(--frutiger-green-top) 0%, 
+    var(--frutiger-green-mid) 50%, 
+    var(--frutiger-green-bot) 100%
+  );
+
+  /* El blur se mantiene para el efecto vidrio, pero más sutil para que no pierda color */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  /* 2. Bordes y Contornos de Luz */
+  /* Borde semitransparente, más claro arriba que abajo */
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.9); /* Luz cenital en el borde */
+  border-bottom: 1px solid rgba(0, 100, 0, 0.3);  /* Sombra en el borde inferior */
+
+  /* 3. Sombras Volumétricas (El secreto del 3D) */
+  box-shadow: 
+    /* Brillo interno superior (Rim Light) */
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    /* Brillo interno inferior suave (luz rebotada) */
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1),
+    /* Sombra externa proyectada (Drop Shadow) */
+    0 5px 15px rgba(0, 200, 100, 0.3);
+
+  /* 4. Tipografía "Embedida" */
+  color: #004d25; /* Verde oscuro para contraste legible */
+  font-family: var(--font-family-base, sans-serif);
+  font-weight: 600; /* Un poco más gordita para que luzca */
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6); /* Relieve en el texto */
+  
+  padding: 10px 24px; /* Un poco más grande para lucir el efecto */
+  border-radius: 999px; /* Pill-shape: clásico de esta estética */
+  cursor: pointer;
+  overflow: hidden; /* Para que el brillo no se salga del botón */
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  
+  /* Reset de estilos de botón por si acaso */
+  outline: none;
+  text-decoration: none;
+}
+
+/* 5. EL BRILLO MAESTRO (The Gloss) */
+/* Esto crea esa "burbuja" de luz en la mitad superior */
+.btn-frutiger::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 45%; /* Solo cubre la mitad superior */
+  
+  /* Gradiente blanco que se desvanece hacia abajo */
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  
+  border-radius: 999px 999px 200px 200px; /* Curvatura para simular la esfera */
+  opacity: 0.6;
+  pointer-events: none; /* Click-through */
+}
+
+/* 6. Interacción: Presionar el botón */
+.btn-frutiger:hover {
+  transform: translateY(-2px); /* Levita un poco */
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 25px rgba(0, 200, 100, 0.5); /* Resplandor radioactivo verde */
+  filter: brightness(1.1);
+}
+
+.btn-frutiger:active {
+  transform: translateY(1px); /* Se hunde */
+  box-shadow: 
+    inset 0 3px 5px rgba(0, 0, 0, 0.2), /* Sombra interna al presionar */
+    0 2px 10px rgba(0, 200, 100, 0.3);
+}
+
+
 @media (min-width: 640px) {
   .container { max-width: 640px; }
 }

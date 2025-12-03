@@ -129,9 +129,9 @@ const Console = () => {
             <Navbar className="console-navbar">
                 <h1>Console</h1>
                 
-                <button onClick={ () => setViewSessions(!viewSessions) } className="btn btn--frutiger btn--sm"> conversaciones </button>
+                <button onClick={ () => setViewSessions(!viewSessions) } className="btn btn-frutiger btn-sm"> conversaciones </button>
 
-                <button onClick={() => setSelectedSession('default') } className="btn btn--frutiger btn--sm"> nueva conversacion </button>
+                <button onClick={() => setSelectedSession('default') } className="btn btn-frutiger btn-sm"> nueva conversacion </button>
                 <div className="combobox-container">
                     <ComboBox 
                         options={windows} 

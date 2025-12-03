@@ -90,6 +90,11 @@
   --frutiger-gradient-bottom: rgba(0, 160, 255, 0.2);
   --grid-line: rgba(255, 255, 255, 0.863);
 
+  --frutiger-green-top: rgba(220, 255, 220, 0.5); /* Verde pálido luz */
+  --frutiger-green-mid: rgba(100, 220, 100, 0.4); /* Verde cuerpo */
+  --frutiger-green-bot: rgba(0, 160, 60, 0.6);    /* Verde profundidad */
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+
   /* ========== ESPACIADOS ========== */
   --spacing-xs: 0.25rem;   /* 4px */
   --spacing-sm: 0.5rem;    /* 8px */
