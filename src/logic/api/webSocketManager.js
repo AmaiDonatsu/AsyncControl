@@ -41,15 +41,21 @@ class WebSocketManager {
 
     ws.onmessage = (event) => {
       console.log('🔔 Mensaje recibido');
-      console.log('Tipo:', typeof event.data);
+      console.log('Tipo:', typeof event.data || "");
       console.log('Constructor:', event.data.constructor.name);
       
+
       if (typeof event.data === 'string') {
         console.log('📨 Mensaje JSON recibido');
         try {
           const parsed = JSON.parse(event.data);
           console.log('Tipo de mensaje:', parsed.type);
           console.log('Contenido completo:', parsed);
+
+          if (parsed.type === "ping") {
+            console.log('🏓 Ping recibido, enviando pong...');
+            ws.send(JSON.stringify({ type: 'pong', sequence: parsed.sequence || 0, timestamp: new Date().toISOString() }) );
+          }
           
           if (parsed.type === 'viewer_connected') {
             console.log('✅ Confirmación: Conectado al stream');
