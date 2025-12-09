@@ -2,6 +2,8 @@
 
 AsyncControl is the advanced frontend interface for the **Async Mini** system, designed to orchestrate multi-agent AI workflows for controlling, analyzing, and automating Android devices via natural language. Built with React, Vite, and Redux, it provides a seamless bridge between high-level user intent and low-level device execution.
 
+<img src="assets/AsyncM.png" width="300">
+
 ## 🚀 Features
 
 ### 🤖 Multi-Agent AI Architecture
