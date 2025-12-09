@@ -7,6 +7,7 @@ import AwaitingAlert from '../components/AwaitingAlert';
 import Console from '../components/Console';
 import Monitor from '../components/Monitor';
 import Slider from '../components/resources/Slider';
+import UserOptions from '../components/resources/UserOptions';
 import './styles/Home.css';
 
 import { getReservedKeys } from '../logic/api/apiAsyncServer';
@@ -47,6 +48,9 @@ const Home = () => {
 
   return (
     <div className="home-container">
+      <div style={{ position: 'absolute', top: '20px', right: '20px', zIndex: 1000 }}>
+        <UserOptions />
+      </div>
       <div className="monitor-section" style={{ flex: `0 0 ${space}%` }}>
         <Monitor keys={reservedKeys} onSelect={handleSelectKey} />
       </div>
