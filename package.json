@@ -13,8 +13,7 @@
     "electron:build": "vite build && electron-builder",
     "publish": "electron-builder --publish always"
   },
-  "main": "electron/index.cjs",
-
+  "main": "electron/main.js",
   "build": {
     "appId": "com.AsyncControl",
     "productName": "AsyncControl",
@@ -22,13 +21,10 @@
       "dist/**/*",
       "electron/**/*"
     ],
-
     "directories": {
       "output": "release"
     }
-    
   },
-
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@reduxjs/toolkit": "^2.9.0",
@@ -36,6 +32,7 @@
     "axios": "^1.12.2",
     "crypto-js": "^4.2.0",
     "dexie": "^4.2.1",
+    "electron-log": "^5.4.3",
     "electron-updater": "^6.6.2",
     "firebase": "^12.4.0",
     "openai": "^6.1.0",
@@ -68,5 +65,12 @@
     "onlyBuiltDependencies": [
       "electron"
     ]
-  }
+  },
+  "publish": [
+      {
+        "provider": "github",
+        "owner": "AmaiDonatsu",  
+        "repo": "AsyncControl"   
+      }
+    ]
 }
