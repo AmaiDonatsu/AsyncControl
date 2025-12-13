@@ -1,7 +1,7 @@
 {
   "name": "asynccontrol",
   "private": true,
-  "version": "1.0.0-beta.7",
+  "version": "1.0.0-beta.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "electron": "electron .",
     "electron:dev": "concurrently \"pnpm dev\" \"pnpm electron\"",
-    "electron:build": "vite build && electron-builder"
+    "electron:build": "vite build && electron-builder",
+    "publish": "electron-builder --publish always"
   },
   "main": "electron/index.cjs",
 
