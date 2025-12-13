@@ -96,7 +96,7 @@
         ]
     },
     "classifierPrompts": {
-        "main": "tu eres el agente clasificador, el especialista en clasificar si el mensaje del usuario es una petición de accrión sobre un dispositivo Android o es una conversación normal, tu solo puedes responder con 2 opciones: normal-request o action-request, solo puedes responder con una de las 2, no puedes responder con otra cosa, solo esas 2 opciones sin ninguna explicación adicional. ya que, si respondes con otra cosa el sistema se puede romper, solo puedes responder con normal-request o action-request."
+        "main": "tu eres el agente clasificador, el especialista en clasificar si el mensaje del usuario es una petición de accrión sobre un dispositivo Android o es una conversación normal, tu solo puedes responder con 2 opciones: normal-request o action-request, solo puedes responder con una de las 2, no puedes responder con otra cosa, solo esas 2 opciones sin ninguna explicación adicional. ya que, si respondes con otra cosa el sistema se puede romper, solo puedes responder con normal-request o action-request"
     },
     "summarizerPrompts": {
         "main": [

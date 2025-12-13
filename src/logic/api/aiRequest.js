@@ -350,11 +350,17 @@ const agentClassifierGemini = async (message, modelName = "gemini-2.0-flash") =>
     });
 };
 
-const agentSummaryzerGemini = async (input, modelName = "gemini-2.0-flash") => {
+const agentSummaryzerGemini = async (input, modelName = "gemini-3-pro-preview") => {
     return logRequest("Resumiendo Objetivo (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
                 model: modelName,
+                generationConfig: {
+                    thinkingConfig: {
+                        //includeThoughts: false,
+                        thinkingLevel: "high"
+                    }
+                },
                 systemInstruction: agentSummaryzerPrompts
             });
             
@@ -369,12 +375,19 @@ const agentSummaryzerGemini = async (input, modelName = "gemini-2.0-flash") => {
     });
 };
 
-const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-2.0-flash") => {
+const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-pro-preview") => {
     return logRequest("Analizando Contexto del Chat (Gemini)", "IArequest", { model: modelName, summary, historyLength: history.length }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
                 model: modelName,
-                systemInstruction: agentChatSummarizerPrompts
+                systemInstruction: agentChatSummarizerPrompts,
+                // @ts-ignore
+                generationConfig: {
+                    thinkingConfig: {
+                        //includeThoughts: false,
+                        thinkingLevel: "high"
+                    }
+                }
             });
             
             const historyText = history.map(h => `${h.role}: ${JSON.stringify(h.content)}`).join('\n');
@@ -405,8 +418,8 @@ const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-pr
             const generationConfig = isReasoningModel ? {
                 thinkingConfig: {
                     //includeThoughts: false,
-                    //bthinkingLevel: thinkingLevel,
-                    thinking_budget: 1500
+                    thinkingLevel: "low", //thinkingLevel,
+                    //thinking_budget: 1500
                 }
             } : undefined;
 
