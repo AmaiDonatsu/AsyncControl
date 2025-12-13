@@ -23,9 +23,7 @@ importers:
       axios:
         specifier: ^1.12.2
         version: 1.12.2
-      chat-super-mega-archi-requete-recontra-chido:
-        specifier: file:///C:/Users/rodol/development/chat-super-mega-archi-requete-recontra-chido
-        version: file:../chat-super-mega-archi-requete-recontra-chido
+      
       crypto-js:
         specifier: ^4.2.0
         version: 4.2.0
@@ -1101,9 +1099,6 @@ packages:
 
   character-reference-invalid@2.0.1:
     resolution: {integrity: sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw==}
-
-  chat-super-mega-archi-requete-recontra-chido@file:../chat-super-mega-archi-requete-recontra-chido:
-    resolution: {directory: ../chat-super-mega-archi-requete-recontra-chido, type: directory}
 
   chownr@2.0.0:
     resolution: {integrity: sha512-bIomtDF5KGpdogkLd9VspvFzk9KfpyyGlS8YFVZl7TGPBHL5snIOnxeshwVgPteQ9b4Eydl+pVbIyE1DcvCWgQ==}
@@ -4053,8 +4048,6 @@ snapshots:
   character-entities@2.0.2: {}
 
   character-reference-invalid@2.0.1: {}
-
-  chat-super-mega-archi-requete-recontra-chido@file:../chat-super-mega-archi-requete-recontra-chido: {}
 
   chownr@2.0.0: {}
 

@@ -1,7 +1,7 @@
 {
   "name": "asynccontrol",
   "private": true,
-  "version": "0.0.2",
+  "version": "1.0.0-beta.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -33,7 +33,6 @@
     "@reduxjs/toolkit": "^2.9.0",
     "@tailwindcss/vite": "^4.1.14",
     "axios": "^1.12.2",
-    "chat-super-mega-archi-requete-recontra-chido": "file:///C:/Users/rodol/development/chat-super-mega-archi-requete-recontra-chido",
     "crypto-js": "^4.2.0",
     "dexie": "^4.2.1",
     "electron": "^38.3.0",
