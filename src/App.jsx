@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+//import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { HashRouter, Routes, Route } from "react-router-dom";
 import { useAuth } from './context/AuthContext'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -23,7 +24,7 @@ const PublicRoute = ({ children }) => {
 function App() {
   return (
     <Provider store={store}>
-      <BrowserRouter>
+      <HashRouter>
         <Routes>
           {/* Ruta protegida - Home */}
           <Route 
@@ -61,7 +62,7 @@ function App() {
           {/* Ruta 404 */}
           <Route path="*" element={<Error404 />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </Provider>
   )
 }
