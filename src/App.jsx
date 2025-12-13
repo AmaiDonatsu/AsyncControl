@@ -1,6 +1,6 @@
-//import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { HashRouter, Routes, Route } from "react-router-dom";
-import { useAuth } from './context/AuthContext'
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useAuth, AuthProvider } from './context/AuthContext'; 
+
 import Home from './pages/Home'
 import Login from './pages/Login'
 import ViteDemo from './pages/ViteDemo'
@@ -12,57 +12,60 @@ import { Provider } from 'react-redux';
 import { store } from './logic/redux/store';
 
 const PrivateRoute = ({ children }) => {
-  const { user } = useAuth()
-  return user ? children : <Navigate to="/login" />
+  const { user, loading } = useAuth(); 
+  
+  if (loading) return <div>Cargando...</div>;
+
+  return user ? children : <Navigate to="/login" replace />;
 }
 
 const PublicRoute = ({ children }) => {
-  const { user } = useAuth()
-  return !user ? children : <Navigate to="/" />
+  const { user, loading } = useAuth();
+
+  if (loading) return <div>Cargando...</div>;
+
+  return !user ? children : <Navigate to="/" replace />;
 }
 
 function App() {
   return (
     <Provider store={store}>
-      <HashRouter>
-        <Routes>
-          {/* Ruta protegida - Home */}
-          <Route 
-            path="/" 
-            element={
-              <PrivateRoute>
-                <Home />
-              </PrivateRoute>
-            } 
-          />
-          
-          {/* Ruta pública - Login */}
-          <Route 
-            path="/login" 
-            element={
-              <PublicRoute>
-                <Login />
-              </PublicRoute>
-            } 
-          />
-          
-          {/* Ruta protegida - Perfil */}
-          <Route 
-            path="/profile" 
-            element={
-              <PrivateRoute>
-                <Profile />
-              </PrivateRoute>
-            } 
-          />
+      <AuthProvider> 
+        <HashRouter>
+          <Routes>
+            <Route 
+              path="/" 
+              element={
+                <PrivateRoute>
+                  <Home />
+                </PrivateRoute>
+              } 
+            />
+            
+            <Route 
+              path="/login" 
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              } 
+            />
+            
+            <Route 
+              path="/profile" 
+              element={
+                <PrivateRoute>
+                  <Profile />
+                </PrivateRoute>
+              } 
+            />
 
-          {/* Ruta demo de Vite */}
-          <Route path="/demo" element={<ViteDemo />} />
-          
-          {/* Ruta 404 */}
-          <Route path="*" element={<Error404 />} />
-        </Routes>
-      </HashRouter>
+            <Route path="/demo" element={<ViteDemo />} />
+            
+            <Route path="*" element={<Error404 />} />
+          </Routes>
+        </HashRouter>
+      </AuthProvider>
     </Provider>
   )
 }
