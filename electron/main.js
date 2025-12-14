@@ -1,14 +1,12 @@
 import { app, BrowserWindow } from 'electron';
 
-// --- CORRECCIÓN AQUÍ ---
-// En lugar de importar { autoUpdater }, importamos todo el objeto y lo desestructuramos
 import updater from 'electron-updater';
 const { autoUpdater } = updater;
 
 import log from 'electron-log'; 
-// -----------------------
 
-// Configuración básica de logs
+const DEBUG = false;
+
 autoUpdater.logger = log;
 autoUpdater.logger.transports.file.level = "info";
 
@@ -22,6 +20,11 @@ function createWindow() {
     },
   });
 
+  if (DEBUG) {
+    console.log("Cargando desde el servidor de desarrollo...");
+    win.loadURL("http://localhost:5173/");
+  }
+
   if (process.env.VITE_DEV_SERVER_URL) {
     win.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
@@ -30,7 +33,6 @@ function createWindow() {
 
   if (!process.env.VITE_DEV_SERVER_URL) {
      win.once('ready-to-show', () => {
-        // Ahora sí, autoUpdater funcionará
         autoUpdater.checkForUpdatesAndNotify();
      });
   }
@@ -39,7 +41,7 @@ function createWindow() {
 app.whenReady().then(createWindow);
 
 autoUpdater.on('update-available', () => {
-  log.info('Actualización disponible...'); // Es bueno loguear esto
+  log.info('Actualización disponible...');
 });
 
 autoUpdater.on('update-downloaded', () => {
