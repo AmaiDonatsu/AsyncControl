@@ -1,7 +1,7 @@
 {
   "name": "asynccontrol",
   "private": true,
-  "version": "1.0.6-demo",
+  "version": "1.0.65-demo",
   "type": "module",
   "scripts": {
     "dev": "vite",

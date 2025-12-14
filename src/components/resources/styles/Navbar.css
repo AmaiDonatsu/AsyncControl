@@ -1,6 +1,5 @@
 .navbar-container {
-  /* 1. Posicionamiento y Layout */
-  position: fixed; /* Para que flote sobre el contenido al hacer scroll */
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
