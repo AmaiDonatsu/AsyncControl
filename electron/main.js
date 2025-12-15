@@ -3,9 +3,15 @@ import path from 'path';
 import updater from 'electron-updater';
 const { autoUpdater } = updater;
 
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 import log from 'electron-log'; 
 
 const DEBUG = false;
+
 
 autoUpdater.logger = log;
 autoUpdater.logger.transports.file.level = "info";
