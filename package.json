@@ -1,7 +1,7 @@
 {
   "name": "asynccontrol",
   "private": true,
-  "version": "1.0.8-demo",
+  "version": "1.0.9-demo",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,12 +17,16 @@
   "build": {
     "appId": "com.AsyncControl",
     "productName": "AsyncControl",
+    "icon": "electron/icon.png",
     "files": [
       "dist/**/*",
       "electron/**/*"
     ],
     "directories": {
       "output": "release"
+    },
+    "win": {
+      "icon": "electron/icon.png"
     }
   },
   "dependencies": {

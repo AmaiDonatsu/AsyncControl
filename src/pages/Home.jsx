@@ -67,6 +67,10 @@ const Home = () => {
         <Slider step={0.001} min={0} max={1} value={space / 100} onChange={(value) => handleSliderChange(value)} />
       </div>
 
+      <div style={{ position: 'absolute', bottom: '5px', right: '10px', opacity: 0.6, fontSize: '0.8rem', color: 'gray', pointerEvents: 'none', zIndex: 9999 }}>
+        v1.0.9-demo
+      </div>
+
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { app, BrowserWindow } from 'electron';
-
+import path from 'path';
 import updater from 'electron-updater';
 const { autoUpdater } = updater;
 
@@ -14,6 +14,8 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
+    icon: path.join(__dirname, 'icon.png'),
+    autoHideMenuBar: true, 
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false, 
