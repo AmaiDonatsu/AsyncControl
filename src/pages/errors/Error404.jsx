@@ -10,6 +10,7 @@ const Error404 = () => {
         <h2 style={styles.subtitle}>Página no encontrada</h2>
         <p style={styles.text}>
           Lo sentimos, la página que buscas no existe.
+          saludos a todos por allá en electrón. 
         </p>
         <div style={styles.buttons}>
           <button 

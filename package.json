@@ -1,7 +1,7 @@
 {
   "name": "asynccontrol",
   "private": true,
-  "version": "1.0.1-beta.3",
+  "version": "1.1.1-demo",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,18 +11,22 @@
     "electron": "electron .",
     "electron:dev": "concurrently \"pnpm dev\" \"pnpm electron\"",
     "electron:build": "vite build && electron-builder",
-    "publish": "electron-builder --publish always"
+    "publish": "vite build && electron-builder --publish always"
   },
   "main": "electron/main.js",
   "build": {
     "appId": "com.AsyncControl",
     "productName": "AsyncControl",
+    "icon": "electron/icon.ico",
     "files": [
       "dist/**/*",
       "electron/**/*"
     ],
     "directories": {
       "output": "release"
+    },
+    "win": {
+      "icon": "electron/icon.ico"
     }
   },
   "dependencies": {

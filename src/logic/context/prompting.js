@@ -1,4 +1,3 @@
-import entretenimentPrompts from './entretenimentPrompts.json';
 import jsonPrompts from './prompts.json';
 import documentation from './commandsSyntax.md?raw'; 
 
