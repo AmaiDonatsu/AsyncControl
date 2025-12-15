@@ -1,5 +1,5 @@
 import React, { useState} from 'react';
-import GlobeText from './components/globeText';
+import GlobeText from './components/GlobeText';
 import TypingIndicator from './components/Typing';
 import './Chat.css';
 
