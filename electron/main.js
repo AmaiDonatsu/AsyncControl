@@ -20,18 +20,18 @@ function createWindow() {
     },
   });
 
-  if (DEBUG) {
-    console.log("Cargando desde el servidor de desarrollo...");
-    win.loadURL("http://localhost:5173/");
-  }
-
   if (process.env.VITE_DEV_SERVER_URL) {
     win.loadURL(process.env.VITE_DEV_SERVER_URL);
-  } else {
+  } 
+  else if (!app.isPackaged) {
+    win.loadURL("http://localhost:5173/");
+  
+  } 
+  else {
     win.loadFile('dist/index.html');
   }
 
-  if (!process.env.VITE_DEV_SERVER_URL) {
+  if (app.isPackaged) {
      win.once('ready-to-show', () => {
         autoUpdater.checkForUpdatesAndNotify();
      });
