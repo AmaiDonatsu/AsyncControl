@@ -11,8 +11,7 @@ const apiClient = axios.create({
     timeout: 10000,
 });
 
-const ngrokSkipBrowserWarning = DEBUG;
-
+const isNgrok = API_BACKEND_URL.includes("ngrok");
 
 // request interceptor
 apiClient.interceptors.request.use(
@@ -22,9 +21,10 @@ apiClient.interceptors.request.use(
             if (user) {
                 const token = await user.getIdToken();
                 config.headers.Authorization = `Bearer ${token}`;
-                if (ngrokSkipBrowserWarning) {
-                    config.headers["ngrok-skip-browser-warning"] = "true";
-                }
+            }
+            
+            if (isNgrok) {
+                config.headers["ngrok-skip-browser-warning"] = "true";
             }
         } catch (error) {
             console.error("Error getting auth token:", error);
@@ -41,7 +41,6 @@ apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            // Token inválido o expirado - podrías redirigir al login aquí
             console.error("Authentication error: Please login again");
         }
         return Promise.reject(error);
@@ -118,7 +117,7 @@ function nombreArchivo() {
   
   // Año, mes y día
   const año = ahora.getFullYear();
-  const mes = String(ahora.getMonth() + 1).padStart(2, '0'); // meses van de 0-11
+  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
   const dia = String(ahora.getDate()).padStart(2, '0');
 
   // Hora, minutos y segundos
