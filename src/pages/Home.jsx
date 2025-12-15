@@ -68,7 +68,7 @@ const Home = () => {
       </div>
 
       <div style={{ position: 'absolute', bottom: '5px', right: '10px', opacity: 0.6, fontSize: '0.8rem', color: 'gray', pointerEvents: 'none', zIndex: 9999 }}>
-        v1.0.9-demo
+        v1.1.0-demo
       </div>
 
     </div>
