@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAuth, AuthProvider } from './context/AuthContext'; 
 
 import Home from './pages/Home'
@@ -31,7 +31,7 @@ function App() {
   return (
     <Provider store={store}>
       <AuthProvider> 
-        <HashRouter>
+        <BrowserRouter>
           <Routes>
             <Route 
               path="/" 
@@ -64,7 +64,7 @@ function App() {
             
             <Route path="*" element={<Error404 />} />
           </Routes>
-        </HashRouter>
+        </BrowserRouter>
       </AuthProvider>
     </Provider>
   )
