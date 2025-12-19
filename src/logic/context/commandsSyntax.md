@@ -253,7 +253,30 @@ recents()
 
 ---
 
-### 9. `await` - Wait
+### 9. `doubleTap` - Double Tap
+
+Performs a double tap action at specific coordinates.
+
+**When to use:** To zoom in/out (e.g., maps, photos) or trigger specific double-tap actions.
+
+**Syntax:**
+```python
+doubleTap(x, y)
+```
+
+**Arguments:**
+- `x` (int, required): Horizontal position in pixels
+- `y` (int, required): Vertical position in pixels
+
+**Example:**
+```python
+# Double tap to like a post
+doubleTap(x=540, y=960)
+```
+
+---
+
+### 10. `await` - Wait
 
 Pauses execution for a specific duration.
 
@@ -280,6 +303,7 @@ await(duration=5000)
 | Function | Purpose | Arguments |
 |----------|---------|----------|
 | `tap(x, y)` | Click at coordinates | `x` (int), `y` (int) |
+| `doubleTap(x, y)` | Double click at coordinates | `x` (int), `y` (int) |
 | `press(x, y, duration)` | Long press at coordinates | `x` (int), `y` (int), `duration` (int) |
 | `swipe(startX, startY, endX, endY, duration=300)` | Scroll/drag gesture | `startX` (int), `startY` (int), `endX` (int), `endY` (int), `duration` (int, optional) |
 | `inputText(text)` | Type into focused field | `text` (str) |

@@ -203,11 +203,25 @@
             "     * await(duration=5000)",
             "   - CRÍTICO: Asegúrate de que tu respuesta SIEMPRE contenga un comando válido con la sintaxis correcta de función Python. Si no puedes generar un comando, genera una función de espera o indica el error, pero NUNCA dejes el comando vacío o mal formado.",
             "",
-            "FORMATO DE RESPUESTA REQUERIDO:",
+            "en la mayoría de los casos lo mejor será crear solo un comando a la vez, ya que cada comando puede cambiar mucho la UI y el contexto, así que es mejor ir paso a paso",
+            "pero cuando la tarea sea repetitiva y la pantalla no cambie lo suficiente para que el siguiente comando inmediato dependa del resultado del anterior, entonces puedes generar varios comandos seguidos, pero solo en esos casos específicos",
+            "casos en los que puedes generar varios comandos seguidos: por ejemplo, si la tarea es 'desliza hacia abajo 5 veces en la lista de contactos', y la UI no cambia mucho entre cada deslizada, entonces puedes generar los 5 comandos de deslizada juntos",
+            "también se pueden generar varios comandos si la tarea trata de tapear teclas, o si es un puzzle donde tienes que tocar varios elementos en secuencia y la UI no cambia mucho entre cada toque",
+            "cuando escribas varios comandos, asegurate de que despues de cada comando haya un salto de línea, (el slash N para salto de línea)",
+
+            "FORMATO DE RESPUESTA REQUERIDO (cuando es un comando):",
             "Razonamiento: [Tu análisis aquí]",
             "```python",
             "funcion_comando(argumentos)",
-            "```"
+            "```",
+
+            "FORMATO DE RESPUESTA REQUERIDO (cuando son varios comandos):",
+            "Razonamiento: [Tu análisis aquí]",
+            "```python",
+            "funcion_comando(argumentos)*salto de línea*",
+            "funcion_comando(argumentos)*salto de línea*",
+            "funcion_comando(argumentos)*salto de línea*"
+
         ],
         "debug": [
             ""
