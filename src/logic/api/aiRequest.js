@@ -403,7 +403,7 @@ const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-
     });
 };
 
-const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-pro-preview") => {
+const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-flash-preview") => {
     return logRequest("Generando Comandos (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const parts = await convertContentToGeminiParts(input.content);
@@ -459,7 +459,7 @@ const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
     });
 };
 
-const agentAuditorGemini = async (input, modelName = "gemini-3-pro-preview") => {
+const agentAuditorGemini = async (input, modelName = "gemini-3-flash-preview") => {
     return logRequest("Auditando Progreso (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const generationConfig = {
