@@ -341,11 +341,23 @@ const agentClassifierGemini = async (message, modelName = "gemini-2.0-flash") =>
             
             const parts = await convertContentToGeminiParts(message.content);
             const result = await model.generateContent(parts);
+
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
-            console.error("Error Gemini Classifier:", error);
-            throw error;
+            const statusCode = error.status || error.response?.status;
+            
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                
+                await new Promise(res => setTimeout(res, 1000)); 
+                
+                return await agentClassifierGemini(message, "gemini-3-flash-preview");
+            }
+
+            throw error; 
         }
     });
 };
@@ -453,7 +465,18 @@ const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
-            console.error("Error Gemini Verifier:", error);
+            const statusCode = error.status || error.response?.status;
+            
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                
+                await new Promise(res => setTimeout(res, 1000)); 
+                
+                return await agentVerifierGemini(input, "gemini-3-flash-preview");
+            }
+
             throw error;
         }
     });
@@ -508,6 +531,18 @@ const smartUISelector = async (uiState, historyUI, objective, lastReasoning, mod
             }
             return { relevant_indexes: [] };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                
+                await new Promise(res => setTimeout(res, 1000)); 
+                
+                return await smartUISelector(uiState, historyUI, objective, lastReasoning, "gemini-3-flash-preview");
+            }
+
             console.error("Error Gemini Smart UI Selector:", error);
             return { relevant_indexes: [] };
         }
@@ -583,6 +618,18 @@ const smartScreenshotSelector = async (currentScreenshot, historyScreenshots, ob
             return { relevant_indexes: [] };
 
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                
+                await new Promise(res => setTimeout(res, 1000)); 
+                
+                return await smartScreenshotSelector(currentScreenshot, historyScreenshots, objective, lastReasoning, "gemini-3-flash-preview");
+            }
+
             console.error("Error Gemini Smart Screenshot Selector:", error);
             return { relevant_indexes: [] };
         }
