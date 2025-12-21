@@ -9,7 +9,6 @@ import Monitor from '../components/Monitor';
 import Slider from '../components/resources/Slider';
 import UserOptions from '../components/resources/UserOptions';
 import { Toaster } from 'react-hot-toast';
-import { Analytics } from "@vercel/analytics/next"
 import './styles/Home.css';
 
 import { getReservedKeys } from '../logic/api/apiAsyncServer';
