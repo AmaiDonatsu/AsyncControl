@@ -292,7 +292,7 @@ const thinkLowOrThinkHighThatsIsTheQuestion = async (parts, dispatch) => {
     };
 };
 
-const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-preview") => {
+const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-preview", retryCount = 0) => {
     return logRequest("Chat con Asistente (Gemini)", "IArequest", { model: modelName, messages: Messages }, async () => {
         try {
             const geminiHistory = await convertToGeminiHistory(Messages);
@@ -332,13 +332,34 @@ const getResponseGemini = async (Messages, dispatch, modelName = "gemini-3-pro-p
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await getResponseGemini(Messages, dispatch, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await getResponseGemini(Messages, dispatch, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await getResponseGemini(Messages, dispatch, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Chat:", error);
             throw error;
         }
     });
 };
 
-const agentClassifierGemini = async (message, modelName = "gemini-2.0-flash") => {
+const agentClassifierGemini = async (message, modelName = "gemini-2.0-flash", retryCount = 0) => {
     return logRequest("Clasificando Intención (Gemini)", "IArequest", { model: modelName, message }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -364,12 +385,25 @@ const agentClassifierGemini = async (message, modelName = "gemini-2.0-flash") =>
                 return await agentClassifierGemini(message, "gemini-3-flash-preview");
             }
 
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                
+                await new Promise(res => setTimeout(res, waitTime));
+                return await agentClassifierGemini(message, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await agentClassifierGemini(message, "gemini-2.0-flash", 3);
+            }
+
             throw error; 
         }
     });
 };
 
-const agentSummaryzerGemini = async (input, modelName = "gemini-3-pro-preview") => {
+const agentSummaryzerGemini = async (input, modelName = "gemini-3-pro-preview", retryCount = 0) => {
     return logRequest("Resumiendo Objetivo (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -388,13 +422,34 @@ const agentSummaryzerGemini = async (input, modelName = "gemini-3-pro-preview") 
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await agentSummaryzerGemini(input, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await agentSummaryzerGemini(input, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await agentSummaryzerGemini(input, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Summarizer:", error);
             throw error;
         }
     });
 };
 
-const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-pro-preview") => {
+const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-pro-preview", retryCount = 0) => {
     return logRequest("Analizando Contexto del Chat (Gemini)", "IArequest", { model: modelName, summary, historyLength: history.length }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -416,13 +471,34 @@ const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await agentChatSumarizerGemini(history, summary, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await agentChatSumarizerGemini(history, summary, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await agentChatSumarizerGemini(history, summary, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Chat Summarizer:", error);
             throw error;
         }
     });
 };
 
-const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-flash-preview") => {
+const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-flash-preview", retryCount = 0) => {
     return logRequest("Generando Comandos (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const parts = await convertContentToGeminiParts(input.content);
@@ -453,13 +529,34 @@ const comandsWriterGemini = async (input, dispatch, modelName = "gemini-3-flash-
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await comandsWriterGemini(input, dispatch, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await comandsWriterGemini(input, dispatch, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await comandsWriterGemini(input, dispatch, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Commands:", error);
             throw error;
         }
     });
 };
 
-const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
+const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash", retryCount = 0) => {
     return logRequest("Verificando Acción (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -484,12 +581,25 @@ const agentVerifierGemini = async (input, modelName = "gemini-2.0-flash") => {
                 return await agentVerifierGemini(input, "gemini-3-flash-preview");
             }
 
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                
+                await new Promise(res => setTimeout(res, waitTime));
+                return await agentVerifierGemini(input, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await agentVerifierGemini(input, "gemini-2.0-flash", 3);
+            }
+
             throw error;
         }
     });
 };
 
-const agentAuditorGemini = async (input, modelName = "gemini-3-flash-preview") => {
+const agentAuditorGemini = async (input, modelName = "gemini-3-flash-preview", retryCount = 0) => {
     return logRequest("Auditando Progreso (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const generationConfig = {
@@ -511,13 +621,34 @@ const agentAuditorGemini = async (input, modelName = "gemini-3-flash-preview") =
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await agentAuditorGemini(input, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await agentAuditorGemini(input, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await agentAuditorGemini(input, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Auditor:", error);
             throw error;
         }
     });
 };
 
-const smartUISelector = async (uiState, historyUI, objective, lastReasoning, modelName = "gemini-2.0-flash") => {
+const smartUISelector = async (uiState, historyUI, objective, lastReasoning, modelName = "gemini-2.0-flash", retryCount = 0) => {
     return logRequest("Selección Inteligente de UI (Gemini)", "IArequest", { model: modelName, objective, historyUILength: historyUI.length }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -550,13 +681,26 @@ const smartUISelector = async (uiState, historyUI, objective, lastReasoning, mod
                 return await smartUISelector(uiState, historyUI, objective, lastReasoning, "gemini-3-flash-preview");
             }
 
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                
+                await new Promise(res => setTimeout(res, waitTime));
+                return await smartUISelector(uiState, historyUI, objective, lastReasoning, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await smartUISelector(uiState, historyUI, objective, lastReasoning, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Smart UI Selector:", error);
             return { relevant_indexes: [] };
         }
     });
 }
 
-const smartScreenshotSelector = async (currentScreenshot, historyScreenshots, objective, lastReasoning, modelName = "gemini-2.0-flash") => {
+const smartScreenshotSelector = async (currentScreenshot, historyScreenshots, objective, lastReasoning, modelName = "gemini-2.0-flash", retryCount = 0) => {
     return logRequest("Selección Inteligente de Screenshots (Gemini)", "IArequest", { model: modelName, objective, historyScreenshotsLength: historyScreenshots.length }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -637,13 +781,26 @@ const smartScreenshotSelector = async (currentScreenshot, historyScreenshots, ob
                 return await smartScreenshotSelector(currentScreenshot, historyScreenshots, objective, lastReasoning, "gemini-3-flash-preview");
             }
 
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                
+                await new Promise(res => setTimeout(res, waitTime));
+                return await smartScreenshotSelector(currentScreenshot, historyScreenshots, objective, lastReasoning, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await smartScreenshotSelector(currentScreenshot, historyScreenshots, objective, lastReasoning, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Smart Screenshot Selector:", error);
             return { relevant_indexes: [] };
         }
     });
 }
 
-const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview") => {
+const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview", retryCount = 0) => {
     return logRequest("Analista de Datos (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -663,13 +820,34 @@ const dataAnalystGemini = async (input, modelName = "gemini-3-pro-preview") => {
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await dataAnalystGemini(input, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await dataAnalystGemini(input, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await dataAnalystGemini(input, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini Data Analyst:", error);
             throw error;
         }
     });
 };
 
-const yamltranslator = async (input, modelName = "gemini-3-pro-preview") => {
+const yamltranslator = async (input, modelName = "gemini-3-pro-preview", retryCount = 0) => {
     return logRequest("Traductor YAML (Gemini)", "IArequest", { model: modelName, inputLength: input.length }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -689,6 +867,27 @@ const yamltranslator = async (input, modelName = "gemini-3-pro-preview") => {
             const text = await getGeminiText(result);
             return { output_text: text };
         } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && !modelName.includes("gemini-3")) {
+                console.warn("⚠️ Cuota agotada en G2. Desplegando Gemini 3... ⚡");
+                await new Promise(res => setTimeout(res, 1000)); 
+                return await yamltranslator(input, "gemini-3-flash-preview");
+            }
+
+            if (statusCode === 500 && retryCount < 2) {
+                const waitTime = 1500 * (retryCount + 1);
+                console.warn(`🔄 Error de servidor. Reintentando en ${waitTime}ms... (Intento ${retryCount + 1})`);
+                await new Promise(res => setTimeout(res, waitTime));
+                return await yamltranslator(input, modelName, retryCount + 1);
+            }
+
+            if (statusCode === 500 && modelName.includes("gemini-3")) {
+                console.error("🤯 Gemini 3 está inestable. Volviendo a la base (Gemini 2)...");
+                return await yamltranslator(input, "gemini-2.0-flash", 3);
+            }
+
             console.error("Error Gemini YAML Translator:", error);
             throw error;
         }
