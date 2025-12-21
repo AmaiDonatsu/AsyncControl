@@ -9,7 +9,6 @@ import { addLog, updateLog } from "../redux/NetworkSlicer";
 const DEBUG = import.meta.env.VITE_DEBUG === 'true';
 
 const token = import.meta.env.VITE_OPENAI_API_KEY;
-const googleGeminiToken =  DEBUG  ? import.meta.env.VITE_GOOGLE_GEMINI_API_KEY : store.getState().systemSettings.apikeyEmbedder;
 
 const client = new OpenAI({
   apiKey: token,
@@ -184,7 +183,12 @@ const agentAuditor = async (input, model="gpt-4o-mini") => {
 };
 
 // GOOGLE GEMINI
-const genAI = new GoogleGenerativeAI(googleGeminiToken);
+const genAI = {
+    getGenerativeModel: (params) => {
+        const apiKey = DEBUG ? import.meta.env.VITE_GOOGLE_GEMINI_API_KEY : store.getState().systemSettings.apikeyEmbedder;
+        return new GoogleGenerativeAI(apiKey).getGenerativeModel(params);
+    }
+};
 
 const convertContentToGeminiParts = async (content) => {
     /** @type {import("@google/generative-ai").Part[]} */
