@@ -5,8 +5,11 @@ import { store } from "../redux/store";
 import { addLog, updateLog } from "../redux/NetworkSlicer";
 
 // openAI
+
+const DEBUG = import.meta.env.VITE_DEBUG === 'true';
+
 const token = import.meta.env.VITE_OPENAI_API_KEY;
-const googleGeminiToken = import.meta.env.VITE_GOOGLE_GEMINI_API_KEY;
+const googleGeminiToken =  DEBUG  ? import.meta.env.VITE_GOOGLE_GEMINI_API_KEY : store.getState().systemSettings.apikeyEmbedder;
 
 const client = new OpenAI({
   apiKey: token,

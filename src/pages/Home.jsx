@@ -8,6 +8,7 @@ import Console from '../components/Console';
 import Monitor from '../components/Monitor';
 import Slider from '../components/resources/Slider';
 import UserOptions from '../components/resources/UserOptions';
+import { Toaster } from 'react-hot-toast';
 import './styles/Home.css';
 
 import { getReservedKeys } from '../logic/api/apiAsyncServer';
@@ -57,6 +58,9 @@ const Home = () => {
       <div className="console-section" style={{ flex: `0 0 ${100 - space}%` }}>
         <Console />
       </div>
+      
+      <Toaster position="top-right" reverseOrder={false} />
+
       <div className="notifications-container" >
         {awaitingActions && awaitingActions.length > 0 && awaitingActions.map((item) => (
           item.awaiting && <AwaitingAlert key={item.keyId} connectionId={item.keyId} />

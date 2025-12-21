@@ -1,20 +1,30 @@
 import { useDispatch, useSelector } from "react-redux";
-
+import './styles/Settings.css';
 const Settings = () => {
     const dispatch = useDispatch();
-    const modelEmbedder = useSelector((state) => state.systemSettings.modelEmbedder);
+    const apiKey = useSelector((state) => state.systemSettings.apikeyEmbedder);
+
     return (
-        <div>
-            <h2>Settings</h2>
-            <div> 
-                <div>model Embeder</div>
-                <select 
-                    onChange={(e) => dispatch({ type: "systemSettings/setModelEmbedder", payload: e.target.value })}
-                    value={modelEmbedder}
-                >
-                    <option value="openai">OpenAI</option>
-                    <option value="google">Google Gemini</option>
-                </select>
+        <div className="settings-container">
+            <div className="settings-glass-panel">
+                <h2 className="settings-title">Configuración</h2>
+                
+                <div className="settings-section">
+                    <div className="input-group">
+                        <label className="input-label">API Key de Gemini</label>
+                        <div className="input-wrapper">
+                            <input
+                                className="input-field"
+                                type="password"
+                                value={apiKey || ''}
+                                onChange={(e) => dispatch({ type: 'systemSettings/setApikeyEmbedder', payload: e.target.value })}
+                                placeholder="sk-..."
+                            />
+                            <div className="input-highlight"></div>
+                        </div>
+                        <p className="input-help">Clave para servicios de IA.</p>
+                    </div>
+                </div>
             </div>
         </div>
     );
