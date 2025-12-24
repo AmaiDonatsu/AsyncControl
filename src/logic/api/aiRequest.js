@@ -403,7 +403,7 @@ const agentClassifierGemini = async (message, modelName = "gemini-2.0-flash", re
     });
 };
 
-const agentSummaryzerGemini = async (input, modelName = "gemini-3-pro-preview", retryCount = 0) => {
+const agentSummaryzerGemini = async (input, modelName = "gemini-3-flash-preview", retryCount = 0) => {
     return logRequest("Resumiendo Objetivo (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
@@ -449,7 +449,7 @@ const agentSummaryzerGemini = async (input, modelName = "gemini-3-pro-preview", 
     });
 };
 
-const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-pro-preview", retryCount = 0) => {
+const agentChatSumarizerGemini = async (history, summary, modelName = "gemini-3-flash-preview", retryCount = 0) => {
     return logRequest("Analizando Contexto del Chat (Gemini)", "IArequest", { model: modelName, summary, historyLength: history.length }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
