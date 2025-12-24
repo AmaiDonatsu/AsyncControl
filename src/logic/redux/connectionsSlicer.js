@@ -10,6 +10,7 @@ const connectionsSlice = createSlice({
     frameStatus: {},
     messages: {},
     ui: {},
+    keyCurrentWatching: null,
   },
   reducers: {
     connect: (state, action) => {
@@ -72,9 +73,12 @@ const connectionsSlice = createSlice({
     uiReceived: (state, action) => {
       const { keyId, ui } = action.payload;
       state.ui[keyId] = ui;
+    },
+    select: (state, action) => {
+      state.keyCurrentWatching = action.payload;
     }
   },
 });
 
-export const { connect, disconnect, setLoading, frameReceived, frameStatusUpdated, messageReceived, uiReceived } = connectionsSlice.actions;
+export const { connect, disconnect, setLoading, frameReceived, frameStatusUpdated, messageReceived, uiReceived, select } = connectionsSlice.actions;
 export default connectionsSlice.reducer;
