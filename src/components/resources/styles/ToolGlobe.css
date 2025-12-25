@@ -1,0 +1,49 @@
+.tool-globe-bubble {
+    min-width: 180px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-todo {
+    background-color: #fbbf24; /* Yellow */
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+    animation: pulse-yellow 2s infinite;
+}
+
+.status-check {
+    color: #10b981; /* Green */
+    font-weight: bold;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+}
+
+@keyframes pulse-yellow {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(251, 191, 36, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+    }
+}
+
+/* DaisyUI loading spinner is used for in-progress, 
+   but we can add custom styles if needed */
+.loading-spinner {
+    color: #60a5fa; /* Blueish */
+}

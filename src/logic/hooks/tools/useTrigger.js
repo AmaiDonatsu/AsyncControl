@@ -50,7 +50,6 @@ export const useTrigger = () => {
         }));
 
         try {
-            // Lógica del trigger aquí
 
             const promptFormatMatchModel = `Convierte la siguiente instrucción del usuario en una lista de elementos visuales, objetos o estados específicos que se deben buscar en la pantalla para activar un trigger.
             Responde ÚNICAMENTE con un array de strings en formato JSON (ejemplo: ["elemento1", "elemento2"]). 
@@ -61,7 +60,6 @@ export const useTrigger = () => {
             const keywordsResponse = await simpleRequests(promptFormatMatchModel);
             let keywords = [];
             try {
-                // Limpiamos posibles etiquetas de markdown por si el modelo las incluye
                 const cleanJson = keywordsResponse.output_text.replace(/```json|```/g, "").trim();
                 keywords = JSON.parse(cleanJson);
                 console.log("useTrigger: Keywords generadas:", keywords);
@@ -76,14 +74,12 @@ export const useTrigger = () => {
             
             console.log("useTrigger: Frame actual obtenido:", signedImageUrl);
 
-            // obtener la ui actual del dispositivo
             await requestAndWaitForUI(keyId, dispatch);
             const actualUI = await getActualUI(keyId);
             
             console.log("useTrigger: UI actual obtenida:", actualUI);
 
             const promptForDescription = "crea una breve descripción de la UI que vez, hazlo en 10 palabras o menos.";
-            // se llama al modelo de chat para obtener una breve descripción del estado actual del dispositivo
             
             const inputForAI = {
                 role: "user",
@@ -103,6 +99,7 @@ export const useTrigger = () => {
             const description = descriptionResponse.output_text;
             
             console.log("useTrigger: Descripción obtenida:", description);
+            console.log("✅ useTrigger: Trigger ejecutado con éxito.");
 
             return {
                 keywords,

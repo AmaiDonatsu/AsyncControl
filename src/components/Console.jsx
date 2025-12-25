@@ -6,6 +6,7 @@ import ComboBox from "./resources/ComboBox";
 import AgentStatusCards from "./AgentStatusCards";
 //import HighThinkAlert from "./resources/HighThinkAlert";
 import ProcessResume from "./ProcessResume";
+import ToolGlobe from "./resources/ToolGlobe";
 import ListModal from "./resources/ListModal";
 import { useAgent } from "../logic/hooks/useAgent";
 import { useTrigger } from "../logic/hooks/tools/useTrigger";
@@ -103,9 +104,7 @@ const Console = () => {
                 </div>
             </div>
         ),
-        tools: () => {
-
-        },
+        tools: (msg) => <ToolGlobe msg={msg} />,
     };
 
     useEffect(() => {
