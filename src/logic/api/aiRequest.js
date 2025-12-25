@@ -894,8 +894,35 @@ const yamltranslator = async (input, modelName = "gemini-3-pro-preview", retryCo
     });
 };
 
+const simpleRequests = async (input, modelName = "gemini-2.0-flash", retryCount = 0) => {
+    return logRequest("Petición Simple (Gemini)", "IArequest", { model: modelName, input }, async () => {
+        try {
+            const model = genAI.getGenerativeModel({ 
+                model: modelName,
+            });
+            
+            const content = input.content || input;
+            const parts = await convertContentToGeminiParts(content);
+            const result = await model.generateContent(parts);
+            const text = await getGeminiText(result);
+            return { output_text: text };
+        } catch (error) {
+            const statusCode = error.status || error.response?.status;
+            console.error(`🚨 Error detectado en simpleRequests [${statusCode}]:`, error.message);
+
+            if (statusCode === 429 && retryCount < 2) {
+                console.log(`Retrying simpleRequests due to 429... (${retryCount + 1})`);
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                return simpleRequests(input, modelName, retryCount + 1);
+            }
+
+            throw error;
+        }
+    });
+};
+
 export { 
     getResponse, comandsWriter, agentClassifier, agentSummaryzer, agentVerifier, agentChatSumarizer, agentAuditor,
     getResponseGemini, comandsWriterGemini, agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, agentChatSumarizerGemini, agentAuditorGemini,
-    smartUISelector, smartScreenshotSelector, dataAnalystGemini, yamltranslator
+    smartUISelector, smartScreenshotSelector, dataAnalystGemini, yamltranslator, simpleRequests
 };

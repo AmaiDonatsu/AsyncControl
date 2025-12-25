@@ -8,6 +8,7 @@ import AgentStatusCards from "./AgentStatusCards";
 import ProcessResume from "./ProcessResume";
 import ListModal from "./resources/ListModal";
 import { useAgent } from "../logic/hooks/useAgent";
+import { useTrigger } from "../logic/hooks/tools/useTrigger";
 import { getAllSessions, getMessagesBySession, addMessage, clearAllSessions } from "../storage/chats";
 import "./styles/Console.css";
 import ReactMarkdown from 'react-markdown';
@@ -19,6 +20,7 @@ import { useEffect, useRef } from "react";
 const Console = () => {
     const dispatch = useDispatch();
     const { runAgent } = useAgent();
+    const { runTrigger } = useTrigger();
     const [windowSelected, setWindowSelected] = useState("chat");
     const [ showNetworkLogs, setShowNetworkLogs ] = useState(false);
     const [showHighThinkAlert, setShowHighThinkAlert] = useState(false);
@@ -34,7 +36,7 @@ const Console = () => {
     const environActions = useSelector((state) => state.agentActionProcess.environActions || []);
     const highThinkingSignal = useSelector((state) => state.agentActionProcess.highThinkingSignal);
     
-    const handleSendMessage = async (usrMsg) => {
+    const handleSendMessage = async (usrMsg, toolPayload) => {
         console.log('Enviando mensaje:', usrMsg);
         
         let currentSession = selectedSession;
@@ -47,6 +49,13 @@ const Console = () => {
             
             savedMessagesCount.current = 0;
         }
+
+        if (toolPayload) {
+            console.log("Console: Sending message with tool payload:", toolPayload);
+            await runTrigger(toolPayload, usrMsg);
+            
+            return;
+        };
         
         await runAgent(usrMsg);
     };
@@ -93,7 +102,10 @@ const Console = () => {
                     <ProcessResume content={msg.structure.content} fullProcessData={msg.structure.full_process} />
                 </div>
             </div>
-        )
+        ),
+        tools: () => {
+
+        },
     };
 
     useEffect(() => {

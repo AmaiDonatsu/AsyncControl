@@ -19,15 +19,17 @@ const Chat = ( { messages, onSendMessage, flags, isTyping } ) => {
 
     const handleSendMessage = () => {
 
+        let toolPayload = null;
         if (toolSelected.keyId === connectionWatching && tools.some(t => t.tool === toolSelected.tool && t.keyId === toolSelected.keyId)) {
             console.log("Tool already selected for this connection:", toolSelected);
             dispatch({ type: 'tools/removeTool', payload: toolSelected });
             setToolSelected(null);
-            return; // Prevent sending message if tool is already selected for the current connection
+            toolPayload = toolSelected;
+            //return; // Prevent sending message if tool is already selected for the current connection
         };
 
         if (inputValue.trim()) {
-            onSendMessage(inputValue);
+            onSendMessage(inputValue, toolPayload);
             setInputValue("");
         }
     };
