@@ -1,26 +1,8 @@
 import { useDispatch, useSelector } from 'react-redux';
 import agent from '../AgentLogic/agentLogic';
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { toast } from 'react-hot-toast';
 
-async function validateGeminiKey(apiKey) {
-    try {
-        const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-        
-        await model.countTokens("Ping")
-        
-        return { isValid: true, message: "API Key válida y activa. ✅" };
-    } catch (error) {
-        const status = error.status || error.response?.status;
-        
-        if (status === 401 || status === 403) {
-            return { isValid: false, message: "API Key inválida o sin permisos. ❌" };
-        }
-        
-        return { isValid: false, message: `Error de conexión: ${error.message}` };
-    }
-}
+import { validateGeminiKey } from '../utils/verify';
 
 export const useAgent = () => {
     const dispatch = useDispatch();
