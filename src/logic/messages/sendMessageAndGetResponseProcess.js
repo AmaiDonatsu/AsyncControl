@@ -111,6 +111,7 @@ const getActualFrame = async (keyId) => {
         return {
             ...backendResponse,
             signedUrl,
+            blob: frame.blob,
             localFrameUrl: frame.url,
             size: frameStatus?.size || 0,
             timestamp: frameStatus?.lastUpdate || Date.now(),

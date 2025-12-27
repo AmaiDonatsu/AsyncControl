@@ -6,7 +6,7 @@ const VITE_CALL_MODELS = import.meta.env.VITE_CALL_MODELS || 'http://127.0.0.1:8
 
 const apiClient = axios.create({
     baseURL: VITE_CALL_MODELS,
-    timeout: 30000,
+    timeout: 10000,//
 });
 
 const logRequest = async (description, type, method, payload, requestFn) => {
@@ -62,3 +62,5 @@ export const requestInference = async (imageBlob, texts) => {
         }
     });
 };
+
+export { logRequest };
