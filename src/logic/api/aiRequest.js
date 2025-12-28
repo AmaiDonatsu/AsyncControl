@@ -894,7 +894,7 @@ const yamltranslator = async (input, modelName = "gemini-3-pro-preview", retryCo
     });
 };
 
-const simpleRequests = async (input, modelName = "gemini-2.0-flash", retryCount = 0) => {
+const simpleRequests = async (input, modelName = "gemini-2.5-flash-lite", retryCount = 0) => {
     return logRequest("Petición Simple (Gemini)", "IArequest", { model: modelName, input }, async () => {
         try {
             const model = genAI.getGenerativeModel({ 
