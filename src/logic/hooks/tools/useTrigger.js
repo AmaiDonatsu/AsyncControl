@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { getActualFrame, requestAndWaitForUI, getActualUI } from "../../messages/sendMessageAndGetResponseProcess";
 import { addChat } from "../../redux/chatSlicer";
 import { toolToDo, toolInProgress, finishTool, putInTriggerWorking } from "../../redux/toolsSlicer";
-import { requestInference } from "../../api/apiCallAsyncModels";
+import { requestInference, requestTextReRanking } from "../../api/apiCallAsyncModels";
 import agent from "../../AgentLogic/agentLogic";
 import { store } from "../../redux/store";
 
@@ -53,37 +53,43 @@ export const useTrigger = () => {
             id: triggerId
         }));
 
+        const toastId = toast.loading("Configurando trigger...");
+
         try {
 
-            const promptFormatMatchModel = `Actúa como un configurador de triggers visuales. Analiza la solicitud del usuario y genera un objeto JSON con dos propiedades:
-            1. "triggers": Una lista (array) de descripciones visuales breves y precisas (3-8 palabras). Estas frases serán usadas por un modelo de visión (CLIP/SigLIP) para detectar objetos o estados en la pantalla. Incluye sinónimos visuales relevantes.
-            2. "instruction": La acción o comando que se debe ejecutar cuando se detecte alguno de los triggers.
+            const promptFormatMatchModel = `Acts as a visual trigger configurator. It analyzes the user request and generates a JSON object with three properties:
+            1. "Triggers": An array of brief, precise visual descriptions (3-8 words). These phrases will be used by a vision model (CLIP/SigLIP) to detect objects or states on the screen. Include relevant visual synonyms.
+            2. "Instruction": The action or command to be executed when one of the triggers is detected.
+            3. "Question": A clear and concise question based on what the trigger expects to see on the screen.
 
-            Formato de respuesta: ÚNICAMENTE el objeto JSON válido. Sin markdown, sin explicaciones extra.
+            Response format: ONLY the valid JSON object. No markdown, no extra explanations.
 
-            Ejemplo:
+            Example:
             Input: "Si aparece una ventana de error o falla la conexión, reinicia el proceso."
             Output: {
-                "instruction": "reinicia el proceso",
-                "triggers": ["ventana emergente de error", "mensaje de fallo de conexión", "icono de alerta rojo", "texto de error en pantalla"]
+                "instruction": "reload the process or restart the application to recover from the error.",
+                "triggers": ["error popup window", "connection failure message", "red alert icon", "error text on screen"],
+                "question": "is there any element on the screen indicating an error or connection failure?"
             }
 
-            Instrucción del usuario: "${input}"`;
+            User instruction: "${input}"`;
 
             const keywordsResponse = await simpleRequests(promptFormatMatchModel);
             let keywords = [];
             let instruction = "";
+            let question = "";
             try {
                 const cleanJson = keywordsResponse.output_text.replace(/```json|```/g, "").trim();
                 const parsed = JSON.parse(cleanJson);
                 keywords = parsed.triggers;
                 instruction = parsed.instruction;
+                question = parsed.question;
                 console.log("useTrigger: Keywords generadas:", keywords);
                 console.log("useTrigger: Instrucción generada:", instruction);
 
             } catch (e) {
                 console.error("❌ useTrigger: Error al parsear las keywords del trigger:", e);
-                toast.error("Error al procesar la instrucción del trigger.");
+                toast.error("Error al procesar la instrucción del trigger.", { id: toastId });
                 return;
             }
 
@@ -119,6 +125,8 @@ export const useTrigger = () => {
             console.log("useTrigger: Descripción obtenida:", description);
             console.log("✅ useTrigger: Trigger ejecutado con éxito.");
 
+            toast.success("Trigger activado y monitoreando...", { id: toastId });
+
             // Iniciar el loop de monitoreo (sin await para no bloquear)
             toolLoop({
                 keyId,
@@ -137,7 +145,7 @@ export const useTrigger = () => {
             };
         } catch (error) {
             console.error("❌ useTrigger: Error al ejecutar el trigger:", error);
-            toast.error("Error al ejecutar el trigger.");
+            toast.error("Error al ejecutar el trigger.", { id: toastId });
         }
     };
 
@@ -145,11 +153,11 @@ export const useTrigger = () => {
 };
 
 const toolLoop = async (inputsProcessed, dispatch) => {
-    const {keyId, id, toolId, triggers, descriptionCurrentInfo, instruction } = inputsProcessed;
+    const {keyId, id, toolId, triggers, descriptionCurrentInfo, instruction, question } = inputsProcessed;
     
     const inputArray = [...triggers, descriptionCurrentInfo];
     let currentEnviroment = [descriptionCurrentInfo];
-
+    let reRank = false;
     dispatch({type: 'tools/addTriggerWorking', payload: {keyId, id, toolId, triggers, currentEnviroment }});
 
     const addRandomlyToCurrentEnviroment = async () => {
@@ -193,6 +201,23 @@ const toolLoop = async (inputsProcessed, dispatch) => {
                 }));
                 
                 console.log("useTrigger: Environment updated with:", newDescription);
+
+                if (question) {
+                    const reRankingResponse = await requestTextReRanking(question, currentEnviroment);
+                    
+                    if (reRankingResponse && Array.isArray(reRankingResponse.results)) {
+                        const sortedResults = reRankingResponse.results.sort((a, b) => b.score - a.score);
+                        
+                        if (sortedResults.length > 0) {
+                            const topResult = sortedResults[0];
+                            console.log(`📊 MsMarco Top Score: ${topResult.score}`);
+                            
+                            if (topResult.score > 1) {
+                                reRank = true;
+                            }
+                        }
+                    }
+                }
 
             } catch (error) {
                 console.error("useTrigger: Error updating environment:", error);
@@ -240,7 +265,6 @@ const toolLoop = async (inputsProcessed, dispatch) => {
 
             const imageBlob = actualFrame.blob;
 
-            // Llamar a requestInference con la imagen y allDescriptions
             const inferenceResponse = await requestInference(imageBlob, allDescriptions);
             console.log("🔍 Respuesta de inferencia:", inferenceResponse);
 
@@ -250,6 +274,8 @@ const toolLoop = async (inputsProcessed, dispatch) => {
             if (matchResult) {
                 console.log(`✅ Match encontrado: "${matchResult}"`);
                 
+                toast.success(`Trigger detectado: ${matchResult}`, { duration: 5000 });
+
                 // Cambiar estado a in-progress mientras se ejecuta la instrucción
                 dispatch(toolInProgress({ tool: 'trigger', keyId, id: toolId }));
 
@@ -262,16 +288,32 @@ const toolLoop = async (inputsProcessed, dispatch) => {
                     console.error("❌ Error ejecutando el agente:", agentError);
                 }
 
-                // Marcar como completado y detener el loop
                 dispatch(finishTool({ tool: 'trigger', keyId, id: toolId }));
                 isRunning = false;
                 break;
             }
 
-            // Llamar a addRandomlyToCurrentEnviroment para posible actualización del entorno
             await addRandomlyToCurrentEnviroment();
 
-            // Esperar antes de la siguiente iteración
+            if (reRank) {
+                console.log("✅ Re-ranking positivo. Ejecutando agente...");
+                toast.success("Contexto validado por MsMarco", { duration: 4000 });
+
+                dispatch(toolInProgress({ tool: 'trigger', keyId, id: toolId }));
+
+                const messages = state.chat.messages;
+                try {
+                    await agent(instruction, messages, keyId, dispatch);
+                    console.log("🤖 Instrucción ejecutada por el agente (Re-rank).");
+                } catch (agentError) {
+                    console.error("❌ Error ejecutando el agente:", agentError);
+                }
+
+                dispatch(finishTool({ tool: 'trigger', keyId, id: toolId }));
+                isRunning = false;
+                break;
+            }
+
             await new Promise(resolve => setTimeout(resolve, LOOP_INTERVAL));
 
         } catch (loopError) {
@@ -296,7 +338,7 @@ const matchFound = (inferences, triggers) => {
     
     const sortedInferences = [...inferences].sort((a, b) => b.score - a.score);
     const highestScore = sortedInferences[0];
-    const threshold = 0.75;
+    const threshold = 0.40;
 
     console.log(`📊 Score más alto: ${highestScore.score} para "${highestScore.text}"`);
 

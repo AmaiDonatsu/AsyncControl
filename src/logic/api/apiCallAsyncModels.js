@@ -43,7 +43,7 @@ const logRequest = async (description, type, method, payload, requestFn) => {
     }
 };
 
-export const requestInference = async (imageBlob, texts) => {
+const requestInference = async (imageBlob, texts) => {
     return logRequest("Inferencia SigLIP (Match)", "ModelRequest", "POST", { texts }, async () => {
         try {
             const formData = new FormData();
@@ -63,4 +63,22 @@ export const requestInference = async (imageBlob, texts) => {
     });
 };
 
-export { logRequest };
+const requestTextReRanking = async (question, descriptions) => {
+    return logRequest("Re-rank Texts", "ModelRequest", "POST", { question, descriptions }, async () => {
+        try {
+            const body = { question, descriptions };
+            const response = await apiClient.post("/text-re-rank", body, {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            return response.data;
+        } catch (error) {
+            console.error("Error requesting text re-ranking:", error);
+            throw error;
+        }
+    });
+}
+
+
+export { requestInference, requestTextReRanking };
