@@ -1,6 +1,6 @@
-import  { 
-    agentClassifier, agentSummaryzer, agentVerifier, comandsWriter, agentChatSumarizer, agentAuditor,
-    agentClassifierGemini, agentSummaryzerGemini, agentVerifierGemini, comandsWriterGemini, agentChatSumarizerGemini, agentAuditorGemini,
+import  {
+    agentClassifier, agentSummarizer, agentVerifier, commandsWriter, agentChatSummarizer, agentAuditor,
+    agentClassifierGemini, agentSummarizerGemini, agentVerifierGemini, commandsWriterGemini, agentChatSummarizerGemini, agentAuditorGemini,
     smartUISelector, smartScreenshotSelector
 } from "../api/aiRequest.js";
 import onSendMessage, { getActualFrame, requestAndWaitForUI, getActualUI, sendResponseFromHistory, waitForNextFrame } from "../messages/sendMessageAndGetResponseProcess.js";
@@ -11,6 +11,7 @@ import { addProcessData } from "../../storage/collectProcessData.js";
 import { createIaMessage } from "../messages/formatContext.js";
 import { formatMessages, messageToGlobalTextStructure } from "../messages/formatMessages.js";
 import { store } from "../redux/store.js";
+import { AGENT_ACTION_TYPES, CHAT_ACTION_TYPES } from "../utils/constants.js";
 
 const agentType = "agentActionProcess"
 
@@ -39,15 +40,15 @@ const agent = async (input, messages, keyId, dispatch) => {
     console.log("User message with context for classification:", userMessage);
     let history = [...formatMessages(messages), userMessage];
 
-    dispatch({ type: "chat/setMessages", payload: history.map((message) => 
+    dispatch({ type: CHAT_ACTION_TYPES.SET_MESSAGES, payload: history.map((message) =>
         messageToGlobalTextStructure(message, message.flag || (message.role === "assistant" ? "botResponse" : "userMessage")))
     });
     //
 
-    dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: "", status: "pending" } });
+    dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_CLASSIFIER, payload: { keyId, classificationResult: "", status: "pending" } });
     const kindRequest = await classifierFn(inputForAssistant);
     console.log(`Classification result with ${modelEmbedder}:`, kindRequest.output_text);
-    dispatch({ type: `${agentType}/stepAgentClassifier`, payload: { keyId, classificationResult: kindRequest.output_text, status: "completed" } });
+    dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_CLASSIFIER, payload: { keyId, classificationResult: kindRequest.output_text, status: "completed" } });
 
     const kindRequestType = kindRequest.output_text.toLowerCase().trim();
     console.log(`Detected request type: ${kindRequestType}`);
@@ -81,9 +82,9 @@ const agentProcess = async (history, keyId, dispatch) => {
     const isGemini = modelEmbedder === 'google';
     //
 
-    const summarizerFn = isGemini ? agentSummaryzerGemini : agentSummaryzer;
-    const chatSummarizerFn = isGemini ? agentChatSumarizerGemini : agentChatSumarizer;
-    const writerFn = isGemini ? comandsWriterGemini : comandsWriter;
+    const summarizerFn = isGemini ? agentSummarizerGemini : agentSummarizer;
+    const chatSummarizerFn = isGemini ? agentChatSummarizerGemini : agentChatSummarizer;
+    const writerFn = isGemini ? commandsWriterGemini : commandsWriter;
     const verifierFn = isGemini ? agentVerifierGemini : agentVerifier;
     const auditorFn = isGemini ? agentAuditorGemini : agentAuditor;
     
@@ -95,43 +96,43 @@ const agentProcess = async (history, keyId, dispatch) => {
         await addProcessData(data);
     };
 
-    dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: "", status: "pending" } });
+    dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_SUMMARIZER, payload: { keyId, summary: "", status: "pending" } });
     const agentSummarizerInput = {role: "user", content: input};
     const generalObjective = await summarizerFn(agentSummarizerInput);
     const generalObjectiveText = generalObjective.output_text;
-    dispatch({ type: `${agentType}/stepAgentSummarizer`, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
+    dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_SUMMARIZER, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
 
     console.log("Summary of the request:", generalObjectiveText);
     
     // Guardar datos del Summarizer
     await saveProcessData({
         processId,
-        agentId: isGemini ? 'agentSummaryzerGemini' : 'agentSummaryzer',
+        agentId: isGemini ? 'agentSummarizerGemini' : 'agentSummarizer',
         context: JSON.stringify({ userInput: input }),
         input: JSON.stringify(agentSummarizerInput),
         output: generalObjectiveText,
         iteration: 0
     });
 
-    dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: "", status: "pending" } });
+    dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_CHAT_SUMMARIZER, payload: { keyId, summary: "", status: "pending" } });
     let fullObjective = generalObjectiveText;
     try {
         const chatContextResult = await chatSummarizerFn(history, generalObjectiveText);
         const chatContextText = chatContextResult.output_text;
         console.log("Chat Context to consider:", chatContextText);
-        
+
         if (chatContextText && !chatContextText.toLowerCase().includes("ninguno") && !chatContextText.toLowerCase().includes("none")) {
             fullObjective = `${generalObjectiveText}\n\n[CONTEXTO ADICIONAL DEL CHAT]: ${chatContextText}`;
         }
-        dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: chatContextText, status: "completed" } });
+        dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_CHAT_SUMMARIZER, payload: { keyId, summary: chatContextText, status: "completed" } });
         
         // Guardar datos del Chat Summarizer
         await saveProcessData({
             processId,
-            agentId: isGemini ? 'agentChatSumarizerGemini' : 'agentChatSumarizer',
-            context: JSON.stringify({ 
+            agentId: isGemini ? 'agentChatSummarizerGemini' : 'agentChatSummarizer',
+            context: JSON.stringify({
                 generalObjective: generalObjectiveText,
-                historyLength: history.length 
+                historyLength: history.length
             }),
             input: JSON.stringify({ history: history.map(h => ({ role: h.role, contentType: typeof h.content })), summary: generalObjectiveText }),
             output: chatContextText,
@@ -139,10 +140,10 @@ const agentProcess = async (history, keyId, dispatch) => {
         });
     } catch (error) {
         console.error("Error in chat summarizer:", error);
-        dispatch({ type: `${agentType}/stepAgentChatSummarizer`, payload: { keyId, summary: "Error", status: "error" } });
+        dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_CHAT_SUMMARIZER, payload: { keyId, summary: "Error", status: "error" } });
     }
 
-    dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
+    dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_FRAME_STEP, payload: { keyId, status: "pending" } });
     let currentFrame
     let signedImageUrl
     
@@ -156,7 +157,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     }
     
     console.log("Initial signed image URL:", signedImageUrl);
-    dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
+    dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_FRAME_STEP, payload: { keyId, status: "completed" } });
 
     let actionCompleted = false;
     const historyChanges = [];
@@ -166,13 +167,13 @@ const agentProcess = async (history, keyId, dispatch) => {
     const MAX_ITERATIONS = 50;
     let currentIteration = 0;
 
-    dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "pending" } });
+    dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_UI_STEP, payload: { keyId, status: "pending" } });
     try {
         await wsManager.getUI(keyId, dispatch, 10000);
-        dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "completed" } });
+        dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_UI_STEP, payload: { keyId, status: "completed" } });
         console.log("UI actualizada obtenida después de comando");
     } catch (error) {
-        dispatch({ type: `${agentType}/getCurrentUIStep`, payload: { keyId, status: "error" } });
+        dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_UI_STEP, payload: { keyId, status: "error" } });
         console.error("Error obteniendo UI actualizada:", error);
     }
 
@@ -201,17 +202,17 @@ const agentProcess = async (history, keyId, dispatch) => {
         const commandResponse = await writerFn(formattedInput.message);
         const fullResponseText = commandResponse.output_text;
         
-        // Preparar contexto para comandsWriter
+        // Preparar contexto para commandsWriter
         const writerContext = {
             signedImageUrl: signedImageUrl ? `image:${signedImageUrl}` : null,
             uiState: lastUI ? `xml:ui_state` : null,
             historyUICount: historyUIStates.length
         };
-        
+
         // Guardar datos del Commands Writer
         await saveProcessData({
             processId,
-            agentId: isGemini ? 'comandsWriterGemini' : 'comandsWriter',
+            agentId: isGemini ? 'commandsWriterGemini' : 'commandsWriter',
             context: JSON.stringify(writerContext),
             input: JSON.stringify(formattedInput.message),
             output: fullResponseText,
@@ -550,7 +551,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
         const state = store.getState();
         const uiState = state.connections.ui?.[keyId];
         if (uiState) {
-            console.log('✅ Incluyendo UI hierarchy en mensaje para comandsWriter');
+            console.log('✅ Incluyendo UI hierarchy en mensaje para commandsWriter');
             userContent.push({
                 type: "input_text",
                 text: `ui: ${JSON.stringify(uiState)}`
