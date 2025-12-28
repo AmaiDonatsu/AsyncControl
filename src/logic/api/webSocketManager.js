@@ -1,3 +1,6 @@
+import { store } from "../redux/store";
+import { addLog, updateLog } from "../redux/NetworkSlicer";
+
 class WebSocketManager {
   constructor() {
     this.connections = new Map();
@@ -239,16 +242,43 @@ class WebSocketManager {
   }
 
   getUI(keyId, dispatch, timeout = 10000) {
+    const logId = `log-ws-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const timestamp = new Date().toISOString();
+
+    store.dispatch(addLog({
+        logId,
+        method: "WS",
+        description: `Get UI for ${keyId}`,
+        keyId,
+        payload: JSON.stringify({ command: "getUI", timeout }),
+        response: null,
+        status: "pending",
+        timestamp,
+        type: "WebSocketRequest"
+    }));
+
     return new Promise((resolve, reject) => {
       const ws = this.connections.get(keyId);
       
       if (!ws) {
-        reject(new Error(`No hay conexión WebSocket para keyId: ${keyId}`));
+        const errorMsg = `No hay conexión WebSocket para keyId: ${keyId}`;
+        store.dispatch(updateLog({
+            logId,
+            response: JSON.stringify({ error: errorMsg }),
+            status: "error"
+        }));
+        reject(new Error(errorMsg));
         return;
       }
       
       if (ws.readyState !== WebSocket.OPEN) {
-        reject(new Error(`WebSocket no está abierto para keyId: ${keyId}`));
+        const errorMsg = `WebSocket no está abierto para keyId: ${keyId}`;
+        store.dispatch(updateLog({
+            logId,
+            response: JSON.stringify({ error: errorMsg }),
+            status: "error"
+        }));
+        reject(new Error(errorMsg));
         return;
       }
 
@@ -263,7 +293,13 @@ class WebSocketManager {
       const timeoutId = setTimeout(() => {
         if (this.pendingRequests.has(requestId)) {
           this.pendingRequests.delete(requestId);
-          reject(new Error(`Timeout esperando respuesta de getUI (${timeout}ms)`));
+          const errorMsg = `Timeout esperando respuesta de getUI (${timeout}ms)`;
+          store.dispatch(updateLog({
+              logId,
+              response: JSON.stringify({ error: errorMsg }),
+              status: "error"
+          }));
+          reject(new Error(errorMsg));
         }
       }, timeout);
 
@@ -272,6 +308,12 @@ class WebSocketManager {
           clearTimeout(timeoutId);
           
           console.log('✅ Respuesta getUI recibida:', data);
+
+          store.dispatch(updateLog({
+              logId,
+              response: JSON.stringify(data),
+              status: "completed"
+          }));
           
           if (data.hierarchy && dispatch) {
             console.log('📦 Guardando UI en Redux para keyId:', keyId);
@@ -294,6 +336,11 @@ class WebSocketManager {
         reject: (error) => {
           clearTimeout(timeoutId);
           console.error('❌ Error en getUI:', error);
+          store.dispatch(updateLog({
+              logId,
+              response: JSON.stringify({ error: error.message || error }),
+              status: "error"
+          }));
           reject(error);
         }
       });
@@ -304,6 +351,11 @@ class WebSocketManager {
       } catch (error) {
         this.pendingRequests.delete(requestId);
         clearTimeout(timeoutId);
+        store.dispatch(updateLog({
+            logId,
+            response: JSON.stringify({ error: `Error enviando comando getUI: ${error.message}` }),
+            status: "error"
+        }));
         reject(new Error(`Error enviando comando getUI: ${error.message}`));
       }
     });

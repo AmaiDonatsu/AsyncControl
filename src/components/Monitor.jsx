@@ -13,28 +13,12 @@ const VITE_DEBUG = import.meta.env.VITE_DEBUG === 'true';
 const Monitor = ({ keys, onSelect }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [keySelected, setKeySelected] = useState(null);
-    const [authToken, setAuthToken] = useState(null);
     const [isListExpanded, setIsListExpanded] = useState(true);
     const dispatch = useDispatch();
     const { user } = useAuth();
     const activeConnections = useSelector(state => state.connections.activeConnections || []);
     const loadingConnections = useSelector(state => state.connections.loadingConnections || []);
     const newCommandsTray = useSelector(state => state.controlDevice.newCommandsTray || []);
-
-    useEffect(() => {
-        const fetchToken = async () => {
-            if (user) {
-                try {
-                    const token = await user.getIdToken();
-                    setAuthToken(token);
-                    console.log('Auth token obtenido:', token);
-                } catch (error) {
-                    console.error('Error obteniendo el token:', error);
-                }
-            }
-        };
-        fetchToken();
-    }, [user]);
 
     useEffect(() => {
         for (const commandItem of newCommandsTray) {
@@ -83,7 +67,7 @@ const Monitor = ({ keys, onSelect }) => {
         dispatch({type: "connections/setLoading", payload: keyId});
         
         try {
-            const token = authToken || (user ? await user.getIdToken() : null);
+            const token = user ? await user.getIdToken() : null;
             
             if (!token) {
                 console.error('No hay token de autenticación disponible');
