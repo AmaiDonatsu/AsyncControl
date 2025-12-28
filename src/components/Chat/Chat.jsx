@@ -20,7 +20,7 @@ const Chat = ( { messages, onSendMessage, flags, isTyping } ) => {
     const handleSendMessage = () => {
 
         let toolPayload = null;
-        if (toolSelected.keyId === connectionWatching && tools.some(t => t.tool === toolSelected.tool && t.keyId === toolSelected.keyId)) {
+        if (toolSelected && toolSelected.keyId === connectionWatching && tools.some(t => t.tool === toolSelected.tool && t.keyId === toolSelected.keyId)) {
             console.log("Tool already selected for this connection:", toolSelected);
             dispatch({ type: 'tools/removeTool', payload: toolSelected });
             setToolSelected(null);
