@@ -1,3 +1,9 @@
+/**
+ * @deprecated Este módulo está deprecado.
+ * El parsing de comandos Python/JSON se ha movido al servidor.
+ * Este archivo se mantiene temporalmente por referencia pero no se usa activamente.
+ */
+
 import { executeCommand } from "../api/apiAsyncServer";
 
 /**
@@ -22,7 +28,7 @@ const parsePythonCommand = (pythonCommand) => {
     for (const line of lines) {
         // Match function pattern: functionName(arg1=value1, arg2=value2, ...)
         const functionMatch = line.trim().match(/^(\w+)\s*\((.*?)\)\s*$/);
-        
+
         if (!functionMatch) {
             throw new Error(`Invalid Python command syntax: ${line.trim()}`);
         }
@@ -47,8 +53,8 @@ const parsePythonCommand = (pythonCommand) => {
 
             for (let i = 0; i < argsString.length; i++) {
                 const char = argsString[i];
-                
-                if ((char === '"' || char === "'") && (i === 0 || argsString[i-1] !== '\\')) {
+
+                if ((char === '"' || char === "'") && (i === 0 || argsString[i - 1] !== '\\')) {
                     if (!insideString) {
                         insideString = true;
                         stringChar = char;
@@ -57,7 +63,7 @@ const parsePythonCommand = (pythonCommand) => {
                         stringChar = null;
                     }
                 }
-                
+
                 if (char === ',' && !insideString) {
                     args.push(currentArg.trim());
                     currentArg = '';
@@ -138,19 +144,19 @@ const interpreter = async (command, keyId, dispatch) => {
                     // If JSON.parse fails, try to convert JS object literal to valid JSON
                     try {
                         const jsonString = command
-                            .replace(/(\w+):/g, '"$1":')  
-                            .replace(/'/g, '"');   
+                            .replace(/(\w+):/g, '"$1":')
+                            .replace(/'/g, '"');
                         parsedCommand = JSON.parse(jsonString);
                     } catch (finalError) {
                         console.error("Error parsing command:", finalError);
-                        dispatch({ 
-                            type: "controlDevice/addFilteredCommand", 
+                        dispatch({
+                            type: "controlDevice/addFilteredCommand",
                             payload: {
                                 command: command,
                                 error: finalError.message,
                                 timestamp: Date.now(),
                                 keyId
-                            } 
+                            }
                         });
                         throw new Error("Invalid command format: " + finalError.message);
                     }
@@ -158,14 +164,14 @@ const interpreter = async (command, keyId, dispatch) => {
             }
         } catch (parseError) {
             console.error("Error parsing Python command:", parseError);
-            dispatch({ 
-                type: "controlDevice/addFilteredCommand", 
+            dispatch({
+                type: "controlDevice/addFilteredCommand",
                 payload: {
                     command: command,
                     error: parseError.message,
                     timestamp: Date.now(),
                     keyId
-                } 
+                }
             });
             throw parseError;
         }
@@ -193,17 +199,17 @@ const interpreter = async (command, keyId, dispatch) => {
         const randomId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
         const commandWithMeta = {
             command: JSON.stringify(cmd), // Convert to JSON string for transmission
-            status : 'sent',
+            status: 'sent',
             id: randomId,
             keyId,
             timestamp: Date.now(),
         };
         dispatch({ type: "controlDevice/addNewCommand", payload: commandWithMeta });
 
-        results.push({ 
-            status: "success", 
+        results.push({
+            status: "success",
             commandId: randomId,
-            commandType: cmd.command 
+            commandType: cmd.command
         });
     }
 

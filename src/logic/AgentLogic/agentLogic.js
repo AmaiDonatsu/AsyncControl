@@ -1,4 +1,14 @@
-import  {
+/**
+ * @deprecated Este módulo está deprecado.
+ * La lógica del agente se ha movido al servidor.
+ * El frontend ahora usa webSocketManager.sendAgentMessage() para enviar mensajes.
+ * Este archivo se mantiene temporalmente por referencia pero no se usa activamente.
+ * 
+ * Ver: src/logic/hooks/useAgent.js (nueva implementación simplificada)
+ * Ver: src/logic/api/webSocketManager.js (método sendAgentMessage)
+ */
+
+import {
     agentClassifier, agentSummarizer, agentVerifier, commandsWriter, agentChatSummarizer, agentAuditor,
     agentClassifierGemini, agentSummarizerGemini, agentVerifierGemini, commandsWriterGemini, agentChatSummarizerGemini, agentAuditorGemini,
     smartUISelector, smartScreenshotSelector
@@ -19,14 +29,14 @@ const agent = async (input, messages, keyId, dispatch) => {
     const state = store.getState();
     const modelEmbedder = state.systemSettings?.modelEmbedder;
     const isGemini = modelEmbedder === 'google';
-    
+
     console.log(`Classifying the request... (Model: ${modelEmbedder})`, input);
-    
+
     const inputForAssistant = {
         role: "user",
         content: input
     };
-    
+
     const classifierFn = isGemini ? agentClassifierGemini : agentClassifier;
 
     // formate message history|
@@ -40,8 +50,9 @@ const agent = async (input, messages, keyId, dispatch) => {
     console.log("User message with context for classification:", userMessage);
     let history = [...formatMessages(messages), userMessage];
 
-    dispatch({ type: CHAT_ACTION_TYPES.SET_MESSAGES, payload: history.map((message) =>
-        messageToGlobalTextStructure(message, message.flag || (message.role === "assistant" ? "botResponse" : "userMessage")))
+    dispatch({
+        type: CHAT_ACTION_TYPES.SET_MESSAGES, payload: history.map((message) =>
+            messageToGlobalTextStructure(message, message.flag || (message.role === "assistant" ? "botResponse" : "userMessage")))
     });
     //
 
@@ -75,7 +86,7 @@ const agentProcess = async (history, keyId, dispatch) => {
     // Generar processId único para esta ejecución
     const processId = `process-${Date.now()}-${keyId}`;
     console.log(`🔄 Starting process: ${processId}`);
-    
+
     // embedder 
     const state = store.getState();
     const modelEmbedder = state.systemSettings?.modelEmbedder;
@@ -87,8 +98,8 @@ const agentProcess = async (history, keyId, dispatch) => {
     const writerFn = isGemini ? commandsWriterGemini : commandsWriter;
     const verifierFn = isGemini ? agentVerifierGemini : agentVerifier;
     const auditorFn = isGemini ? agentAuditorGemini : agentAuditor;
-    
-    const input = history[history.length -1].content;
+
+    const input = history[history.length - 1].content;
 
     const fullProcessData = [];
     const saveProcessData = async (data) => {
@@ -97,13 +108,13 @@ const agentProcess = async (history, keyId, dispatch) => {
     };
 
     dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_SUMMARIZER, payload: { keyId, summary: "", status: "pending" } });
-    const agentSummarizerInput = {role: "user", content: input};
+    const agentSummarizerInput = { role: "user", content: input };
     const generalObjective = await summarizerFn(agentSummarizerInput);
     const generalObjectiveText = generalObjective.output_text;
     dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_SUMMARIZER, payload: { keyId, summary: generalObjectiveText, status: "completed" } });
 
     console.log("Summary of the request:", generalObjectiveText);
-    
+
     // Guardar datos del Summarizer
     await saveProcessData({
         processId,
@@ -125,7 +136,7 @@ const agentProcess = async (history, keyId, dispatch) => {
             fullObjective = `${generalObjectiveText}\n\n[CONTEXTO ADICIONAL DEL CHAT]: ${chatContextText}`;
         }
         dispatch({ type: AGENT_ACTION_TYPES.STEP_AGENT_CHAT_SUMMARIZER, payload: { keyId, summary: chatContextText, status: "completed" } });
-        
+
         // Guardar datos del Chat Summarizer
         await saveProcessData({
             processId,
@@ -146,16 +157,16 @@ const agentProcess = async (history, keyId, dispatch) => {
     dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_FRAME_STEP, payload: { keyId, status: "pending" } });
     let currentFrame
     let signedImageUrl
-    
-    if (Array.isArray(input) && input.some( item => item.type === "input_image" ) ){
+
+    if (Array.isArray(input) && input.some(item => item.type === "input_image")) {
         console.log("Using provided image URL from input for agent process.");
-        signedImageUrl = input.find( item => item.type === "input_image" ).image_url;
+        signedImageUrl = input.find(item => item.type === "input_image").image_url;
     } else {
         console.log("Fetching current frame for agent process.");
         currentFrame = await getActualFrame(keyId);
         signedImageUrl = currentFrame?.signedUrl;
     }
-    
+
     console.log("Initial signed image URL:", signedImageUrl);
     dispatch({ type: AGENT_ACTION_TYPES.GET_CURRENT_FRAME_STEP, payload: { keyId, status: "completed" } });
 
@@ -185,11 +196,11 @@ const agentProcess = async (history, keyId, dispatch) => {
         let wayComparation = {};
 
         const formattedInput = await inputFormatter(
-            fullObjective, 
-            historyChanges, 
-            signedImageUrl, 
+            fullObjective,
+            historyChanges,
+            signedImageUrl,
             dispatch,
-            {currentStep: currentIteration, keyId: keyId, lastReasoning},
+            { currentStep: currentIteration, keyId: keyId, lastReasoning },
             historyUIStates,
             historyScreenshots,
             saveProcessData
@@ -201,7 +212,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         wayComparation.beforeUI = lastUI;
         const commandResponse = await writerFn(formattedInput.message);
         const fullResponseText = commandResponse.output_text;
-        
+
         // Preparar contexto para commandsWriter
         const writerContext = {
             signedImageUrl: signedImageUrl ? `image:${signedImageUrl}` : null,
@@ -218,20 +229,20 @@ const agentProcess = async (history, keyId, dispatch) => {
             output: fullResponseText,
             iteration: currentIteration
         });
-        
+
         let reasoning = "";
         let command = "";
-        
+
         // Try to extract Python code block first (new format)
         const pythonBlockMatch = fullResponseText.match(/```python\s*([\s\S]*?)\s*```/);
         if (pythonBlockMatch) {
-            command = pythonBlockMatch[1].trim(); 
+            command = pythonBlockMatch[1].trim();
             reasoning = fullResponseText.substring(0, pythonBlockMatch.index).trim();
         } else {
             // Fallback to JSON format (legacy support)
             const jsonBlockMatch = fullResponseText.match(/```json\s*([\s\S]*?)\s*```/);
             if (jsonBlockMatch) {
-                command = jsonBlockMatch[1]; 
+                command = jsonBlockMatch[1];
                 reasoning = fullResponseText.substring(0, jsonBlockMatch.index).trim();
             } else {
                 // Try to find Python function call pattern
@@ -248,7 +259,7 @@ const agentProcess = async (history, keyId, dispatch) => {
                         reasoning = fullResponseText.substring(0, firstBrace).trim();
                     } else {
                         console.warn("⚠️ No se pudo extraer comando de la respuesta. Respuesta completa:", fullResponseText);
-                        command = null; 
+                        command = null;
                         reasoning = fullResponseText;
                     }
                 }
@@ -282,7 +293,7 @@ const agentProcess = async (history, keyId, dispatch) => {
             if (executionResult.commandId && executionResult.commandType === 'tap') {
                 console.log(`⏳ Waiting for touch feedback for command ${executionResult.commandId}...`);
                 const feedback = await wsManager.waitForCommandResponse(keyId, executionResult.commandId, 5000);
-                
+
                 if (feedback && feedback.tapped_element) {
                     console.log("👉 Tapped Element Feedback:", feedback.tapped_element);
                     wayComparation.tappedElement = feedback.tapped_element;
@@ -299,9 +310,9 @@ const agentProcess = async (history, keyId, dispatch) => {
 
             historyChanges.push({
                 step: currentIteration,
-                reasoning: reasoning, 
+                reasoning: reasoning,
                 command: command,
-                result: "success", 
+                result: "success",
                 timestamp: new Date().toISOString()
             });
 
@@ -319,16 +330,16 @@ const agentProcess = async (history, keyId, dispatch) => {
             }
 
             dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "pending" } });
-            
+
             //wait for next frame or await command execution
 
-            const functionName = command.match(/^([a-zA-Z]+)/)[0]; 
+            const functionName = command.match(/^([a-zA-Z]+)/)[0];
             console.log(functionName); // "await"
 
             if (functionName === "await") {
                 const valueMatch = command.match(/\((\d+)\)/);
                 const value = valueMatch ? valueMatch[1] : "2000"; // Default to 2000 if no value
-                console.log(`⏳ Awaiting for ${value}ms`); 
+                console.log(`⏳ Awaiting for ${value}ms`);
                 dispatch({ type: `${agentType}/setAwaitingActions`, payload: { keyId, awaiting: true } });
                 await new Promise(resolve => setTimeout(resolve, parseInt(value)));
                 dispatch({ type: `${agentType}/setAwaitingActions`, payload: { keyId, awaiting: false } });
@@ -336,7 +347,7 @@ const agentProcess = async (history, keyId, dispatch) => {
                 await waitForNextFrame(keyId, commandStartTime);
             }
             //
-            
+
             currentFrame = await getActualFrame(keyId);
             signedImageUrl = currentFrame?.signedUrl;
             dispatch({ type: `${agentType}/getCurrentFrameStep`, payload: { keyId, status: "completed" } });
@@ -350,7 +361,7 @@ const agentProcess = async (history, keyId, dispatch) => {
                 result: `execution_error: ${error.message}`,
                 timestamp: new Date().toISOString()
             });
-            
+
         }
 
         // 1. Step Verification (Verifier)
@@ -376,7 +387,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: false, status: "pending" } });
         const stepStatus = await verifierFn(stepVerificationInput);
         const stepStatusText = stepStatus.output_text;
-        
+
         let stepDetails = {};
         try {
             const jsonMatch = stepStatusText.match(/```json\s*([\s\S]*?)\s*```/) || stepStatusText.match(/{[\s\S]*}/);
@@ -396,7 +407,7 @@ const agentProcess = async (history, keyId, dispatch) => {
             console.error("Error parsing step verifier response:", e);
         }
         dispatch({ type: `${agentType}/stepAgentVerifier`, payload: { keyId, completed: true, status: "completed" } });
-        
+
         // Guardar datos del Verifier
         await saveProcessData({
             processId,
@@ -431,23 +442,23 @@ const agentProcess = async (history, keyId, dispatch) => {
         console.log("Running Auditor...");
         const auditorStatus = await auditorFn(auditorInput);
         const auditorStatusText = auditorStatus.output_text;
-        
+
         actionCompleted = false;
         try {
-             const jsonMatch = auditorStatusText.match(/```json\s*([\s\S]*?)\s*```/) || auditorStatusText.match(/{[\s\S]*}/);
-             if (jsonMatch) {
-                 const auditorDetails = JSON.parse(jsonMatch[1] || jsonMatch[0]);
-                 actionCompleted = auditorDetails.completed === true;
-             } else {
-                 actionCompleted = auditorStatusText.toLowerCase().includes("true");
-             }
+            const jsonMatch = auditorStatusText.match(/```json\s*([\s\S]*?)\s*```/) || auditorStatusText.match(/{[\s\S]*}/);
+            if (jsonMatch) {
+                const auditorDetails = JSON.parse(jsonMatch[1] || jsonMatch[0]);
+                actionCompleted = auditorDetails.completed === true;
+            } else {
+                actionCompleted = auditorStatusText.toLowerCase().includes("true");
+            }
         } catch (e) {
             console.error("Error parsing auditor response:", e);
             actionCompleted = auditorStatusText.toLowerCase().includes("true");
         }
 
         console.log("Auditor Verdict:", actionCompleted);
-        
+
         // Guardar datos del Auditor
         await saveProcessData({
             processId,
@@ -470,7 +481,7 @@ const agentProcess = async (history, keyId, dispatch) => {
         if (currentIteration > 5) {
             const recentCommands = historyChanges.slice(-3).map(h => h.command);
             const isRepeating = new Set(recentCommands).size === 1; // todos iguales
-            
+
             if (isRepeating) {
                 console.log("⚠️ Agent seems stuck, repeating same command. Aborting.");
                 break;
@@ -491,14 +502,14 @@ const agentProcess = async (history, keyId, dispatch) => {
 
     const statusEmoji = actionCompleted ? '✅' : '⚠️';
     const statusText = actionCompleted ? 'Completado exitosamente' : 'Proceso finalizado';
-    
+
     const finalResumeMessage = {
         structure: {
             role: 'user',
             content: `${statusEmoji} ${statusText}\n\n` +
-                     `📋 Objetivo: ${fullObjective}\n\n` +
-                     `📊 Iteraciones: ${currentIteration}/${MAX_ITERATIONS}\n\n` +
-                     `📝 Comandos ejecutados:\n${commandsHistory}`,
+                `📋 Objetivo: ${fullObjective}\n\n` +
+                `📊 Iteraciones: ${currentIteration}/${MAX_ITERATIONS}\n\n` +
+                `📝 Comandos ejecutados:\n${commandsHistory}`,
             full_process: fullProcessData
         },
         flag: "processResume"
@@ -518,8 +529,8 @@ const agentProcess = async (history, keyId, dispatch) => {
 
 const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, dispatch, metadata = {}, historyUI = [], historyScreenshots = [], saveProcessData = null) => {
     const saveData = saveProcessData || addProcessData;
-    const formattedHistory = historyChanges.length === 0 
-        ? "No previous actions taken yet." 
+    const formattedHistory = historyChanges.length === 0
+        ? "No previous actions taken yet."
         : historyChanges.map((change, idx) => {
             if (change.type === "verification_feedback") {
                 return `[FEEDBACK] Observation: ${change.observation} | Suggestion: ${change.suggestion}`;
@@ -534,14 +545,14 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
     const keyId = metadata.keyId;
     const userContent = [
         {
-            type: "input_text", 
+            type: "input_text",
             text: `# Task Objective\n${generalObjective}\n\n` +
-                  `# Iteration: ${metadata.currentStep || historyChanges.length + 1}\n\n` +
-                  `# Action History\n${formattedHistory}\n\n` +
-                  `# Current UI State\nSee image below for current state after last action.`
+                `# Iteration: ${metadata.currentStep || historyChanges.length + 1}\n\n` +
+                `# Action History\n${formattedHistory}\n\n` +
+                `# Current UI State\nSee image below for current state after last action.`
         },
         {
-            type: "input_image", 
+            type: "input_image",
             image_url: signedImageUrl
         }
     ];
@@ -556,17 +567,17 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                 type: "input_text",
                 text: `ui: ${JSON.stringify(uiState)}`
             });
-            
+
             // Smart UI Selection Logic
             if (historyUI.length > 0) {
                 console.log("🧠 Ejecutando Smart UI Selector...");
                 const selection = await smartUISelector(
-                    uiState, 
-                    historyUI, 
-                    generalObjective, 
+                    uiState,
+                    historyUI,
+                    generalObjective,
                     metadata.lastReasoning || ""
                 );
-                
+
                 // Guardar datos del Smart UI Selector (sin processId porque es auxiliar)
                 await saveData({
                     processId: `${keyId}-ui-selector-${Date.now()}`,
@@ -584,7 +595,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                     output: JSON.stringify(selection),
                     iteration: metadata.currentStep || 0
                 });
-                
+
                 if (selection.relevant_indexes && selection.relevant_indexes.length > 0) {
                     console.log("🎯 UIs relevantes seleccionadas:", selection.relevant_indexes);
                     const relevantUIs = selection.relevant_indexes
@@ -592,7 +603,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                         .filter(Boolean)
                         .map(h => `[Step ${h.index}] UI State: ${JSON.stringify(h.ui)}`)
                         .join('\n\n');
-                    
+
                     if (relevantUIs) {
                         userContent.push({
                             type: "input_text",
@@ -609,8 +620,8 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
                 console.log("🧠 Ejecutando Smart Screenshot Selector...");
                 const selection = await smartScreenshotSelector(
                     signedImageUrl, // Current screenshot URL
-                    historyScreenshots, 
-                    generalObjective, 
+                    historyScreenshots,
+                    generalObjective,
                     metadata.lastReasoning || ""
                 );
 
@@ -631,7 +642,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
 
                 if (selection.relevant_indexes && selection.relevant_indexes.length > 0) {
                     console.log("🎯 Screenshots relevantes seleccionadas:", selection.relevant_indexes);
-                    
+
                     userContent.push({
                         type: "input_text",
                         text: `# RELEVANT PREVIOUS SCREENSHOTS (Context for decision)\nExplanation: ${selection.explanation || "No explanation provided."}\nSee images below:`
@@ -663,7 +674,7 @@ const inputFormatter = async (generalObjective, historyChanges, signedImageUrl, 
         }
     }
 
-    const message = {role: "user", content: userContent};
+    const message = { role: "user", content: userContent };
     return { message, historyUI, historyScreenshots, lastUI };
 }
 
@@ -690,5 +701,5 @@ const historyUIFormatter = (lastUI, historyUI) => {
         timestamp: Date.now()
     });
     return historyUI;
-};export default agent;
+}; export default agent;
 
